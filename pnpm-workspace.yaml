@@ -51,11 +51,11 @@ catalogs:
     # integration-test normalizer and the rolldown output layout all rely on the region pairs, so
     # taking 1.2.15 is a backend migration (likely `attachDebugInfo: "none"`), not a bump.
     rolldown: 1.2.14
-    rollup: 4.68.8
+    rollup: 4.68.9
     rollup-plugin-dts: 6.5.1
     rollup-plugin-import-trace: 1.0.1
-    rollup-plugin-license: 3.7.1
-    rollup-plugin-lit-css: 6.0.1
+    rollup-plugin-license: 3.7.2
+    rollup-plugin-lit-css: 6.0.3
     rollup-plugin-polyfill-node: 0.13.0
     rollup-plugin-pure: ^0.4.0
     rollup-plugin-svelte: ^7.2.3
