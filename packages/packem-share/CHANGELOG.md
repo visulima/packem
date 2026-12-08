@@ -1,3 +1,10 @@
+## @visulima/packem-share [1.1.4](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.3...@visulima/packem-share@1.1.4) (2026-12-08)
+
+
+### Dependencies
+
+* **rollup:** 4.67.4 → 4.68.8
+
 ## @visulima/packem-share [1.1.3](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.2...@visulima/packem-share@1.1.3) (2026-11-05)
 
 ### Build System
