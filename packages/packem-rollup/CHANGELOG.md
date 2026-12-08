@@ -1,3 +1,25 @@
+## @visulima/packem-rollup [1.2.6](https://github.com/visulima/packem/compare/@visulima/packem-rollup@1.2.5...@visulima/packem-rollup@1.2.6) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** update dependencies ([#486](https://github.com/visulima/packem/issues/486)) ([016fbd7](https://github.com/visulima/packem/commit/016fbd72a371d419d804a26abefb4df57b6c0e8b)), closes [#470](https://github.com/visulima/packem/issues/470) [#472](https://github.com/visulima/packem/issues/472) [#473](https://github.com/visulima/packem/issues/473) [#475](https://github.com/visulima/packem/issues/475) [#476](https://github.com/visulima/packem/issues/476) [#477](https://github.com/visulima/packem/issues/477) [#478](https://github.com/visulima/packem/issues/478) [#479](https://github.com/visulima/packem/issues/479) [#480](https://github.com/visulima/packem/issues/480) [#482](https://github.com/visulima/packem/issues/482)
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.5
+* **@visulima/rollup-plugin-dts:** upgraded to 2.1.3
+* **@rollup/plugin-alias:** 6.0.1 → 6.1.0
+* **@rollup/plugin-commonjs:** 29.0.3 → 29.1.0
+* **@rollup/plugin-json:** 6.1.0 → 6.2.0
+* **@rollup/plugin-wasm:** 6.2.2 → 6.3.0
+* **@rollup/pluginutils:** 5.5.1 → 5.6.0
+* **@babel/core:** 8.1.0 → 8.1.5
+* **oxc-resolver:** 11.24.2 → 11.25.0
+* **html-minifier-next:** 9.1.2 → 9.1.3
+* **@visulima/fs:** 7.0.0 → 7.0.1
+* **@visulima/package:** 6.0.0 → 6.0.1
+
 ## @visulima/packem-rollup [1.2.5](https://github.com/visulima/packem/compare/@visulima/packem-rollup@1.2.4...@visulima/packem-rollup@1.2.5) (2026-12-08)
 
 ### Bug Fixes
