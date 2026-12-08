@@ -34,8 +34,8 @@
         "react": "^19.3.1"
     },
     "devDependencies": {
-        "@tailwindcss/node": "4.3.4",
-        "@tailwindcss/oxide": "4.3.4",
+        "@tailwindcss/node": "4.3.5",
+        "@tailwindcss/oxide": "4.3.5",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@visulima/css-style-inject": "workspace:*",
@@ -44,7 +44,7 @@
         "esbuild": "catalog:build",
         "react-dom": "^19.3.1",
         "rimraf": "^6.1.4",
-        "tailwindcss": "^4.3.4",
+        "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2"
     },
     "engines": {
