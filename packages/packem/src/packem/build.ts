@@ -894,7 +894,8 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
 
         entry.size ??= {};
 
-        const filePath = resolve(distributionPath, file.path);
+        // `walk` yields absolute paths; `resolve` would drop a network share's leading `//`.
+        const filePath = resolveOutputDirectory(distributionPath, file.path);
         // `entry.size` is defined by the `??=` above; capture the object so the async
         // closure has a non-null reference (TS can't carry the property narrowing in)
         // and mutations still write through to the entry.
