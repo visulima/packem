@@ -148,12 +148,15 @@ const getTsconfigPaths = (
     paths: Record<string, string[]>;
     resolvedBaseUrl: string;
 } => {
-    let resolvedBaseUrl: string = dirname(tsconfig.path);
+    // A relative baseUrl is relative to the tsconfig file's directory (that is how
+    // `tsc --showConfig` and @visulima/tsconfig report it), not to the project root.
+    const tsconfigDirectory = resolve(rootDirectory, dirname(tsconfig.path));
+    let resolvedBaseUrl: string = tsconfigDirectory;
 
     // eslint-disable-next-line sonarjs/deprecation
     if (tsconfig.config.compilerOptions?.baseUrl) {
         // eslint-disable-next-line sonarjs/deprecation
-        resolvedBaseUrl = resolve(rootDirectory, tsconfig.config.compilerOptions.baseUrl);
+        resolvedBaseUrl = resolve(tsconfigDirectory, tsconfig.config.compilerOptions.baseUrl);
     }
 
     logger?.debug({
