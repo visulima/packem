@@ -1,4 +1,4 @@
-import { dirname, isAbsolute, join, relative, resolve } from "@visulima/path";
+import { dirname, isAbsolute, join, normalize, relative, resolve } from "@visulima/path";
 import type { TsConfigResult } from "@visulima/tsconfig";
 import type { Plugin } from "rollup";
 
@@ -35,8 +35,9 @@ const getRootDirectories = (cwd: string, tsconfig?: TsConfigResult): string[] | 
     for (const rootDirectory of rootDirs) {
         // Relative values (`./`, `..`, `./lib`, `lib`, `../shared`) resolve against the
         // tsconfig directory; absolute values are used as-is. `tsc --showConfig` (and
-        // @visulima/tsconfig) print the tsconfig directory itself as `./`.
-        mappedRootDirectories.push(isAbsolute(rootDirectory) ? rootDirectory : resolve(baseDirectory, rootDirectory));
+        // @visulima/tsconfig) print the tsconfig directory itself as `./`. `normalize` gives an
+        // absolute Windows root (`C:\\repo\\src`) the forward slashes the import candidate has.
+        mappedRootDirectories.push(isAbsolute(rootDirectory) ? normalize(rootDirectory) : resolve(baseDirectory, rootDirectory));
     }
 
     return mappedRootDirectories;

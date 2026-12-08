@@ -74,6 +74,17 @@ describe(resolveTsconfigRootDirectories, () => {
         await expect(collectCandidates(plugin, "./foo")).resolves.toHaveProperty("candidates", ["./foo", "/generated/types/foo"]);
     });
 
+    it("matches absolute Windows rootDirs written with backslashes", async () => {
+        expect.assertions(1);
+
+        const plugin = resolveTsconfigRootDirectories("C:/somewhere/else", logger, createTsconfig([String.raw`C:\repo\src`, String.raw`C:\repo\generated`]));
+
+        await expect(collectCandidates(plugin, "./foo", "C:/repo/src/index.ts", "C:/repo/generated/foo")).resolves.toStrictEqual({
+            candidates: ["./foo", "C:/repo/generated/foo"],
+            result: "C:/repo/generated/foo",
+        });
+    });
+
     it("keeps the importer's path inside its root", async () => {
         expect.assertions(1);
 
