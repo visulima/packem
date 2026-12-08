@@ -1,3 +1,31 @@
+## @visulima/packem [4.0.8](https://github.com/visulima/packem/compare/@visulima/packem@4.0.7...@visulima/packem@4.0.8) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** update dependencies ([#486](https://github.com/visulima/packem/issues/486)) ([016fbd7](https://github.com/visulima/packem/commit/016fbd72a371d419d804a26abefb4df57b6c0e8b)), closes [#470](https://github.com/visulima/packem/issues/470) [#472](https://github.com/visulima/packem/issues/472) [#473](https://github.com/visulima/packem/issues/473) [#475](https://github.com/visulima/packem/issues/475) [#476](https://github.com/visulima/packem/issues/476) [#477](https://github.com/visulima/packem/issues/477) [#478](https://github.com/visulima/packem/issues/478) [#479](https://github.com/visulima/packem/issues/479) [#480](https://github.com/visulima/packem/issues/480) [#482](https://github.com/visulima/packem/issues/482)
+* **packem:** resolve tsconfig paths from the tsconfig dir ([#484](https://github.com/visulima/packem/issues/484)) ([012b93b](https://github.com/visulima/packem/commit/012b93bc13ec24ebff815aa39decc992ed332198))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.5
+* **@visulima/rollup-plugin-css:** upgraded to 3.0.6
+* **@visulima/rollup-plugin-dts:** upgraded to 2.1.3
+* **@visulima/packem-rollup:** upgraded to 1.2.6
+* **@rollup/pluginutils:** 5.5.1 → 5.6.0
+* **rollup-plugin-license:** 3.7.1 → 3.7.2
+* **@babel/core:** 8.1.0 → 8.1.5
+* **browserslist:** 4.29.5 → 4.29.6
+* **@clack/prompts:** 1.8.1 → 1.9.0
+* **oxc-resolver:** 11.24.2 → 11.25.0
+* **tinyexec:** 1.3.1 → 1.5.1
+* **html-minifier-next:** 9.1.2 → 9.1.3
+* **@tailwindcss/node:** 4.3.4 → 4.3.5
+* **@tailwindcss/oxide:** 4.3.4 → 4.3.5
+* **@visulima/cerebro:** 4.0.1 → 4.0.3
+* **@visulima/pail:** 6.0.0 → 6.0.1
+* **@visulima/tsconfig:** 3.2.38 → 3.2.40
+
 ## @visulima/packem [4.0.7](https://github.com/visulima/packem/compare/@visulima/packem@4.0.6...@visulima/packem@4.0.7) (2026-12-08)
 
 ### Bug Fixes
