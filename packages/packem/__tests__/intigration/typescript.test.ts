@@ -805,6 +805,48 @@ console.log(value);
                 expect(out).toMatch(LOG_B_OR_2_REGEX);
             }
         });
+
+        it("should resolve \"./\" and \"..\" rootDirs against the tsconfig directory", async () => {
+            expect.assertions(6);
+
+            await installPackage(temporaryDirectoryPath, "typescript");
+
+            // `./bb` is found through `./` (the tsconfig directory, `config/`), and `./aa`
+            // through `..` (the project root).
+            await writeFile(`${temporaryDirectoryPath}/src/index.ts`, 'import { b } from "./bb";\n\nconsole.log(b);');
+            await writeFile(`${temporaryDirectoryPath}/config/bb.ts`, 'import { a } from "./aa";\n\nconsole.log(a);\n\nexport const b = 2;');
+            await writeFile(`${temporaryDirectoryPath}/aa.ts`, "export const a = 1;");
+
+            await createTsConfig(join(temporaryDirectoryPath, "config"), {
+                compilerOptions: {
+                    rootDirs: ["./", ".."],
+                },
+            });
+            await createPackageJson(temporaryDirectoryPath, {
+                devDependencies: {
+                    typescript: "*",
+                },
+                main: "./dist/index.cjs",
+                module: "./dist/index.mjs",
+            });
+            await createPackemConfig(temporaryDirectoryPath);
+
+            const binProcess = await execPackem("build", ["--tsconfig=config/tsconfig.json"], {
+                cwd: temporaryDirectoryPath,
+                reject: false,
+            });
+
+            expect(binProcess.stderr).toBe("");
+            expect(binProcess.exitCode).toBe(0);
+
+            const cjs = await readFile(`${temporaryDirectoryPath}/dist/index.cjs`);
+            const mjs = await readFile(`${temporaryDirectoryPath}/dist/index.mjs`);
+
+            for (const out of [cjs, mjs]) {
+                expect(out).toMatch(LOG_A_OR_1_REGEX);
+                expect(out).toMatch(LOG_B_OR_2_REGEX);
+            }
+        });
     });
 
     it("should support typescript decorator", async () => {

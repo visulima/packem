@@ -5,11 +5,6 @@ import type { Plugin } from "rollup";
 // Relative ids (`./`, `../`) — the only specifiers this resolver rewrites.
 const RELATIVE_ID_RE = /^\./;
 
-// A rootDir that is exactly `.` or `..` (optionally with a trailing slash) resolves
-// to the tsconfig directory itself or its parent, which is never a meaningful
-// `rootDirs` mapping. Anything else (`./lib`, `lib`, `../shared`, `src`) is valid.
-const MEANINGLESS_ROOT_DIR_RE = /^\.{1,2}\/?$/;
-
 const getRootDirectories = (cwd: string, tsconfig?: TsConfigResult): string[] | undefined => {
     if (!tsconfig) {
         return undefined;
@@ -36,12 +31,9 @@ const getRootDirectories = (cwd: string, tsconfig?: TsConfigResult): string[] | 
     const mappedRootDirectories: string[] = [];
 
     for (const rootDirectory of rootDirs) {
-        if (MEANINGLESS_ROOT_DIR_RE.test(rootDirectory)) {
-            throw new Error(`Invalid rootDir value '${rootDirectory}' in ${tsConfigPath}. Expected a directory path such as "./lib" or "src".`);
-        }
-
-        // Relative values (`./lib`, `lib`, `../shared`) resolve against the tsconfig
-        // directory; absolute values are used as-is.
+        // Relative values (`./`, `..`, `./lib`, `lib`, `../shared`) resolve against the
+        // tsconfig directory; absolute values are used as-is. `tsc --showConfig` (and
+        // @visulima/tsconfig) print the tsconfig directory itself as `./`.
         mappedRootDirectories.push(isAbsolute(rootDirectory) ? rootDirectory : resolve(baseDirectory, rootDirectory));
     }
 
