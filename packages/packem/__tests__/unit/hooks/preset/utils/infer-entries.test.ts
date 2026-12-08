@@ -97,6 +97,21 @@ describe(inferEntries, () => {
         } satisfies InferEntriesResult);
     });
 
+    it("should treat regex characters in outDir literally", async () => {
+        expect.assertions(1);
+
+        createFiles(["src/test.ts"], temporaryDirectoryPath);
+
+        // A tsconfig in `config[/` with `outDir: "dist"` gives packem the outDir `config[/dist`.
+        const result = await inferEntries(
+            { main: "config[/dist/test.cjs", module: "config[/dist/test.mjs" },
+            ["src/", "src/test.ts"].map((file) => join(temporaryDirectoryPath, file)),
+            { ...defaultContext, options: { ...defaultContext.options, outDir: "config[/dist" } },
+        );
+
+        expect(result.entries.map((entry) => entry.input)).toStrictEqual([join(temporaryDirectoryPath, "/src/test.ts")]);
+    });
+
     it("should handle nested indexes", async () => {
         expect.assertions(1);
 

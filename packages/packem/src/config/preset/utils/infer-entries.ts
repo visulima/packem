@@ -15,6 +15,7 @@ import type { BuildContext } from "@visulima/packem-share/types";
 import { extname, resolve, toNamespacedPath } from "@visulima/path";
 
 import type { BuildEntry, Environment, Format, InferEntriesResult, InternalBuildOptions, Runtime } from "../../../types";
+import escapeRegExp from "../../../utils/escape-regexp";
 import type { OutputDescriptor } from "../../../utils/extract-export-filenames";
 import { extractExportFilenames } from "../../../utils/extract-export-filenames";
 import { inferExportTypeFromFileName } from "../../../utils/infer-export-type";
@@ -387,7 +388,7 @@ const createOrUpdateEntry = (
     const fileWithoutExtension = output.file.replace(fileExtension, "");
     const outDirectoryPrefix = context.options.outDir.replace(LEADING_DOT_SLASH_REGEXP, "");
     // Remove outDir prefix, handling both "./dist/" and "dist/" formats
-    const aliasName = fileWithoutExtension.replace(new RegExp(`^(./)?${outDirectoryPrefix}/`), "");
+    const aliasName = fileWithoutExtension.replace(new RegExp(`^(./)?${escapeRegExp(outDirectoryPrefix)}/`), "");
 
     // Check if input file matches the alias (if not, we need fileAlias)
     const inputBase = input.replace(extensionPattern, "").split("/").pop() ?? "";
@@ -857,7 +858,7 @@ const inferEntries = async (
             continue;
         }
 
-        const sourceSlug = outputSlug.replace(new RegExp(`(./)?${context.options.outDir}`), context.options.sourceDir).replace("./", "");
+        const sourceSlug = outputSlug.replace(new RegExp(`(./)?${escapeRegExp(context.options.outDir)}`), context.options.sourceDir).replace("./", "");
 
         // File extension regex for matching SOURCE files (not output files)
         // Source files have extensions like .ts, .tsx, .js, .jsx, etc.
