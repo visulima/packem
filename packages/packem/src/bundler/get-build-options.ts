@@ -36,7 +36,6 @@ import { JsonPlugin } from "@visulima/packem-rollup/plugin/json";
 import type { FileCache } from "@visulima/packem-share";
 import type { BuildContext } from "@visulima/packem-share/types";
 import { getOutputExtension, sortUserPlugins } from "@visulima/packem-share/utils";
-import { resolve } from "@visulima/path";
 import type { OutputOptions, Plugin, RollupOptions } from "rollup";
 
 import {
@@ -55,6 +54,7 @@ import {
 import type { InternalBuildOptions } from "../types";
 import cloneReplaceOptions from "../utils/clone-replace-options";
 import resolveBannerFooter from "../utils/resolve-banner-footer";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 
 // JS-build option construction is one shared (base) pipeline with two
 // backend-specialised entry points:
@@ -163,7 +163,7 @@ export const createJsBuildOptions = async (context: BuildContext<InternalBuildOp
                     banner: jsBanner,
                     chunkFileNames: createChunkFileNames(() => getOutputExtension(context, "cjs"), isUsePreserveModules),
                     compact: context.options.minify,
-                    dir: resolve(context.options.rootDir, context.options.outDir),
+                    dir: resolveOutputDirectory(context.options.rootDir, context.options.outDir),
                     entryFileNames: createEntryFileNames((_chunk) => getOutputExtension(context, "cjs"), isUsePreserveModules),
                     esModule: useEsModuleMark ?? "if-default-prop",
                     exports: "auto",
@@ -200,7 +200,7 @@ export const createJsBuildOptions = async (context: BuildContext<InternalBuildOp
                     banner: jsBanner,
                     chunkFileNames: createChunkFileNames(() => getOutputExtension(context, "esm"), isUsePreserveModules),
                     compact: context.options.minify,
-                    dir: resolve(context.options.rootDir, context.options.outDir),
+                    dir: resolveOutputDirectory(context.options.rootDir, context.options.outDir),
                     entryFileNames: createEntryFileNames((chunk) => resolveEsmEntryExtension(context, chunk, isUsePreserveModules), isUsePreserveModules),
                     esModule: useEsModuleMark ?? "if-default-prop",
                     exports: "auto",

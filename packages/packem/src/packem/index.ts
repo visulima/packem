@@ -37,6 +37,7 @@ import getPackageSideEffect from "../utils/get-package-side-effect";
 import killProcess from "../utils/kill-process";
 import logBuildErrors from "../utils/log-build-errors";
 import removeOldCacheFolders from "../utils/remove-old-cache-folders";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 import resolveTsconfigDirectory from "../utils/resolve-tsconfig-directory";
 import warnLegacyCJS from "../utils/warn-legacy-cjs";
 import attw from "../validator/attw";
@@ -724,7 +725,7 @@ const createContext = async (
 
     const options = generateOptions(logger, rootDirectory, environment, debug, buildConfig, packageJson, tsconfig, nodeVersion);
 
-    ensureDirSync(resolve(options.rootDir, options.outDir));
+    ensureDirSync(resolveOutputDirectory(options.rootDir, options.outDir));
 
     // Build context
     const context: BuildContext<InternalBuildOptions> = {

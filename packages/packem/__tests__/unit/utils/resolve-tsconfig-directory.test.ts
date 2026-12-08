@@ -33,6 +33,18 @@ describe(resolveTsconfigDirectory, () => {
         expect(resolveTsconfigDirectory("C:/app", "C:/app/config/tsconfig.json", "D:/dist")).toBe("D:/dist");
     });
 
+    it.each(["//server/share/dist", String.raw`\\server\share\dist`])("keeps the network-share path %s untouched", (value) => {
+        expect.assertions(1);
+
+        expect(resolveTsconfigDirectory("/app", "/app/config/tsconfig.json", value)).toBe(value);
+    });
+
+    it("resolves against a tsconfig on a network share without dropping the share prefix", () => {
+        expect.assertions(1);
+
+        expect(resolveTsconfigDirectory("/app", "//server/share/app/config/tsconfig.json", "../dist")).toBe("//server/share/app/dist");
+    });
+
     it("reads an absolute path reported as `.//abs/path` as that absolute path", () => {
         expect.assertions(1);
 

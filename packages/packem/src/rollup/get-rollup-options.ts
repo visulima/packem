@@ -42,6 +42,7 @@ import type { InternalBuildOptions } from "../types";
 import cloneReplaceOptions from "../utils/clone-replace-options";
 import isDeclarationOnlyName from "../utils/is-declaration-only";
 import resolveBannerFooter from "../utils/resolve-banner-footer";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 
 /**
  * Structural view of the Pail logger.
@@ -1193,7 +1194,7 @@ export const getRollupDtsOptions = async (context: BuildContext<InternalBuildOpt
                 && <OutputOptions>{
                     chunkFileNames: (chunk: PreRenderedChunk) => getChunkFilename(chunk, getDtsExtension(context, "cjs")),
                     compact: context.options.minify,
-                    dir: resolve(context.options.rootDir, context.options.outDir),
+                    dir: resolveOutputDirectory(context.options.rootDir, context.options.outDir),
                     entryFileNames: `[name].${getDtsExtension(context, "cjs")}`,
                     format: "cjs",
                     sourcemap: context.options.sourcemap,
@@ -1203,7 +1204,7 @@ export const getRollupDtsOptions = async (context: BuildContext<InternalBuildOpt
                 && <OutputOptions>{
                     chunkFileNames: (chunk: PreRenderedChunk) => getChunkFilename(chunk, getDtsExtension(context, "esm")),
                     compact: context.options.minify,
-                    dir: resolve(context.options.rootDir, context.options.outDir),
+                    dir: resolveOutputDirectory(context.options.rootDir, context.options.outDir),
                     entryFileNames: `[name].${getDtsExtension(context, "esm")}`,
                     format: "esm",
                     sourcemap: context.options.sourcemap,
@@ -1214,7 +1215,7 @@ export const getRollupDtsOptions = async (context: BuildContext<InternalBuildOpt
                 && <OutputOptions>{
                     chunkFileNames: (chunk: PreRenderedChunk) => getChunkFilename(chunk, "d.ts"),
                     compact: context.options.minify,
-                    dir: resolve(context.options.rootDir, context.options.outDir),
+                    dir: resolveOutputDirectory(context.options.rootDir, context.options.outDir),
                     entryFileNames: "[name].d.ts",
                     format: "cjs",
                     sourcemap: context.options.sourcemap,

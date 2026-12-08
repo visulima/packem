@@ -9,6 +9,7 @@ import { isRelative } from "@visulima/path/utils";
 
 import type { BuildEntry, InternalBuildOptions } from "../../types";
 import escapeRegExp from "../../utils/escape-regexp";
+import resolveOutputDirectory from "../../utils/resolve-output-directory";
 
 const LEADING_RELATIVE_SEGMENT_REGEXP = /^\.\.?\//;
 
@@ -89,7 +90,7 @@ const extendEntry = (entry: BuildEntry, context: BuildContext<InternalBuildOptio
     applyFormatFlags(entry, context);
 
     // eslint-disable-next-line no-param-reassign
-    entry.outDir = resolve(context.options.rootDir, entry.outDir ?? context.options.outDir);
+    entry.outDir = resolveOutputDirectory(context.options.rootDir, entry.outDir ?? context.options.outDir);
 };
 
 /**

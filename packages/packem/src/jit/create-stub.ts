@@ -4,10 +4,11 @@ import { getShebang, makeExecutable } from "@visulima/packem-plugins/plugin/sheb
 import { DEFAULT_EXTENSIONS, ENDING_REGEX } from "@visulima/packem-share/constants";
 import type { BuildContext } from "@visulima/packem-share/types";
 import { getDtsExtension, getOutputExtension, warn } from "@visulima/packem-share/utils";
-import { dirname, relative, resolve } from "@visulima/path";
+import { dirname, join, relative, resolve } from "@visulima/path";
 import { fileURLToPath, pathToFileURL, resolveModuleExportNames, resolvePath } from "mlly";
 
 import type { InternalBuildOptions } from "../types";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 
 const IDENTIFIER_REGEX = /^[_$a-z\u{A0}-\u{FFFF}][\w$\u{A0}-\u{FFFF}]*$/iu;
 
@@ -190,7 +191,7 @@ const createStub = async (context: BuildContext<InternalBuildOptions>): Promise<
 
     for (const entry of context.options.entries) {
         // Build entries are normalised with a name before stub generation runs.
-        const output = resolve(context.options.rootDir, context.options.outDir, entry.name as string);
+        const output = join(resolveOutputDirectory(context.options.rootDir, context.options.outDir), entry.name as string);
 
         const resolvedEntry = fileURLToPath(context.jiti.esmResolve(entry.input, { try: true }) ?? entry.input);
         const resolvedEntryWithoutExtension = resolvedEntry.replace(ENDING_REGEX, "");
