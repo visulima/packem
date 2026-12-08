@@ -8,6 +8,13 @@
             allowedVersions: "<=1.2.14",
         },
         {
+            // vue-tsc 3.4 emits no fallthrough attributes in declarations even with
+            // `fallthroughAttributes: true` (rollup-plugin-dts "vue-sfc w/ vueCompilerOptions" test),
+            // so a wrapper component loses its root's props. Hold 3.3 until that is fixed upstream.
+            matchPackageNames: ["vue-tsc", "@vue/language-core"],
+            allowedVersions: "<3.4.0",
+        },
+        {
             // minimatch 11 removes makeRe(), which eslint-plugin-import-x, typedoc and glob 7/8 still
             // call, so the overrides stay below 11 (GHSA-g3hv-75wg-m249 is in auditConfig.ignoreGhsas).
             // Override keys carry their range (`minimatch@<3.1.4`), so match those too.

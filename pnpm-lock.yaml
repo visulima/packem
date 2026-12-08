@@ -175,8 +175,8 @@ catalogs:
       specifier: ^8.0.1
       version: 8.1.5
     '@vue/language-core':
-      specifier: 3.4.1
-      version: 3.4.1
+      specifier: 3.3.14
+      version: 3.3.14
     preact:
       specifier: 11.3.0
       version: 11.3.0
@@ -481,8 +481,8 @@ catalogs:
       specifier: 6.0.3
       version: 6.0.3
     vue-tsc:
-      specifier: 3.4.1
-      version: 3.4.1
+      specifier: 3.3.14
+      version: 3.3.14
   types:
     '@types/babel__core':
       specifier: ^7.20.5
@@ -687,7 +687,7 @@ importers:
         version: 13.1.0
       '@visulima/packem':
         specifier: catalog:visulima
-        version: 4.0.6(b3dcc0fdd9a50f002f5ea7d9ee50ad3a)
+        version: 4.0.6(3425d5d84fec1fbbc0efdb4c265e67ce)
       '@visulima/vis':
         specifier: catalog:monorepo
         version: 6.8.0(diff@9.0.0)(graphology-types@0.24.8)(marked@15.0.12)(pg@8.23.1)
@@ -900,7 +900,7 @@ importers:
         version: 5.6.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       tsdown:
         specifier: ^0.23.9
-        version: 0.23.9(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.1)(oxc-resolver@11.25.0)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.4.1(typescript@6.0.3))
+        version: 0.23.9(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(oxc-resolver@11.25.0)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       tsup:
         specifier: ^9.0.0
         version: 9.0.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
@@ -2454,7 +2454,7 @@ importers:
         version: 7.8.0
       '@visulima/packem':
         specifier: catalog:visulima
-        version: 4.0.6(0ccf7c1438ea0d38257d2d9041216680)
+        version: 4.0.6(292e657d96231ea2a59f8d67745bb922)
       '@visulima/pail':
         specifier: catalog:visulima
         version: 6.0.1
@@ -2532,7 +2532,7 @@ importers:
         version: 26.6.11
       '@visulima/packem':
         specifier: catalog:visulima
-        version: 4.0.6(f15782e74ca860313f8fa2f7ede4d622)
+        version: 4.0.6(8316fbee36821db315785f479de14727)
       '@visulima/packem-plugins':
         specifier: workspace:*
         version: link:../packem-plugins
@@ -3212,7 +3212,7 @@ importers:
         version: 0.3.11
       '@sxzz/test-utils':
         specifier: catalog:test
-        version: 0.5.20(@ts-macro/language-plugin@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vitest@5.1.2)
+        version: 0.5.20(@ts-macro/language-plugin@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vitest@5.1.2)
       '@types/debug':
         specifier: catalog:types
         version: 4.1.13
@@ -3230,7 +3230,7 @@ importers:
         version: 2.4.33(typescript@6.0.3)
       '@vue/language-core':
         specifier: catalog:frontend
-        version: 3.4.1
+        version: 3.3.14
       conventional-changelog-conventionalcommits:
         specifier: catalog:dev
         version: 10.4.1
@@ -3269,7 +3269,7 @@ importers:
         version: 3.5.47(typescript@6.0.3)
       vue-tsc:
         specifier: catalog:tsc
-        version: 3.4.1(typescript@6.0.3)
+        version: 3.3.14(typescript@6.0.3)
 
   tools/typescript-7:
     dependencies:
@@ -9589,8 +9589,19 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
+  '@volar/language-core@2.4.30':
+    resolution: {integrity: sha512-73fjwEV8wat6aOZ6U/y/hqtE30ocrIWECg67b0txGczOMNw+MffLmvJ5fnFfN9drVUEYZzLdaNo6VAy6G6avMw==}
+
   '@volar/language-core@2.4.33':
     resolution: {integrity: sha512-L9ca3VBXO/2kmch+W9DZScEPbtRgHMG1bI+ok9an6bRrV3faaLZMO6pv+H65VHkO2DGWXeRMu+06kl6TYrm7DA==}
+
+  '@volar/language-service@2.4.30':
+    resolution: {integrity: sha512-w/xDsASiqC71ggCOm7sTDXDNk/l72XEptodeRC68tgZ0e5QM4hM3zAqBGC7mBctvhrpYwKfMG+t9xcUo2hEFtA==}
+    peerDependencies:
+      typescript: <7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@volar/language-service@2.4.33':
     resolution: {integrity: sha512-efPlcF4VtcrPtj7XhhnNSF0eXfdowo2Kw/vLMD9Hn71dQzaWi/hNsLQ9vChZyMV7dK74jnL2jU9vtD/vkDslBw==}
@@ -9600,8 +9611,19 @@ packages:
       typescript:
         optional: true
 
+  '@volar/source-map@2.4.30':
+    resolution: {integrity: sha512-zym1ob/KwDDyN+0jGVtxwbxJSRRnUvv5HspCtz3yEfVVdCG4/dzxJktMGPAgemqRuVs81O0o/y0q3qOUErR8kg==}
+
   '@volar/source-map@2.4.33':
     resolution: {integrity: sha512-wyixlrG2LrwZ3SdQSMn5MZV4++j5BjD7Q0gxaHW1I3XBjXfMN5Dvs7vQvaJJu5n6+xFi0ruGyZK5sprlcYzCsw==}
+
+  '@volar/typescript@2.4.30':
+    resolution: {integrity: sha512-/DgA5tgYFPfrLFuSjIMXMGHk1LQv2+P8eny6+BhGNzFJELWIW7UZlc56ZLIRFhLsPpMfIFxM8/HvOPBggrjTZg==}
+    peerDependencies:
+      typescript: <7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@volar/typescript@2.4.33':
     resolution: {integrity: sha512-SIcmP2yg3JHT5E+D1CfXVbC1yZM0l+Hg+KJKPg11Otlh8rjVwZbB3jqCY38l9hA/HacFkdt/6txLGfnewC+dNw==}
@@ -9626,8 +9648,8 @@ packages:
   '@vue/compiler-ssr@3.5.47':
     resolution: {integrity: sha512-7Ck+2eIkftCCw/07GaGJhPoH5UB2GLmP4XQz5BjyVyuL0CEKw0WQvLVb0iTdhMsSdcvcWfKTC+/Tf/NJGOa27w==}
 
-  '@vue/language-core@3.4.1':
-    resolution: {integrity: sha512-xY85jN20QD7ixRF0vKxm2LsQrD6zNHkP9uQe056lA1hm8JS92prpABJkeBI7NVm28FqlKv+xtvq6zrTMKsVcqw==}
+  '@vue/language-core@3.3.14':
+    resolution: {integrity: sha512-kRB+3hHg0c+BdD1XLAvwjVMQd5pC05zijSlPDRI3ERvC/s04JlRs5upy2KjeMg/9m9oD5zuMVh9yVvkKfZqoJg==}
 
   '@vue/reactivity@3.5.47':
     resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
@@ -17038,8 +17060,8 @@ packages:
   vscode-uri@3.2.0:
     resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
 
-  vue-tsc@3.4.1:
-    resolution: {integrity: sha512-0ACJCrew8n0/eEMGcLNlBii7rBfQ4DK8l0SnNtA7PC9M91rCkRw9daYBkakAShJwOMhJPxOa6dgKA+m6qtIzsQ==}
+  vue-tsc@3.3.14:
+    resolution: {integrity: sha512-URAu2H9AuMZMg9GCgnqbaHHHd8pBZRAwNV2e2yYS8VDsoTVXHiOSo663OS6DkEvauQ2yixn5TPFJ9WV9QIspkA==}
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
@@ -22012,7 +22034,7 @@ snapshots:
     dependencies:
       '@swc/counter': 0.1.3
 
-  '@sxzz/test-utils@0.5.20(@ts-macro/language-plugin@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vitest@5.1.2)':
+  '@sxzz/test-utils@0.5.20(@ts-macro/language-plugin@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vitest@5.1.2)':
     dependencies:
       tinyglobby: 0.2.17
       unplugin-utils: 0.3.2
@@ -22020,7 +22042,7 @@ snapshots:
     optionalDependencies:
       '@ts-macro/language-plugin': 0.3.7(rollup@4.70.1)(typescript@6.0.3)
       '@volar/typescript': 2.4.33(typescript@6.0.3)
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.3.14
       esbuild: 0.28.2
       rolldown: 1.2.14
       rollup: 4.70.1
@@ -23247,7 +23269,7 @@ snapshots:
       - jsonc-parser
       - smol-toml
 
-  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))':
     dependencies:
       '@babel/core': 8.1.0
       '@rollup/plugin-alias': 6.0.1(rollup@4.67.4)
@@ -23264,7 +23286,7 @@ snapshots:
       '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
       '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
       '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.24.2
@@ -23301,7 +23323,7 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.4.0)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.4.0)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))':
     dependencies:
       '@babel/core': 8.1.0
       '@rollup/plugin-alias': 6.0.1(rollup@4.67.4)
@@ -23318,7 +23340,7 @@ snapshots:
       '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
       '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
       '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.24.2
@@ -23355,7 +23377,7 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.70.1)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.70.1)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))':
     dependencies:
       '@babel/core': 8.1.0
       '@rollup/plugin-alias': 6.0.1(rollup@4.70.1)
@@ -23372,7 +23394,7 @@ snapshots:
       '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
       '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)
       '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.24.2
@@ -23467,18 +23489,18 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/packem@4.0.6(0ccf7c1438ea0d38257d2d9041216680)':
+  '@visulima/packem@4.0.6(292e657d96231ea2a59f8d67745bb922)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@babel/core': 8.1.0
       '@clack/prompts': 1.8.1
       '@rollup/pluginutils': 5.5.1(rollup@4.70.1)
       '@visulima/cerebro': 4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.70.1)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.70.1)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))
       '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)
       '@visulima/pail': 6.0.0
       '@visulima/rollup-plugin-css': 3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
       browserslist: 4.29.5
       cjs-module-lexer: 2.3.0
@@ -23555,18 +23577,18 @@ snapshots:
       - smol-toml
       - vue-tsc
 
-  '@visulima/packem@4.0.6(b3dcc0fdd9a50f002f5ea7d9ee50ad3a)':
+  '@visulima/packem@4.0.6(3425d5d84fec1fbbc0efdb4c265e67ce)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@babel/core': 8.1.0
       '@clack/prompts': 1.8.1
       '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
       '@visulima/cerebro': 4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.4.0)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.4.0)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))
       '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
       '@visulima/pail': 6.0.0
       '@visulima/rollup-plugin-css': 3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
       browserslist: 4.29.5
       cjs-module-lexer: 2.3.0
@@ -23643,18 +23665,18 @@ snapshots:
       - smol-toml
       - vue-tsc
 
-  '@visulima/packem@4.0.6(f15782e74ca860313f8fa2f7ede4d622)':
+  '@visulima/packem@4.0.6(8316fbee36821db315785f479de14727)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@babel/core': 8.1.0
       '@clack/prompts': 1.8.1
       '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
       '@visulima/cerebro': 4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))
       '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
       '@visulima/pail': 6.0.0
       '@visulima/rollup-plugin-css': 3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
       browserslist: 4.29.5
       cjs-module-lexer: 2.3.0
@@ -23843,7 +23865,7 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)':
+  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))':
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
       '@ts-macro/tsc': 0.3.7(rollup@4.67.4)(typescript@6.0.3)
@@ -23861,13 +23883,14 @@ snapshots:
       rolldown: 1.2.14
       rollup: 4.67.4
       typescript: 6.0.3
+      vue-tsc: 3.3.14(typescript@6.0.3)
     transitivePeerDependencies:
       - '@visulima/yaml'
       - ini
       - json5
       - smol-toml
 
-  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)':
+  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))':
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
       '@ts-macro/tsc': 0.3.7(rollup@4.67.4)(typescript@6.0.3)
@@ -23885,13 +23908,14 @@ snapshots:
       rolldown: 1.4.0
       rollup: 4.67.4
       typescript: 6.0.3
+      vue-tsc: 3.3.14(typescript@6.0.3)
     transitivePeerDependencies:
       - '@visulima/yaml'
       - ini
       - json5
       - smol-toml
 
-  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)':
+  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))':
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.70.1)
       '@ts-macro/tsc': 0.3.7(rollup@4.70.1)(typescript@6.0.3)
@@ -23909,6 +23933,7 @@ snapshots:
       rolldown: 1.2.14
       rollup: 4.70.1
       typescript: 6.0.3
+      vue-tsc: 3.3.14(typescript@6.0.3)
     transitivePeerDependencies:
       - '@visulima/yaml'
       - ini
@@ -24243,9 +24268,22 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
+  '@volar/language-core@2.4.30':
+    dependencies:
+      '@volar/source-map': 2.4.30
+
   '@volar/language-core@2.4.33':
     dependencies:
       '@volar/source-map': 2.4.33
+
+  '@volar/language-service@2.4.30(typescript@6.0.3)':
+    dependencies:
+      '@volar/language-core': 2.4.30
+      vscode-languageserver-protocol: 3.18.7
+      vscode-languageserver-textdocument: 1.0.16
+      vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 6.0.3
 
   '@volar/language-service@2.4.33(typescript@6.0.3)':
     dependencies:
@@ -24256,7 +24294,18 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
+  '@volar/source-map@2.4.30': {}
+
   '@volar/source-map@2.4.33': {}
+
+  '@volar/typescript@2.4.30(typescript@6.0.3)':
+    dependencies:
+      '@volar/language-core': 2.4.30
+      '@volar/language-service': 2.4.30(typescript@6.0.3)
+      path-browserify: 1.0.1
+      vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 6.0.3
 
   '@volar/typescript@2.4.33(typescript@6.0.3)':
     dependencies:
@@ -24299,9 +24348,9 @@ snapshots:
       '@vue/compiler-dom': 3.5.47
       '@vue/shared': 3.5.47
 
-  '@vue/language-core@3.4.1':
+  '@vue/language-core@3.3.14':
     dependencies:
-      '@volar/language-core': 2.4.33
+      '@volar/language-core': 2.4.30
       '@vue/compiler-dom': 3.5.47
       '@vue/shared': 3.5.47
       alien-signals: 3.2.1
@@ -30831,7 +30880,7 @@ snapshots:
 
   robust-predicates@3.0.3: {}
 
-  rolldown-plugin-dts@0.30.5(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.1)(oxc-resolver@11.25.0)(rolldown@1.4.0)(typescript@6.0.3)(vue-tsc@3.4.1(typescript@6.0.3)):
+  rolldown-plugin-dts@0.30.5(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(oxc-resolver@11.25.0)(rolldown@1.4.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3)):
     dependencies:
       dts-resolver: 3.0.0(oxc-resolver@11.25.0)
       get-tsconfig: 5.0.0-beta.7
@@ -30840,9 +30889,9 @@ snapshots:
       yuku: 0.30.1
     optionalDependencies:
       '@volar/typescript': 2.4.33(typescript@6.0.3)
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.3.14
       typescript: 6.0.3
-      vue-tsc: 3.4.1(typescript@6.0.3)
+      vue-tsc: 3.3.14(typescript@6.0.3)
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
       - oxc-resolver
@@ -32227,7 +32276,7 @@ snapshots:
     dependencies:
       muggle-string: 0.4.1
 
-  tsdown@0.23.9(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.1)(oxc-resolver@11.25.0)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.4.1(typescript@6.0.3)):
+  tsdown@0.23.9(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(oxc-resolver@11.25.0)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3)):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -32237,7 +32286,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.4.0
-      rolldown-plugin-dts: 0.30.5(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.1)(oxc-resolver@11.25.0)(rolldown@1.4.0)(typescript@6.0.3)(vue-tsc@3.4.1(typescript@6.0.3))
+      rolldown-plugin-dts: 0.30.5(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(oxc-resolver@11.25.0)(rolldown@1.4.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -33088,10 +33137,10 @@ snapshots:
 
   vscode-uri@3.2.0: {}
 
-  vue-tsc@3.4.1(typescript@6.0.3):
+  vue-tsc@3.3.14(typescript@6.0.3):
     dependencies:
-      '@volar/typescript': 2.4.33(typescript@6.0.3)
-      '@vue/language-core': 3.4.1
+      '@volar/typescript': 2.4.30(typescript@6.0.3)
+      '@vue/language-core': 3.3.14
       typescript: 6.0.3
 
   vue@3.5.47(typescript@6.0.3):
