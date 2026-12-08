@@ -1,3 +1,16 @@
+## @visulima/rollup-plugin-dts [2.1.3](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.2...@visulima/rollup-plugin-dts@2.1.3) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** update dependencies ([#486](https://github.com/visulima/packem/issues/486)) ([016fbd7](https://github.com/visulima/packem/commit/016fbd72a371d419d804a26abefb4df57b6c0e8b)), closes [#470](https://github.com/visulima/packem/issues/470) [#472](https://github.com/visulima/packem/issues/472) [#473](https://github.com/visulima/packem/issues/473) [#475](https://github.com/visulima/packem/issues/475) [#476](https://github.com/visulima/packem/issues/476) [#477](https://github.com/visulima/packem/issues/477) [#478](https://github.com/visulima/packem/issues/478) [#479](https://github.com/visulima/packem/issues/479) [#480](https://github.com/visulima/packem/issues/480) [#482](https://github.com/visulima/packem/issues/482)
+
+
+### Dependencies
+
+* **@rollup/pluginutils:** 5.5.1 → 5.6.0
+* **oxc-resolver:** 11.24.2 → 11.25.0
+* **@visulima/tsconfig:** 3.2.38 → 3.2.40
+
 ## @visulima/rollup-plugin-dts [2.1.2](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.1...@visulima/rollup-plugin-dts@2.1.2) (2026-12-08)
 
 ### Bug Fixes
