@@ -1,3 +1,5 @@
+import { realpathSync } from "node:fs";
+
 import { emptyDir } from "@visulima/fs";
 import type { BuildContext } from "@visulima/packem-share/types";
 import { normalize, relative } from "@visulima/path";
@@ -27,6 +29,16 @@ const toComparablePath = (path: string): string => stripTrailingSlash(normalize(
 
 const isSameOrInside = (path: string, directory: string): boolean => path === directory || path.startsWith(directory.endsWith("/") ? directory : `${directory}/`);
 
+// Two spellings can name one directory on disk: `Dist` and `dist` on a case-insensitive
+// filesystem, or a symlink and its target. The real path settles it for paths that exist.
+const toRealPath = (path: string): string | undefined => {
+    try {
+        return toComparablePath(realpathSync.native(path));
+    } catch {
+        return undefined;
+    }
+};
+
 const cleanDistributionDirectories = async (context: BuildContext<InternalBuildOptions>): Promise<void> => {
     if (!context.options.clean) {
         return;
@@ -46,6 +58,7 @@ const cleanDistributionDirectories = async (context: BuildContext<InternalBuildO
         ...(context.tsconfig ? [resolveOutputDirectory(rootDir, context.tsconfig.path)] : []),
         ...context.options.entries.map((entry) => entry.input).filter(Boolean).map((input) => resolveOutputDirectory(rootDir, input)),
     ].map((path) => toComparablePath(path));
+    const protectedRealPaths = protectedPaths.map((path) => toRealPath(path));
 
     for (const directory of new Set(
         context.options.entries
@@ -60,7 +73,10 @@ const cleanDistributionDirectories = async (context: BuildContext<InternalBuildO
         }
 
         const comparableDirectory = toComparablePath(directory);
-        const protectedPath = protectedPaths.find((path) => isSameOrInside(path, comparableDirectory));
+        const realDirectory = toRealPath(directory);
+        const protectedPath = protectedPaths.find(
+            (path, index) => isSameOrInside(path, comparableDirectory) || (realDirectory !== undefined && isSameOrInside(protectedRealPaths[index] ?? "", realDirectory)),
+        );
 
         if (protectedPath !== undefined) {
             logger.warn(`Not cleaning \`${directory}\`: it is or contains \`${protectedPath}\`. Point outDir at a directory of its own.`);

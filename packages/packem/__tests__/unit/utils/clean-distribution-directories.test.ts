@@ -1,5 +1,9 @@
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+
 import type { BuildContext } from "@visulima/packem-share/types";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { join } from "@visulima/path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { InternalBuildOptions } from "../../../src/types";
 import cleanDistributionDirectories from "../../../src/utils/clean-distribution-directories";
@@ -37,6 +41,9 @@ const createContext = (outDir: string, entryOutDirectories: string[], { input, r
 
     return { context, logger };
 };
+
+// The temporary directory is reachable in upper case only where the filesystem ignores case.
+const isCaseInsensitiveFilesystem = existsSync(tmpdir().toUpperCase());
 
 describe(cleanDistributionDirectories, () => {
     beforeEach(() => {
@@ -129,4 +136,48 @@ describe(cleanDistributionDirectories, () => {
             expect(emptyDir).not.toHaveBeenCalled();
         },
     );
+
+    describe("on disk", () => {
+        let temporaryDirectory: string;
+
+        beforeEach(() => {
+            temporaryDirectory = realpathSync(mkdtempSync(join(tmpdir(), "packem-clean-")));
+            mkdirSync(join(temporaryDirectory, "config"));
+            writeFileSync(join(temporaryDirectory, "config", "tsconfig.json"), "{}");
+        });
+
+        afterEach(() => {
+            rmSync(temporaryDirectory, { force: true, recursive: true });
+        });
+
+        it("refuses to clean a symlink to the directory holding the tsconfig", async () => {
+            expect.assertions(1);
+
+            symlinkSync(join(temporaryDirectory, "config"), join(temporaryDirectory, "out"), "dir");
+
+            const { context } = createContext("out", [join(temporaryDirectory, "out")], {
+                rootDir: temporaryDirectory,
+                sourceDir: "src",
+                tsconfigPath: join(temporaryDirectory, "config", "tsconfig.json"),
+            });
+
+            await cleanDistributionDirectories(context);
+
+            expect(emptyDir).not.toHaveBeenCalled();
+        });
+
+        it.skipIf(!isCaseInsensitiveFilesystem)("refuses to clean the tsconfig directory spelled in another case", async () => {
+            expect.assertions(1);
+
+            const { context } = createContext("CONFIG", [join(temporaryDirectory, "CONFIG")], {
+                rootDir: temporaryDirectory,
+                sourceDir: "src",
+                tsconfigPath: join(temporaryDirectory, "config", "tsconfig.json"),
+            });
+
+            await cleanDistributionDirectories(context);
+
+            expect(emptyDir).not.toHaveBeenCalled();
+        });
+    });
 });
