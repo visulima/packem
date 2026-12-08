@@ -104,9 +104,8 @@ const loadOrCachePostcssConfig = async (
             ...options.ctx,
         },
         searchPath,
-        {
-            stopDir: stopDirectory,
-        },
+        // lilconfig >=3.1.5 throws on an explicit `stopDir: undefined`; leave it out to use its default.
+        stopDirectory === undefined ? {} : { stopDir: stopDirectory },
     );
 
     // Cache the fully-normalized result so a per-file cache hit can return it
