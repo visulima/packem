@@ -20,7 +20,7 @@ const getHandler = (plugin: Plugin): ResolveIdHandler => {
 };
 
 // Runs the resolveId handler and records every candidate id the plugin asks rollup to resolve.
-const collectCandidates = async (plugin: Plugin, id: string): Promise<string[]> => {
+const collectCandidates = async (plugin: Plugin, id: string, importer = "/repo/app/src/index.ts"): Promise<string[]> => {
     const candidates: string[] = [];
     const context = {
         resolve: (candidate: string): Promise<ResolveIdResult> => {
@@ -30,7 +30,7 @@ const collectCandidates = async (plugin: Plugin, id: string): Promise<string[]> 
         },
     } as unknown as PluginContext;
 
-    await getHandler(plugin).call(context, id, "/repo/app/src/index.ts", { attributes: {}, isEntry: false });
+    await getHandler(plugin).call(context, id, importer, { attributes: {}, isEntry: false });
 
     return candidates;
 };
@@ -61,5 +61,21 @@ describe(resolveTsconfigPathsPlugin, () => {
         const plugin = resolveTsconfigPathsPlugin("/repo/app", tsconfig, logger, {});
 
         await expect(collectCandidates(plugin, "@/foo")).resolves.toStrictEqual(["/repo/app/src/foo"]);
+    });
+
+    it.each([
+        ["with a relative baseUrl", { baseUrl: "../", paths: { "@/*": ["src/*"] } }],
+        ["without a baseUrl", { paths: { "@/*": ["../src/*"] } }],
+    ])("keeps a tsconfig on a network share on the share %s", async (_, compilerOptions) => {
+        expect.assertions(1);
+
+        const tsconfig: TsConfigResult = {
+            config: { compilerOptions },
+            path: "//server/share/app/config/tsconfig.json",
+        };
+
+        const plugin = resolveTsconfigPathsPlugin("//server/share/app", tsconfig, logger, {});
+
+        await expect(collectCandidates(plugin, "@/foo", "//server/share/app/src/index.ts")).resolves.toStrictEqual(["//server/share/app/src/foo"]);
     });
 });
