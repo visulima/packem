@@ -296,6 +296,8 @@ declare const __VLS_export: import("vue").DefineComponent<{
   foo: string;
   bar?: string | undefined;
   innerHTML?: string | undefined;
+  innerText?: string | undefined;
+  textContent?: string | undefined;
   class?: import("vue").ClassValue;
   style?: import("vue").StyleValue;
   accesskey?: string | undefined;
@@ -496,6 +498,8 @@ declare const __VLS_export: import("vue").DefineComponent<{
   foo: string;
   bar?: string | undefined;
   innerHTML?: string | undefined;
+  innerText?: string | undefined;
+  textContent?: string | undefined;
   class?: import("vue").ClassValue;
   style?: import("vue").StyleValue;
   accesskey?: string | undefined;

@@ -27,7 +27,7 @@
         "clean": "rimraf node_modules dist"
     },
     "dependencies": {
-        "preact": "^11.1.1"
+        "preact": "^11.3.0"
     },
     "devDependencies": {
         "@babel/core": "^8.1.0",
