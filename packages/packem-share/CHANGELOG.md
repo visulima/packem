@@ -1,3 +1,15 @@
+## @visulima/packem-share [1.1.5](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.4...@visulima/packem-share@1.1.5) (2026-12-08)
+
+
+### Dependencies
+
+* **rollup:** 4.68.8 → 4.70.1
+* **safe-stable-stringify:** ^3.0.0 → ^3.0.1
+* **@visulima/fs:** 7.0.0 → 7.0.1
+* **@visulima/package:** 6.0.0 → 6.0.1
+* **@visulima/pail:** 6.0.0 → 6.0.1
+* **@visulima/tsconfig:** 3.2.38 → 3.2.40
+
 ## @visulima/packem-share [1.1.4](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.3...@visulima/packem-share@1.1.4) (2026-12-08)
 
 
