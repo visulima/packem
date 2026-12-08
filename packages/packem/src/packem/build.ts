@@ -15,6 +15,7 @@ import runWithConcurrency from "../lib/concurrency";
 import type { BuildEntry, InternalBuildOptions, RollupBuildOptions } from "../types";
 import cloneReplaceOptions from "../utils/clone-replace-options";
 import isDeclarationOnlyName from "../utils/is-declaration-only";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 import brotliSize from "./utils/brotli-size";
 import groupByKeys from "./utils/group-by-keys";
 import gzipSize from "./utils/gzip-size";
@@ -872,7 +873,7 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
     // Walk dist, then compute size metrics in parallel. The previous shape ran
     // stat → brotli → gzip serially per file (brotli at quality 11 alone was
     // the single largest non-rollup phase for small projects).
-    const distributionPath = join(context.options.rootDir, context.options.outDir);
+    const distributionPath = resolveOutputDirectory(context.options.rootDir, context.options.outDir);
     const entryByOutputPath = new Map(context.buildEntries.map((bEntry) => [join(distributionPath, bEntry.path), bEntry]));
     const sizingTasks: Promise<void>[] = [];
 
@@ -893,7 +894,8 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
 
         entry.size ??= {};
 
-        const filePath = resolve(distributionPath, file.path);
+        // `walk` yields absolute paths; `resolve` would drop a network share's leading `//`.
+        const filePath = resolveOutputDirectory(distributionPath, file.path);
         // `entry.size` is defined by the `??=` above; capture the object so the async
         // closure has a non-null reference (TS can't carry the property narrowing in)
         // and mutations still write through to the entry.

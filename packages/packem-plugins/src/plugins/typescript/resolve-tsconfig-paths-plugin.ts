@@ -6,7 +6,7 @@
  * https://github.com/microsoft/TypeScript/blob/214df64e287804577afa1fea0184c18c40f7d1ca/LICENSE.txt
  */
 
-import { dirname, isAbsolute, join, resolve } from "@visulima/path";
+import { dirname, isAbsolute, join, normalize, resolve } from "@visulima/path";
 import { isRelative } from "@visulima/path/utils";
 import type { TsConfigResult } from "@visulima/tsconfig";
 import type { Plugin } from "rollup";
@@ -148,12 +148,19 @@ const getTsconfigPaths = (
     paths: Record<string, string[]>;
     resolvedBaseUrl: string;
 } => {
-    let resolvedBaseUrl: string = dirname(tsconfig.path);
+    // A relative baseUrl is relative to the tsconfig file's directory (that is how
+    // `tsc --showConfig` and @visulima/tsconfig report it), not to the project root.
+    // `resolve` drops a network share's leading `//`, so absolute paths only get joined.
+    const configDirectory = dirname(tsconfig.path);
+    const tsconfigDirectory = isAbsolute(configDirectory) ? configDirectory : resolve(rootDirectory, configDirectory);
+    let resolvedBaseUrl: string = tsconfigDirectory;
 
     // eslint-disable-next-line sonarjs/deprecation
     if (tsconfig.config.compilerOptions?.baseUrl) {
         // eslint-disable-next-line sonarjs/deprecation
-        resolvedBaseUrl = resolve(rootDirectory, tsconfig.config.compilerOptions.baseUrl);
+        const { baseUrl } = tsconfig.config.compilerOptions;
+
+        resolvedBaseUrl = isAbsolute(baseUrl) ? normalize(baseUrl) : join(tsconfigDirectory, baseUrl);
     }
 
     logger?.debug({

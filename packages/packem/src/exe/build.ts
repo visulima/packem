@@ -10,6 +10,7 @@ import { basename, extname, join, relative, resolve } from "@visulima/path";
 import { x } from "tinyexec";
 
 import type { InternalBuildOptions } from "../types";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 import { resolveAssets } from "./assets";
 import { assertBytecodeSupported, compileBytecode, createLoaderSource, getCompilerBinary } from "./bytecode";
 import { resolveChecksumAlgorithm, writeChecksum } from "./checksum";
@@ -253,7 +254,7 @@ const collectNativeModules = async (exe: ExeOptions, options: InternalBuildOptio
         return [];
     }
 
-    const natives = await findNativeModules(join(options.rootDir, options.outDir), getNativesDirectory(options));
+    const natives = await findNativeModules(resolveOutputDirectory(options.rootDir, options.outDir), getNativesDirectory(options));
 
     if (natives.length > 0) {
         logger.info(`Embedding ${String(natives.length)} native addon${natives.length === 1 ? "" : "s"}: ${natives.map((native) => native.name).join(", ")}`);
@@ -675,7 +676,7 @@ const buildExe = async (context: unknown): Promise<void> => {
     const built: BuiltExecutable[] = [];
 
     for (const { chunk, outputFileName, target } of plan) {
-        const bundledFile = join(options.rootDir, options.outDir, chunk.path);
+        const bundledFile = join(resolveOutputDirectory(options.rootDir, options.outDir), chunk.path);
 
         // eslint-disable-next-line no-await-in-loop -- each build spawns `node --build-sea` and may download a runtime; running them concurrently only contends for disk and network.
         built.push(await buildSingleExe({ assets, bundledFile, chunk, compression, exe, input, natives, outputFileName, target }));
@@ -684,4 +685,4 @@ const buildExe = async (context: unknown): Promise<void> => {
     reportBuiltExecutables(built, logger, options.rootDir);
 };
 
-export { buildExe, planOutputs, resolveOutputFileName, selectEntryChunks, validateSea };
+export { buildExe, collectNativeModules, planOutputs, resolveOutputFileName, selectEntryChunks, validateSea };

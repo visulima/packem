@@ -1,13 +1,13 @@
 import type { FileCache } from "@visulima/packem-share";
 import type { BuildContext } from "@visulima/packem-share/types";
 import { getCacheHash, getChunkFilename, getDtsExtension, pruneStaleRollupCache } from "@visulima/packem-share/utils";
-import { resolve } from "@visulima/path";
 import type { OutputBundle, Plugin, RollupBuild, RollupCache } from "rollup";
 
 import { getRolldownBuild } from "../rolldown/get-rolldown";
 import { getRolldownDtsOptions } from "../rolldown/get-rolldown-options";
 import { getRollupDtsOptions } from "../rollup/get-rollup-options";
 import type { BuildEntry, InternalBuildOptions } from "../types";
+import resolveOutputDirectory from "../utils/resolve-output-directory";
 import { getRollupBuild } from "./get-rollup";
 
 const DTS_CACHE_KEY = "rollup-dts.json";
@@ -225,7 +225,7 @@ const buildTypes = async (context: BuildContext<InternalBuildOptions>, fileCache
             }
         }
 
-        const outputDirectory = resolve(context.options.rootDir, context.options.outDir);
+        const outputDirectory = resolveOutputDirectory(context.options.rootDir, context.options.outDir);
 
         const filterSkipChunksPlugin: Plugin = {
             generateBundle(_options, bundle) {

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, symlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
@@ -803,6 +803,54 @@ console.log(value);
             for (const out of [cjs, mjs]) {
                 expect(out).toMatch(LOG_A_OR_1_REGEX);
                 expect(out).toMatch(LOG_B_OR_2_REGEX);
+            }
+        });
+
+        it("should resolve \"./\" and \"..\" rootDirs against the tsconfig directory", async () => {
+            expect.assertions(8);
+
+            await installPackage(temporaryDirectoryPath, "typescript");
+
+            // The roots are `config/` (`./`) and the project root (`..`). `./bb` from `src/` is
+            // `src/bb` in the project root, found as `config/src/bb`; `./aa` from there is
+            // `src/aa` in `config/`, found back in the project root. Decoys sit where joining
+            // the import straight onto a root would land.
+            await writeFile(`${temporaryDirectoryPath}/src/index.ts`, 'import { b } from "./bb";\n\nconsole.log(b);');
+            await writeFile(`${temporaryDirectoryPath}/config/src/bb.ts`, 'import { a } from "./aa";\n\nconsole.log(a);\n\nexport const b = 2;');
+            await writeFile(`${temporaryDirectoryPath}/src/aa.ts`, "export const a = 1;");
+            await writeFile(`${temporaryDirectoryPath}/config/bb.ts`, 'export const b = "decoy";');
+            await writeFile(`${temporaryDirectoryPath}/aa.ts`, 'export const a = "decoy";');
+
+            await createTsConfig(join(temporaryDirectoryPath, "config"), {
+                compilerOptions: {
+                    rootDirs: ["./", ".."],
+                },
+                include: ["src", "../src"],
+            });
+            await createPackageJson(temporaryDirectoryPath, {
+                devDependencies: {
+                    typescript: "*",
+                },
+                main: "./dist/index.cjs",
+                module: "./dist/index.mjs",
+            });
+            await createPackemConfig(temporaryDirectoryPath);
+
+            const binProcess = await execPackem("build", ["--tsconfig=config/tsconfig.json"], {
+                cwd: temporaryDirectoryPath,
+                reject: false,
+            });
+
+            expect(binProcess.stderr).toBe("");
+            expect(binProcess.exitCode).toBe(0);
+
+            const cjs = await readFile(`${temporaryDirectoryPath}/dist/index.cjs`);
+            const mjs = await readFile(`${temporaryDirectoryPath}/dist/index.mjs`);
+
+            for (const out of [cjs, mjs]) {
+                expect(out).toMatch(LOG_A_OR_1_REGEX);
+                expect(out).toMatch(LOG_B_OR_2_REGEX);
+                expect(out).not.toContain("decoy");
             }
         });
     });
@@ -1614,6 +1662,52 @@ export { AppContext, index };
 `);
         },
     );
+
+    describe("tsconfig outDir in a nested tsconfig", () => {
+        // packem's project root is `pkg/`; the tsconfig lives in `pkg/config/`. A sentinel
+        // directory sits next to `pkg/`, where the outDir would land if it were resolved
+        // against the project root instead of the tsconfig directory.
+        it.each([
+            ["relative", () => "../lib", "lib"],
+            ["absolute", (projectPath: string) => join(projectPath, "build"), "build"],
+        ])("should resolve a %s outDir against the tsconfig directory", async (_, getOutDirectory, outDirectoryName) => {
+            expect.assertions(5);
+
+            // realpath: packem's root is the canonical cwd (macOS /var -> /private/var), and an
+            // absolute outDir has to point inside it.
+            const projectPath = join(realpathSync(temporaryDirectoryPath), "pkg");
+            const sentinelPath = join(temporaryDirectoryPath, outDirectoryName, "sentinel.txt");
+
+            await writeFile(sentinelPath, "keep me");
+            await installPackage(projectPath, "typescript");
+            await writeFile(`${projectPath}/src/index.ts`, "export const value = 1;");
+            await createTsConfig(join(projectPath, "config"), {
+                compilerOptions: {
+                    outDir: getOutDirectory(projectPath),
+                },
+                include: ["../src"],
+            });
+            await createPackageJson(projectPath, {
+                devDependencies: {
+                    typescript: "*",
+                },
+                main: `./${outDirectoryName}/index.cjs`,
+                module: `./${outDirectoryName}/index.mjs`,
+            });
+            await createPackemConfig(projectPath);
+
+            const binProcess = await execPackem("build", ["--tsconfig=config/tsconfig.json"], {
+                cwd: projectPath,
+                reject: false,
+            });
+
+            expect(binProcess.stderr).toBe("");
+            expect(binProcess.exitCode).toBe(0);
+            expect(existsSync(join(projectPath, outDirectoryName, "index.mjs"))).toBe(true);
+            expect(existsSync(join(projectPath, outDirectoryName, "index.cjs"))).toBe(true);
+            await expect(readFile(sentinelPath)).resolves.toBe("keep me");
+        });
+    });
 
     it.skipIf(isRolldown)("should use the outDir option from tsconfig if present", async () => {
         expect.assertions(3);

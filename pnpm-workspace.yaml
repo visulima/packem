@@ -291,7 +291,7 @@ catalogs:
     "@visulima/path": 5.0.0
     "@visulima/source-map": 3.0.1
     "@visulima/tabular": 4.1.0
-    "@visulima/tsconfig": 3.2.38
+    "@visulima/tsconfig": 3.2.40
 dedupeInjectedDeps: true
 dedupePeerDependents: true
 disallowWorkspaceCycles: false

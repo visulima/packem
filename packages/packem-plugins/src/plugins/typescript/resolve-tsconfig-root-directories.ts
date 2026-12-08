@@ -1,14 +1,11 @@
-import { dirname, isAbsolute, join, resolve } from "@visulima/path";
+import { dirname, isAbsolute, join, normalize, relative, resolve } from "@visulima/path";
 import type { TsConfigResult } from "@visulima/tsconfig";
 import type { Plugin } from "rollup";
 
 // Relative ids (`./`, `../`) — the only specifiers this resolver rewrites.
 const RELATIVE_ID_RE = /^\./;
 
-// A rootDir that is exactly `.` or `..` (optionally with a trailing slash) resolves
-// to the tsconfig directory itself or its parent, which is never a meaningful
-// `rootDirs` mapping. Anything else (`./lib`, `lib`, `../shared`, `src`) is valid.
-const MEANINGLESS_ROOT_DIR_RE = /^\.{1,2}\/?$/;
+const isSameOrInside = (path: string, directory: string): boolean => path === directory || path.startsWith(directory.endsWith("/") ? directory : `${directory}/`);
 
 const getRootDirectories = (cwd: string, tsconfig?: TsConfigResult): string[] | undefined => {
     if (!tsconfig) {
@@ -36,13 +33,11 @@ const getRootDirectories = (cwd: string, tsconfig?: TsConfigResult): string[] | 
     const mappedRootDirectories: string[] = [];
 
     for (const rootDirectory of rootDirs) {
-        if (MEANINGLESS_ROOT_DIR_RE.test(rootDirectory)) {
-            throw new Error(`Invalid rootDir value '${rootDirectory}' in ${tsConfigPath}. Expected a directory path such as "./lib" or "src".`);
-        }
-
-        // Relative values (`./lib`, `lib`, `../shared`) resolve against the tsconfig
-        // directory; absolute values are used as-is.
-        mappedRootDirectories.push(isAbsolute(rootDirectory) ? rootDirectory : resolve(baseDirectory, rootDirectory));
+        // Relative values (`./`, `..`, `./lib`, `lib`, `../shared`) resolve against the
+        // tsconfig directory; absolute values are used as-is. `tsc --showConfig` (and
+        // @visulima/tsconfig) print the tsconfig directory itself as `./`. `normalize` gives an
+        // absolute Windows root (`C:\\repo\\src`) the forward slashes the import candidate has.
+        mappedRootDirectories.push(isAbsolute(rootDirectory) ? normalize(rootDirectory) : resolve(baseDirectory, rootDirectory));
     }
 
     return mappedRootDirectories;
@@ -56,12 +51,12 @@ const getRootDirectories = (cwd: string, tsconfig?: TsConfigResult): string[] | 
  * ```json
  * {
  *    "compilerOptions": {
- *        "rootDirs": ["lib"]
+ *        "rootDirs": ["src", "lib"]
  *    }
  * }
  * ```
  *
- * This configuration will allow you to import modules from the `src` and `lib` directories.
+ * This lets a module in `src` import its sibling in `lib` as if both sat in one directory.
  *
  * ```typescript
  * import { foo } from "./foo"; -> ./src/foo
@@ -80,25 +75,44 @@ const resolveTsconfigRootDirectories = (cwd: string, logger: Console, tsconfig: 
                 id: RELATIVE_ID_RE,
             },
             async handler(id, importer, options) {
-                if (rootDirectories === undefined || rootDirectories.length === 0) {
+                if (rootDirectories === undefined || rootDirectories.length === 0 || importer === undefined) {
                     return undefined;
                 }
 
-                if (id.startsWith(".")) {
-                    for (const rootDirectory of rootDirectories) {
-                        const updatedId = join(rootDirectory, id);
+                // As TypeScript does: the import is looked up where it is first. Only when that
+                // fails is its path inside the longest root that holds it tried under the other roots.
+                const candidate = join(dirname(importer), id);
+                const matchedRoot = rootDirectories
+                    .filter((rootDirectory) => isSameOrInside(candidate, rootDirectory))
+                    .toSorted((a, b) => b.length - a.length)[0];
 
-                        // eslint-disable-next-line no-await-in-loop
-                        const resolved = await this.resolve(updatedId, importer, { skipSelf: true, ...options });
+                if (matchedRoot === undefined) {
+                    return undefined;
+                }
 
-                        if (resolved) {
-                            logger.debug({
-                                message: `Resolved ${id} to ${resolved.id} using rootDirs from tsconfig.json.`,
-                                prefix: "plugin:resolve-tsconfig-root-dirs",
-                            });
+                const resolvedInPlace = await this.resolve(id, importer, { skipSelf: true, ...options });
 
-                            return resolved.id;
-                        }
+                if (resolvedInPlace) {
+                    return resolvedInPlace;
+                }
+
+                const pathInRoot = relative(matchedRoot, candidate);
+
+                for (const rootDirectory of rootDirectories) {
+                    if (rootDirectory === matchedRoot) {
+                        continue;
+                    }
+
+                    // eslint-disable-next-line no-await-in-loop
+                    const resolved = await this.resolve(join(rootDirectory, pathInRoot), importer, { skipSelf: true, ...options });
+
+                    if (resolved) {
+                        logger.debug({
+                            message: `Resolved ${id} to ${resolved.id} using rootDirs from tsconfig.json.`,
+                            prefix: "plugin:resolve-tsconfig-root-dirs",
+                        });
+
+                        return resolved.id;
                     }
                 }
 
