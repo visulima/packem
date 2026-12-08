@@ -11,7 +11,7 @@ import { enhanceRollupError, FileCache } from "@visulima/packem-share";
 import { ALLOWED_TRANSFORM_EXTENSIONS_REGEX, DEFAULT_EXTENSIONS, EXCLUDE_REGEXP, PRODUCTION_ENV } from "@visulima/packem-share/constants";
 import type { BuildContext, BuildHooks } from "@visulima/packem-share/types";
 import { getCacheHash } from "@visulima/packem-share/utils";
-import { join, resolve } from "@visulima/path";
+import { resolve } from "@visulima/path";
 import type { TsConfigJson, TsConfigResult } from "@visulima/tsconfig";
 import browserslist from "browserslist";
 import { createHooks } from "hookable";
@@ -37,6 +37,7 @@ import getPackageSideEffect from "../utils/get-package-side-effect";
 import killProcess from "../utils/kill-process";
 import logBuildErrors from "../utils/log-build-errors";
 import removeOldCacheFolders from "../utils/remove-old-cache-folders";
+import resolveTsconfigDirectory from "../utils/resolve-tsconfig-directory";
 import warnLegacyCJS from "../utils/warn-legacy-cjs";
 import attw from "../validator/attw";
 import packageJsonValidator from "../validator/package-json";
@@ -151,7 +152,7 @@ const generateOptions = (
         },
         minify: environment === PRODUCTION_ENV,
         name: (packageJson.name ?? "").split("/").pop() ?? "default",
-        outDir: tsconfig?.config.compilerOptions?.outDir ?? "dist",
+        outDir: tsconfig?.config.compilerOptions?.outDir ? resolveTsconfigDirectory(rootDirectory, tsconfig.path, tsconfig.config.compilerOptions.outDir) : "dist",
         rollup: {
             alias: {},
             cjsInterop: { addDefaultProperty: false },
@@ -723,7 +724,7 @@ const createContext = async (
 
     const options = generateOptions(logger, rootDirectory, environment, debug, buildConfig, packageJson, tsconfig, nodeVersion);
 
-    ensureDirSync(join(options.rootDir, options.outDir));
+    ensureDirSync(resolve(options.rootDir, options.outDir));
 
     // Build context
     const context: BuildContext<InternalBuildOptions> = {

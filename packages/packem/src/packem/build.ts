@@ -872,7 +872,7 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
     // Walk dist, then compute size metrics in parallel. The previous shape ran
     // stat → brotli → gzip serially per file (brotli at quality 11 alone was
     // the single largest non-rollup phase for small projects).
-    const distributionPath = join(context.options.rootDir, context.options.outDir);
+    const distributionPath = resolve(context.options.rootDir, context.options.outDir);
     const entryByOutputPath = new Map(context.buildEntries.map((bEntry) => [join(distributionPath, bEntry.path), bEntry]));
     const sizingTasks: Promise<void>[] = [];
 
