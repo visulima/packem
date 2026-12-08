@@ -807,15 +807,19 @@ console.log(value);
         });
 
         it("should resolve \"./\" and \"..\" rootDirs against the tsconfig directory", async () => {
-            expect.assertions(6);
+            expect.assertions(8);
 
             await installPackage(temporaryDirectoryPath, "typescript");
 
-            // `./bb` is found through `./` (the tsconfig directory, `config/`), and `./aa`
-            // through `..` (the project root).
+            // The roots are `config/` (`./`) and the project root (`..`). `./bb` from `src/` is
+            // `src/bb` in the project root, found as `config/src/bb`; `./aa` from there is
+            // `src/aa` in `config/`, found back in the project root. Decoys sit where joining
+            // the import straight onto a root would land.
             await writeFile(`${temporaryDirectoryPath}/src/index.ts`, 'import { b } from "./bb";\n\nconsole.log(b);');
-            await writeFile(`${temporaryDirectoryPath}/config/bb.ts`, 'import { a } from "./aa";\n\nconsole.log(a);\n\nexport const b = 2;');
-            await writeFile(`${temporaryDirectoryPath}/aa.ts`, "export const a = 1;");
+            await writeFile(`${temporaryDirectoryPath}/config/src/bb.ts`, 'import { a } from "./aa";\n\nconsole.log(a);\n\nexport const b = 2;');
+            await writeFile(`${temporaryDirectoryPath}/src/aa.ts`, "export const a = 1;");
+            await writeFile(`${temporaryDirectoryPath}/config/bb.ts`, 'export const b = "decoy";');
+            await writeFile(`${temporaryDirectoryPath}/aa.ts`, 'export const a = "decoy";');
 
             await createTsConfig(join(temporaryDirectoryPath, "config"), {
                 compilerOptions: {
@@ -845,6 +849,7 @@ console.log(value);
             for (const out of [cjs, mjs]) {
                 expect(out).toMatch(LOG_A_OR_1_REGEX);
                 expect(out).toMatch(LOG_B_OR_2_REGEX);
+                expect(out).not.toContain("decoy");
             }
         });
     });

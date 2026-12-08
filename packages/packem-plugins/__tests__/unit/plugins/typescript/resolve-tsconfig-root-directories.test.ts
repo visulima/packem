@@ -26,20 +26,21 @@ const createTsconfig = (rootDirs: string[]): TsConfigResult => {
     };
 };
 
-// Runs the resolveId handler and records every candidate id the plugin asks rollup to resolve.
-const collectCandidates = async (plugin: Plugin, id: string): Promise<string[]> => {
+// Runs the resolveId handler and records every candidate id the plugin asks rollup to resolve;
+// `existing` is the one candidate that resolves.
+const collectCandidates = async (plugin: Plugin, id: string, importer = "/repo/packages/app/src/index.ts", existing?: string) => {
     const candidates: string[] = [];
     const context = {
         resolve: (candidate: string): Promise<ResolveIdResult> => {
             candidates.push(candidate);
 
-            return Promise.resolve(null);
+            return Promise.resolve(candidate === existing ? { external: false, id: candidate } : null);
         },
     } as unknown as PluginContext;
 
-    await getHandler(plugin).call(context, id, "/repo/packages/app/src/index.ts", { attributes: {}, isEntry: false });
+    const result = await getHandler(plugin).call(context, id, importer, { attributes: {}, isEntry: false });
 
-    return candidates;
+    return { candidates, result };
 };
 
 describe(resolveTsconfigRootDirectories, () => {
@@ -48,11 +49,12 @@ describe(resolveTsconfigRootDirectories, () => {
 
         const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig(["./", "..", "../shared", "lib"]));
 
-        await expect(collectCandidates(plugin, "./foo")).resolves.toStrictEqual([
-            "/repo/packages/app/foo",
-            "/repo/packages/foo",
-            "/repo/packages/shared/foo",
-            "/repo/packages/app/lib/foo",
+        // `./foo` from `app/src` is `src/foo` inside the longest matching root, `app/`.
+        await expect(collectCandidates(plugin, "./foo")).resolves.toHaveProperty("candidates", [
+            "./foo",
+            "/repo/packages/src/foo",
+            "/repo/packages/shared/src/foo",
+            "/repo/packages/app/lib/src/foo",
         ]);
     });
 
@@ -61,14 +63,44 @@ describe(resolveTsconfigRootDirectories, () => {
 
         const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig([".", "../"]));
 
-        await expect(collectCandidates(plugin, "./foo")).resolves.toStrictEqual(["/repo/packages/app/foo", "/repo/packages/foo"]);
+        await expect(collectCandidates(plugin, "./foo")).resolves.toHaveProperty("candidates", ["./foo", "/repo/packages/src/foo"]);
     });
 
     it("keeps absolute rootDirs as they are", async () => {
         expect.assertions(1);
 
-        const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig(["/generated/types"]));
+        const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig(["/generated/types", "src"]));
 
-        await expect(collectCandidates(plugin, "./foo")).resolves.toStrictEqual(["/generated/types/foo"]);
+        await expect(collectCandidates(plugin, "./foo")).resolves.toHaveProperty("candidates", ["./foo", "/generated/types/foo"]);
+    });
+
+    it("keeps the importer's path inside its root", async () => {
+        expect.assertions(1);
+
+        const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig(["src", "generated"]));
+
+        await expect(collectCandidates(plugin, "./index", "/repo/packages/app/src/a/b.ts")).resolves.toHaveProperty("candidates", [
+            "./index",
+            "/repo/packages/app/generated/a/index",
+        ]);
+    });
+
+    it("prefers the import where it is over a same-named file at a root", async () => {
+        expect.assertions(1);
+
+        const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig(["./", ".."]));
+
+        await expect(collectCandidates(plugin, "./index", "/repo/packages/app/src/a/b.ts", "./index")).resolves.toStrictEqual({
+            candidates: ["./index"],
+            result: { external: false, id: "./index" },
+        });
+    });
+
+    it("leaves an import outside every root alone", async () => {
+        expect.assertions(1);
+
+        const plugin = resolveTsconfigRootDirectories("/somewhere/else", logger, createTsconfig(["src", "lib"]));
+
+        await expect(collectCandidates(plugin, "./foo", "/elsewhere/index.ts")).resolves.toStrictEqual({ candidates: [], result: undefined });
     });
 });
