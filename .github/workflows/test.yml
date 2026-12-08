@@ -36,7 +36,7 @@ jobs:
             codecov: "${{ steps.changes.outputs.codecov }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a" # v2.22.4
+              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
               with:
                   egress-policy: "audit"
 
@@ -87,7 +87,7 @@ jobs:
             NODE: "${{ matrix.node_version }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a" # v2.22.4
+              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
               with:
                   egress-policy: "audit"
 
@@ -105,7 +105,7 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/setup@c591192cfee03092dfd5e3e2857f1a83b129464b" # v26.0.9
+              uses: "anolilab/workflows/step/setup@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
               with:
                   # Nothing restores an nx cache any more; vis's task cache is not kept between runs.
                   enable-nx-cache: "false"
@@ -161,7 +161,7 @@ jobs:
 
             - name: "Upload code coverage to codecov"
               if: "matrix.bundler == 'rollup' && matrix.os == 'ubuntu-latest' && matrix.node_version == 22"
-              uses: "anolilab/workflows/step/codecov@c591192cfee03092dfd5e3e2857f1a83b129464b" # v26.0.9
+              uses: "anolilab/workflows/step/codecov@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
               with:
                   run-lint: "needs.files-changed.outputs.codecov == 'true'"
                   codecov-token: "${{ secrets.CODECOV_TOKEN }}"
@@ -181,7 +181,7 @@ jobs:
         timeout-minutes: 60
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a" # v2.22.4
+              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
               with:
                   egress-policy: "audit"
 
@@ -191,7 +191,7 @@ jobs:
                   persist-credentials: false
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/setup@c591192cfee03092dfd5e3e2857f1a83b129464b" # v26.0.9
+              uses: "anolilab/workflows/step/setup@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
               with:
                   # Nothing restores an nx cache any more; vis's task cache is not kept between runs.
                   enable-nx-cache: "false"
@@ -230,7 +230,7 @@ jobs:
             # If any jobs we depend on fail, we will fail since this is a required check
             # NOTE: A timeout is considered a failure
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a" # v2.22.4
+              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
               with:
                   egress-policy: "audit"
 

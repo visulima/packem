@@ -18,6 +18,6 @@ jobs:
         permissions:
             security-events: "write"
             contents: "read"
-        uses: "anolilab/workflows/.github/workflows/zizmor.yml@c591192cfee03092dfd5e3e2857f1a83b129464b" # v26.0.9
+        uses: "anolilab/workflows/.github/workflows/zizmor.yml@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
         with:
             min_severity: "medium"
