@@ -2,11 +2,6 @@ import { dirname, isAbsolute, relative } from "@visulima/path";
 
 import resolveOutputDirectory, { isUncPath } from "./resolve-output-directory";
 
-// `@visulima/tsconfig` up to 3.2.39 reports an absolute path option as `.//abs/path`
-// (or `./C:/abs/path`); visulima/visulima#1023 fixes that. Drop the `./` so the
-// value is read as the absolute path it is.
-const DOT_PREFIXED_ABSOLUTE_PATH_REGEX = /^\.[/\\](?=[/\\]|[a-z]:)/i;
-
 /**
  * Resolves a directory option read from a tsconfig (such as `outDir`).
  *
@@ -21,7 +16,7 @@ const DOT_PREFIXED_ABSOLUTE_PATH_REGEX = /^\.[/\\](?=[/\\]|[a-z]:)/i;
  */
 const resolveTsconfigDirectory = (rootDirectory: string, tsconfigPath: string, value: string): string => {
     const tsconfigDirectory = resolveOutputDirectory(rootDirectory, dirname(tsconfigPath));
-    const directory = resolveOutputDirectory(tsconfigDirectory, value.replace(DOT_PREFIXED_ABSOLUTE_PATH_REGEX, ""));
+    const directory = resolveOutputDirectory(tsconfigDirectory, value);
 
     if (isUncPath(directory)) {
         return directory;

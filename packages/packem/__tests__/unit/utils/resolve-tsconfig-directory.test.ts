@@ -45,10 +45,9 @@ describe(resolveTsconfigDirectory, () => {
         expect(resolveTsconfigDirectory("/app", "//server/share/app/config/tsconfig.json", "../dist")).toBe("//server/share/app/dist");
     });
 
-    it("reads an absolute path reported as `.//abs/path` as that absolute path", () => {
+    it("reads `.//build/artifacts` as a path beside the tsconfig", () => {
         expect.assertions(1);
 
-        // @visulima/tsconfig <= 3.2.39 prefixes absolute path options with `./`.
-        expect(resolveTsconfigDirectory("/app", "/app/config/tsconfig.json", ".//app/build")).toBe("build");
+        expect(resolveTsconfigDirectory("/app", "/app/config/tsconfig.json", ".//build/artifacts")).toBe("config/build/artifacts");
     });
 });
