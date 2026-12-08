@@ -1,3 +1,16 @@
+## @visulima/packem-rollup [1.2.5](https://github.com/visulima/packem/compare/@visulima/packem-rollup@1.2.4...@visulima/packem-rollup@1.2.5) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** update rollup ([#481](https://github.com/visulima/packem/issues/481)) ([de8f542](https://github.com/visulima/packem/commit/de8f54252f94fef9016aad811e5dc8efa04d6b66))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.4
+* **@visulima/rollup-plugin-dts:** upgraded to 2.1.2
+* **rollup-plugin-visualizer:** 7.1.1 → 7.3.0
+
 ## @visulima/packem-rollup [1.2.4](https://github.com/visulima/packem/compare/@visulima/packem-rollup@1.2.3...@visulima/packem-rollup@1.2.4) (2026-11-05)
 
 ### Bug Fixes
