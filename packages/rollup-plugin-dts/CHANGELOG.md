@@ -1,3 +1,9 @@
+## @visulima/rollup-plugin-dts [2.1.2](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.1...@visulima/rollup-plugin-dts@2.1.2) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** update rollup ([#481](https://github.com/visulima/packem/issues/481)) ([de8f542](https://github.com/visulima/packem/commit/de8f54252f94fef9016aad811e5dc8efa04d6b66))
+
 ## @visulima/rollup-plugin-dts [2.1.1](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.0...@visulima/rollup-plugin-dts@2.1.1) (2026-11-05)
 
 ### Bug Fixes
