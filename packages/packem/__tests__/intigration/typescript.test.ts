@@ -825,6 +825,7 @@ console.log(value);
                 compilerOptions: {
                     rootDirs: ["./", ".."],
                 },
+                include: ["src", "../src"],
             });
             await createPackageJson(temporaryDirectoryPath, {
                 devDependencies: {
@@ -1667,7 +1668,7 @@ export { AppContext, index };
         // directory sits next to `pkg/`, where the outDir would land if it were resolved
         // against the project root instead of the tsconfig directory.
         it.each([
-            ["relative", (projectPath: string) => "../lib", "lib"],
+            ["relative", () => "../lib", "lib"],
             ["absolute", (projectPath: string) => join(projectPath, "build"), "build"],
         ])("should resolve a %s outDir against the tsconfig directory", async (_, getOutDirectory, outDirectoryName) => {
             expect.assertions(5);
@@ -1684,6 +1685,7 @@ export { AppContext, index };
                 compilerOptions: {
                     outDir: getOutDirectory(projectPath),
                 },
+                include: ["../src"],
             });
             await createPackageJson(projectPath, {
                 devDependencies: {
