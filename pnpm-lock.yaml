@@ -565,20 +565,20 @@ catalogs:
       specifier: 7.0.1
       version: 7.0.1
     '@visulima/humanizer':
-      specifier: 4.0.1
-      version: 4.0.1
+      specifier: 4.0.3
+      version: 4.0.3
     '@visulima/package':
       specifier: 6.0.1
       version: 6.0.1
     '@visulima/packem':
-      specifier: 4.0.6
-      version: 4.0.6
+      specifier: 4.0.8
+      version: 4.0.8
     '@visulima/pail':
       specifier: 6.0.1
       version: 6.0.1
     '@visulima/path':
-      specifier: 5.0.0
-      version: 5.0.0
+      specifier: 5.0.1
+      version: 5.0.1
     '@visulima/source-map':
       specifier: 3.0.1
       version: 3.0.1
@@ -649,8 +649,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-kDoYTE5/S31yc/hlb9EMF82fbIxvfSGDXrIt91L1I0Y=
 
-pnpmfileChecksum: sha256-Wzgu78gay+v6MunApP3nY8NLqA2rjoJktL31h20yv5I=
-
 patchedDependencies:
   oxc-parser@>=0.155.0: 464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76
 
@@ -687,7 +685,7 @@ importers:
         version: 13.1.0
       '@visulima/packem':
         specifier: catalog:visulima
-        version: 4.0.6(3425d5d84fec1fbbc0efdb4c265e67ce)
+        version: link:packages/packem
       '@visulima/vis':
         specifier: catalog:monorepo
         version: 6.8.0(diff@9.0.0)(graphology-types@0.24.8)(marked@15.0.12)(pg@8.23.1)
@@ -843,7 +841,7 @@ importers:
         version: 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
       '@visulima/humanizer':
         specifier: catalog:visulima
-        version: 4.0.1
+        version: 4.0.3
       '@visulima/packem':
         specifier: workspace:*
         version: link:../packages/packem
@@ -2141,7 +2139,7 @@ importers:
         version: 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
       '@visulima/humanizer':
         specifier: catalog:visulima
-        version: 4.0.1
+        version: 4.0.3
       '@visulima/package':
         specifier: catalog:visulima
         version: 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)
@@ -2153,7 +2151,7 @@ importers:
         version: link:../packem-rollup
       '@visulima/path':
         specifier: catalog:visulima
-        version: 5.0.0
+        version: 5.0.1
       '@visulima/source-map':
         specifier: catalog:visulima
         version: 3.0.1
@@ -2354,7 +2352,7 @@ importers:
         version: link:../packem-share
       '@visulima/path':
         specifier: catalog:visulima
-        version: 5.0.0
+        version: 5.0.1
       '@visulima/source-map':
         specifier: catalog:visulima
         version: 3.0.1
@@ -2454,7 +2452,7 @@ importers:
         version: 7.8.0
       '@visulima/packem':
         specifier: catalog:visulima
-        version: 4.0.6(292e657d96231ea2a59f8d67745bb922)
+        version: link:../packem
       '@visulima/pail':
         specifier: catalog:visulima
         version: 6.0.1
@@ -2532,7 +2530,7 @@ importers:
         version: 26.6.11
       '@visulima/packem':
         specifier: catalog:visulima
-        version: 4.0.6(8316fbee36821db315785f479de14727)
+        version: link:../packem
       '@visulima/packem-plugins':
         specifier: workspace:*
         version: link:../packem-plugins
@@ -2625,7 +2623,7 @@ importers:
         version: link:../packem-share
       '@visulima/path':
         specifier: catalog:visulima
-        version: 5.0.0
+        version: 5.0.1
       '@visulima/rollup-plugin-dts':
         specifier: 2.1.3
         version: link:../rollup-plugin-dts
@@ -2788,7 +2786,7 @@ importers:
         version: 6.0.1
       '@visulima/path':
         specifier: catalog:visulima
-        version: 5.0.0
+        version: 5.0.1
       '@visulima/tsconfig':
         specifier: catalog:visulima
         version: 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
@@ -2971,7 +2969,7 @@ importers:
         version: link:../packem-share
       '@visulima/path':
         specifier: catalog:visulima
-        version: 5.0.0
+        version: 5.0.1
       mlly:
         specifier: catalog:prod
         version: 1.8.2
@@ -3160,7 +3158,7 @@ importers:
         version: 0.3.7(rollup@4.70.1)(typescript@6.0.3)
       '@visulima/path':
         specifier: catalog:visulima
-        version: 5.0.0
+        version: 5.0.1
       '@visulima/tsconfig':
         specifier: catalog:visulima
         version: 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
@@ -3592,10 +3590,6 @@ packages:
   '@babel/core@7.29.17':
     resolution: {integrity: sha512-dP4g0UpATLviwEEb46bBaeL5MyW3q7LwqGoaQJvjXGS8tdpxckLtDTI9FBwA5ioVHnYoR2nRqCf1BmlMwbZV5A==}
     engines: {node: '>=6.9.0'}
-
-  '@babel/core@8.1.0':
-    resolution: {integrity: sha512-3jqm7xh3kJCmIeOK8sk6/EvOWdSzvOqvjt0tJEDOHHmzWjcQSvIh2/tq1I9RA741tl0QZdMzPJWCulWE+Dy5ww==}
-    engines: {node: ^22.18.0 || >=24.11.0}
 
   '@babel/core@8.1.5':
     resolution: {integrity: sha512-dBFtRw4siLWYIs59nSIwq8aCVjAADJa1Y/J26p1Wo5DOn0dZP946eXqHcqG3+vsHPF7qsJNLHBkRvzB9nOW23w==}
@@ -4211,16 +4205,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@clack/core@1.5.1':
-    resolution: {integrity: sha512-iHTrHA8MtVuLl2TfZySmcKv1qO2PoyC9Z7pfSDozEuV5vtY3/wcOPKJXlqJ5Oq2Cx5DDGQGAMVx6HZfRRoVEbQ==}
-    engines: {node: '>= 20.12.0'}
-
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
-    engines: {node: '>= 20.12.0'}
-
-  '@clack/prompts@1.8.1':
-    resolution: {integrity: sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ==}
     engines: {node: '>= 20.12.0'}
 
   '@clack/prompts@1.9.0':
@@ -4407,26 +4393,17 @@ packages:
       oxlint:
         optional: true
 
-  '@emnapi/core@1.11.2':
-    resolution: {integrity: sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA==}
-
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
 
   '@emnapi/core@2.0.0-beta.3':
     resolution: {integrity: sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg==}
 
-  '@emnapi/runtime@1.11.2':
-    resolution: {integrity: sha512-kyOl3X0DuTiT1h2ft8r2fYO8JYtU9a9Xis/zBSiGArNaagCOWx90N1k2wxp18czFDH+OgcWGb5ZP/XMt3dcyPA==}
-
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
   '@emnapi/runtime@2.0.0-beta.3':
     resolution: {integrity: sha512-ayb/PyyLzpwRyFVxeC0uoEHu59QlB1iWGcGsOpXQcaB/Dc+uGfBmNmpCHp3HmTT0t8lSsMmg3j7+tdJW/TlHjQ==}
-
-  '@emnapi/wasi-threads@1.2.2':
-    resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
 
   '@emnapi/wasi-threads@1.2.3':
     resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
@@ -5134,13 +5111,6 @@ packages:
     resolution: {integrity: sha512-3fkKj25kEjsfObL6IlKPAlHYPq/oYwUkkQ03zsTTiDjD7vg/RxjdiLeCydqtxHZP0JgsXL3D/X5oAkMGzuUp/Q==}
     engines: {node: '>=12'}
 
-  '@napi-rs/lzma-linux-x64-gnu@1.5.1':
-    resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
-    engines: {node: ^22.20 || ^24.12 || >=25}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
   '@napi-rs/nice-android-arm-eabi@1.1.1':
     resolution: {integrity: sha512-kjirL3N6TnRPv5iuHw36wnucNqXAO46dzK9oPb0wj076R5Xm8PfUVA9nAFB5ZNMmfJQJVKACAPd/Z2KYMppthw==}
     engines: {node: '>= 10'}
@@ -5545,19 +5515,9 @@ packages:
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
 
-  '@oxc-resolver/binding-android-arm-eabi@11.24.2':
-    resolution: {integrity: sha512-y09e0L0SRI2OA2tUIrjBgoV3eH5hvUKXNkJqXmNo5V2WxIjyC7I7aJfRLMEVpA8yi95f90gFDvO0VMgrDw+vwA==}
-    cpu: [arm]
-    os: [android]
-
   '@oxc-resolver/binding-android-arm-eabi@11.25.0':
     resolution: {integrity: sha512-NjOpdsT7Wic2LA/TJC6MNVjeJ5CHMLs/NMczMfG8FGtaOcWQmQTdJnPD7NIa5KoO9dpGXC5lvDzOmEnPHtDqNQ==}
     cpu: [arm]
-    os: [android]
-
-  '@oxc-resolver/binding-android-arm64@11.24.2':
-    resolution: {integrity: sha512-cl4icWaZFnLdg8m6qtnh5rBMuGbxc/ptStFHLeCNwr+2cZjkjNwQu/jYRS0CHlnPecOJMpuS5M6/BH+0J/YkEg==}
-    cpu: [arm64]
     os: [android]
 
   '@oxc-resolver/binding-android-arm64@11.25.0':
@@ -5565,19 +5525,9 @@ packages:
     cpu: [arm64]
     os: [android]
 
-  '@oxc-resolver/binding-darwin-arm64@11.24.2':
-    resolution: {integrity: sha512-At29QEMF6HajbQvgY8K6OXnHD1x9rad74xBEfmCB6ZqCGsdq75aK7tOYcTbOanMy8qdIBrfL3SMr3p/lfSlb9w==}
-    cpu: [arm64]
-    os: [darwin]
-
   '@oxc-resolver/binding-darwin-arm64@11.25.0':
     resolution: {integrity: sha512-el9PtPI0H0lhTjXl28XuEJFtXA3ZuJw6NOmUYb4+dvz1jsF7L4zBtrQYHxdx9GyIenYskbnHFZQrlE6InJoVUA==}
     cpu: [arm64]
-    os: [darwin]
-
-  '@oxc-resolver/binding-darwin-x64@11.24.2':
-    resolution: {integrity: sha512-A5Kqr1EUj4oIL5CF4WRssq/o5P0Y11cwoFouMRmQ7YnC/A8V93nv1nb7aSU8HwcgmXropjLNkVTl4MN87cu28Q==}
-    cpu: [x64]
     os: [darwin]
 
   '@oxc-resolver/binding-darwin-x64@11.25.0':
@@ -5585,28 +5535,13 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@oxc-resolver/binding-freebsd-x64@11.24.2':
-    resolution: {integrity: sha512-R5xkRBRRz7ceH/P5Jrc6G7FmdUdgpLYyESFAUDVTNQ9K0sGPxcp4ljiwEwEqsvNcQ4sYbMRrWcHHBCu7ksAJVw==}
-    cpu: [x64]
-    os: [freebsd]
-
   '@oxc-resolver/binding-freebsd-x64@11.25.0':
     resolution: {integrity: sha512-C0KGcJNADgfGOuppaEl1URxarTRiv1yraXQ0A6REnHSOY+DjCM+RiVn2jb2iZWZiMS6Md8Qcc+7befo67qezDg==}
     cpu: [x64]
     os: [freebsd]
 
-  '@oxc-resolver/binding-linux-arm-gnueabihf@11.24.2':
-    resolution: {integrity: sha512-k/RuYL4L/R58IBn3wT5ma3Wh4k62bp1eYCFRWCmMsasUOqL+H6sW0VGFadEzKWXFFlz+2uIMoeMk9ySSZJHgbg==}
-    cpu: [arm]
-    os: [linux]
-
   '@oxc-resolver/binding-linux-arm-gnueabihf@11.25.0':
     resolution: {integrity: sha512-BpFFQbiR/E7m06WR9EYxnXuDUHp0CO14xvCyZwFJ0/TG31s6aQGjlM+bc8F0tJuok06Nj278pHlS905s8ux8vQ==}
-    cpu: [arm]
-    os: [linux]
-
-  '@oxc-resolver/binding-linux-arm-musleabihf@11.24.2':
-    resolution: {integrity: sha512-bnHAak3ujYfH5pKk4NieFNbvYvernfoQDgwLddbZ3OtMYrem87/qjlA+u+aKG0oZcqSLGCful/6/CEA+aeAgaA==}
     cpu: [arm]
     os: [linux]
 
@@ -5615,23 +5550,11 @@ packages:
     cpu: [arm]
     os: [linux]
 
-  '@oxc-resolver/binding-linux-arm64-gnu@11.24.2':
-    resolution: {integrity: sha512-vDT3KHgzYp47gmtNOqL2VNhCyl5Zv643eyxm//A68J8DeUGXrvD1pZFiaT4jSfe+RInfnn1R2yVHye4enx6RnA==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
   '@oxc-resolver/binding-linux-arm64-gnu@11.25.0':
     resolution: {integrity: sha512-jPL2643RaDlWt4qpcG136Hv98b7CEyJsgndqDuRtnAIEYd+de8vgNBaCkrJUQ97ogHk/ABfqmRkn02W6eOYiyQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
-
-  '@oxc-resolver/binding-linux-arm64-musl@11.24.2':
-    resolution: {integrity: sha512-+kMlQvbzfyEYtu5FcjE4p+ttBLpKW4d/AsAsuE69BxV6V4twZJeIQZFfD8gh/wqglY0MkPSezWXQH0jBV13MUw==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
 
   '@oxc-resolver/binding-linux-arm64-musl@11.25.0':
     resolution: {integrity: sha512-9ddappYw3+bQUFvjyyf3x1wHChIx8/fr8fkTe0MxRJSLkeIaV2iwvyfhwVmULttAKe5B0bZwTDCbE8pOydMVLg==}
@@ -5639,21 +5562,9 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@oxc-resolver/binding-linux-ppc64-gnu@11.24.2':
-    resolution: {integrity: sha512-shjfMhmZ3gq9fv/w7bi3PnZlgOPG+2QAOFf0BJF0EgBSIGZ6PMLN2zbGEblTUYB/NKVDRyYhE2ff3dJ1QqNPkA==}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
   '@oxc-resolver/binding-linux-ppc64-gnu@11.25.0':
     resolution: {integrity: sha512-RJ+Pgx6ZinIM0GR3WuYpp0W0uOcJceLEl98ByU+BFur4ADzThYhdE3LWFJB9U8GAFWVoIRF6DALScbu+DCEsXQ==}
     cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
-  '@oxc-resolver/binding-linux-riscv64-gnu@11.24.2':
-    resolution: {integrity: sha512-zGelwFR5oRo+b69k8Lrzun86DyUHzfKN6cnjbR9l7Z7NIRznOE/2ZvPa1IUKqAL2PzAXOdwkfVqNvO1H2RlpAw==}
-    cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
@@ -5663,33 +5574,15 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@oxc-resolver/binding-linux-riscv64-musl@11.24.2':
-    resolution: {integrity: sha512-qxZ1SWCXJY0eyhAlP6Lmo9F2Nrtx7EkYj9oCgL8apDPCwXwCEDA2U697bbT81JIc2IrVjxO4KX6WU2N+oN9Z4w==}
-    cpu: [riscv64]
-    os: [linux]
-    libc: [musl]
-
   '@oxc-resolver/binding-linux-riscv64-musl@11.25.0':
     resolution: {integrity: sha512-TZMxca5OWAwezhgQKWakEIhW9tkbuCP5bM5wr4ci/Gbosl5OHZPemKmsFi7yX4yW+JSHBmnqh+VfMLt1nS60rw==}
     cpu: [riscv64]
     os: [linux]
     libc: [musl]
 
-  '@oxc-resolver/binding-linux-s390x-gnu@11.24.2':
-    resolution: {integrity: sha512-sGCecF3cx2DFlH4t/z7ApnOnXqN48p5p5mlHDEnHTAukQa2P+qMVE4CwyWE9W+q/m3QJ7kKfGrIjax31f44oFQ==}
-    cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
   '@oxc-resolver/binding-linux-s390x-gnu@11.25.0':
     resolution: {integrity: sha512-pPBxx8K9hpZA3oKGcju3ak+jIInGnXD/L2EGDNtoC6UiKeeRz8utJWoAP8EeiKoEsNMgLz7cEd4yp5SHA3Yn7w==}
     cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
-  '@oxc-resolver/binding-linux-x64-gnu@11.24.2':
-    resolution: {integrity: sha512-k/VlMMcSzMlahb3/fENM4rTlsJ0s3fFROA0KXPBmKggqmTSaE383sl8F3KCOXPLmVsYfW6hCitMhXCEtNeZxxg==}
-    cpu: [x64]
     os: [linux]
     libc: [glibc]
 
@@ -5699,51 +5592,25 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@oxc-resolver/binding-linux-x64-musl@11.24.2':
-    resolution: {integrity: sha512-8hbnZyNi97b/8wapYaIF9+t9GmZKBW2vunaOc3h9HGJptH7b7XpvZqOTBSm/MpTjr7H497BlgOaSfLUdhmy2bw==}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
   '@oxc-resolver/binding-linux-x64-musl@11.25.0':
     resolution: {integrity: sha512-Ha2tO9HomMSUiq/aJtbnrJt+9hpaT3fP7J33wrCkmqGQBYWLv+2TdT5Z6M29uAmfndaH7QDkZ4pJprVBxr+vng==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@oxc-resolver/binding-openharmony-arm64@11.24.2':
-    resolution: {integrity: sha512-MvyGik3a6pVgZ0t/kWlbmFxFLmXQJwgLsY2eYFHLpy0wGwRbfzeIGgDwQ3kXqE30z+kSXennRkCrT7TUvkptNg==}
-    cpu: [arm64]
-    os: [openharmony]
-
   '@oxc-resolver/binding-openharmony-arm64@11.25.0':
     resolution: {integrity: sha512-rgtWQHS+x0Y3Asgfz5PSVpHLiVkwFolP8/KuU2u7jSO48GllO+AtMsUxdF2SRUbYD5NdO2CwXRQafuI/88Z44Q==}
     cpu: [arm64]
     os: [openharmony]
-
-  '@oxc-resolver/binding-wasm32-wasi@11.24.2':
-    resolution: {integrity: sha512-vHcssMPwO08RTvj/c0iOBz90attxyG3wQJ0dTcyEQK43LRpcdLWZlV5feBhv6Isn6ahbQIzHbCgfa81+RiML0Q==}
-    engines: {node: '>=14.0.0'}
-    cpu: [wasm32]
 
   '@oxc-resolver/binding-wasm32-wasi@11.25.0':
     resolution: {integrity: sha512-m+Z3MMP8cyaloi8URLrrBkpMTtHvFUblReW5138Te398Ivm39OyKLpdz/jFJr4K6IvN9aS4S9zbU3oz8HuTUCg==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
     cpu: [wasm32]
 
-  '@oxc-resolver/binding-win32-arm64-msvc@11.24.2':
-    resolution: {integrity: sha512-uokJqro2iBqkFvJdKQLP7d8/BUmFwESQFVmIJUQKj1Xn1a/LysJoe1vmeECLF5b3jsV8CAL5sEMJXX6SdK9Nhg==}
-    cpu: [arm64]
-    os: [win32]
-
   '@oxc-resolver/binding-win32-arm64-msvc@11.25.0':
     resolution: {integrity: sha512-87iso5O2IJT4K46nlRT0OY5wA5ZWD+cwrni8fk1s/RsmAqj2miWLDTY83fTC4NiKrauDbLpt/kllFvfyXOiI3Q==}
     cpu: [arm64]
-    os: [win32]
-
-  '@oxc-resolver/binding-win32-x64-msvc@11.24.2':
-    resolution: {integrity: sha512-UqGPmo56KDfLlfXFAFIrNflHT8tFxWGEivWg3Zeyp4Uy2NlKN1FGPr6/BxcLGG3+kZ6Wp14g5Uj+n71boqZfiw==}
-    cpu: [x64]
     os: [win32]
 
   '@oxc-resolver/binding-win32-x64-msvc@11.25.0':
@@ -6825,15 +6692,6 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@rollup/plugin-alias@6.0.1':
-    resolution: {integrity: sha512-08wjv2HEuyxIuriLELnksoX+so83XnJ5E4hbVeCHkWlwOcaRQaHYxpUTAplnZjrlh/l5mZgvH1itNC9kcTfTTA==}
-    engines: {node: '>=20.19.0'}
-    peerDependencies:
-      rollup: '>=4.0.0'
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-
   '@rollup/plugin-alias@6.1.0':
     resolution: {integrity: sha512-+h2c23iC1a6VOaEdRo0TmRy6KPGee7Az/zT87f+51+5cSQ5amcDEcUFOpLuWyxgtFxVim55edNe4WnrWrRFMnA==}
     engines: {node: '>=20.19.0'}
@@ -6853,15 +6711,6 @@ packages:
     peerDependenciesMeta:
       '@types/babel__core':
         optional: true
-      rollup:
-        optional: true
-
-  '@rollup/plugin-commonjs@29.0.3':
-    resolution: {integrity: sha512-ZaOxZceP7SOUW7Lqw5IRVweSQYWaeIPnXIGLiB690EBA3FGJTO40EEr2L5yZplJWsgTCogILRSpcAe7+U0Otdg==}
-    engines: {node: '>=16.0.0 || 14 >= 14.17'}
-    peerDependencies:
-      rollup: ^2.68.0||^3.0.0||^4.0.0
-    peerDependenciesMeta:
       rollup:
         optional: true
 
@@ -6885,15 +6734,6 @@ packages:
 
   '@rollup/plugin-inject@5.0.5':
     resolution: {integrity: sha512-2+DEJbNBoPROPkgTDNe8/1YXWcqxbN5DTjASVIOx8HS+pITXushyNiBV56RB08zuptzz8gT3YfkqriTBVycepg==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-
-  '@rollup/plugin-json@6.1.0':
-    resolution: {integrity: sha512-EGI2te5ENk1coGeADSIwZ7G2Q8CJS2sF120T7jLw4xFw9n7wIOXHo+kIYRAoVpJAN+kmqZSoO3Fp4JtoNF4ReA==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
       rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
@@ -6937,15 +6777,6 @@ packages:
       rollup:
         optional: true
 
-  '@rollup/plugin-wasm@6.2.2':
-    resolution: {integrity: sha512-gpC4R1G9Ni92ZIRTexqbhX7U+9estZrbhP+9SRb0DW9xpB9g7j34r+J2hqrcW/lRI7dJaU84MxZM0Rt82tqYPQ==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-
   '@rollup/plugin-wasm@6.3.0':
     resolution: {integrity: sha512-YclRKV6gJCBahjme1TCJCk3GryCzBRUFdkLREBbO+/sRFTPl64YlvDkN9sZpeAPI8a6oPnNFmHdGfYo/d22yIg==}
     engines: {node: '>=14.0.0'}
@@ -6959,15 +6790,6 @@ packages:
     resolution: {integrity: sha512-iKnFXr7NkdZAIHiIWE+BX5ULi/ucVFYWD6TbAV+rZctiRTY2PL6tsIKhoIOaoskiWAkgu+VsbXgUVDNLHf+InQ==}
     engines: {node: '>= 8.0.0'}
 
-  '@rollup/pluginutils@5.5.1':
-    resolution: {integrity: sha512-P9ZvnfouRu4MSC+ilERaw6FmZs8zqKhpHxEs4aGDGWQAMzQGXnhvCSvoNwokfNvdt7t3Y5Y4p6gStQgezeIqug==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-
   '@rollup/pluginutils@5.6.0':
     resolution: {integrity: sha512-sHGIxCuydUbd2Rr3eg5TQqXSIA5Gi7esaC0T+v1Wr4n2jbJMXb9r133pRajV+5HM3dgr0bJIQQPO6ZxXabFTYQ==}
     engines: {node: '>=14.0.0'}
@@ -6977,19 +6799,9 @@ packages:
       rollup:
         optional: true
 
-  '@rollup/rollup-android-arm-eabi@4.67.4':
-    resolution: {integrity: sha512-/v/pUAPOcwp+r1Hjjdg0cBV1TE89CzGKrKh2FgkIQw2QBcIMmVPOCSfuOZStCn4Xh/98HXfo/ht6ztcssctPNg==}
-    cpu: [arm]
-    os: [android]
-
   '@rollup/rollup-android-arm-eabi@4.70.1':
     resolution: {integrity: sha512-ROeXkBxcqbMv8mGgyTlEtcMFCP16fGguD6K6Vasf7C11TkoFYv7rcwrXH3oPIUuy7MqB2mUlCdAQR6AgB4aeAw==}
     cpu: [arm]
-    os: [android]
-
-  '@rollup/rollup-android-arm64@4.67.4':
-    resolution: {integrity: sha512-6tmmB/P52Vt167FXXEw5auiEUgTtZz7aqUgWHqYXToIUE0HFDY6fTdAyeekjjsNk6O/8dtpSKtClxSj1mMneKQ==}
-    cpu: [arm64]
     os: [android]
 
   '@rollup/rollup-android-arm64@4.70.1':
@@ -6997,29 +6809,14 @@ packages:
     cpu: [arm64]
     os: [android]
 
-  '@rollup/rollup-android-x64@4.67.4':
-    resolution: {integrity: sha512-8Z9Q4RmotVmuL4llOvqX814JNiOK1oqoBv+glG5KbpRfUiypqzz2/fxIzK4Pq129l4dT5a8Gszmpc0/XPYoFuQ==}
-    cpu: [x64]
-    os: [android]
-
   '@rollup/rollup-android-x64@4.70.1':
     resolution: {integrity: sha512-chhtj1wzw4UbqVsN+5oHVLLNwqGwtAh3j9XNpAtiqx/c+CtfyaHbCS0eIy778cTkSH4RSwbs+Rfob06jCscqVA==}
     cpu: [x64]
     os: [android]
 
-  '@rollup/rollup-darwin-arm64@4.67.4':
-    resolution: {integrity: sha512-pnq6hssxTtwuRAl6Kdi/+IDY+b1IhkUetjhUkdLAAJCssjfqtL2Oqy/FXJVJFtAWOu1oRlArIvf0Yk1O92x2HQ==}
-    cpu: [arm64]
-    os: [darwin]
-
   '@rollup/rollup-darwin-arm64@4.70.1':
     resolution: {integrity: sha512-YzaQyvRzR9WauOxNZjOlaiBqaLGDMT4+6EQAiBrX2bzpGiczB5HRK7cyqHeCMS+IA+GkWYBDYTdT1ouzoXAP+A==}
     cpu: [arm64]
-    os: [darwin]
-
-  '@rollup/rollup-darwin-x64@4.67.4':
-    resolution: {integrity: sha512-BeIrGZvHMVdJg/N+ohZfFywG/gF41684YhDj2wBvouj7m9ziP1tZDUNwzXRiDY+3WIKngaC4hiUBqVtBPGP5og==}
-    cpu: [x64]
     os: [darwin]
 
   '@rollup/rollup-darwin-x64@4.70.1':
@@ -7027,19 +6824,9 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@rollup/rollup-freebsd-arm64@4.67.4':
-    resolution: {integrity: sha512-fRFX/oqNg/g780DKoS8RIfYcZD59Ru5O/bSeK1N7gQljBFrTxJY/q5EX4eMs5SrJf32VgVBVVYCdfPpzAwPPnQ==}
-    cpu: [arm64]
-    os: [freebsd]
-
   '@rollup/rollup-freebsd-arm64@4.70.1':
     resolution: {integrity: sha512-fxccr+2vHnkOOoq/mCJc7Af8jeVvdSbj6ZTsB+o0RWOpTOpKyL6sBLRdYOETeZkK5/T3KYIzoZg+9V1Eiu0zuA==}
     cpu: [arm64]
-    os: [freebsd]
-
-  '@rollup/rollup-freebsd-x64@4.67.4':
-    resolution: {integrity: sha512-bSrBRopG1q+0RuOsW0NtYTtIODlvNA3T3ebx5WnQVdSxWIoXFmj+rZdHUHdSLgFdZ5M6VGmekYE7r4RMGQXjfg==}
-    cpu: [x64]
     os: [freebsd]
 
   '@rollup/rollup-freebsd-x64@4.70.1':
@@ -7047,23 +6834,11 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
-  '@rollup/rollup-linux-arm-gnueabihf@4.67.4':
-    resolution: {integrity: sha512-L8IvdrJVtl65g1ozwDSyjGPG+FmibhCdFUwmqTItJLw0S3+Oj4QzFs7rfgTUiK7rsPjkCLdG1/GApFxoynXFJQ==}
-    cpu: [arm]
-    os: [linux]
-    libc: [glibc]
-
   '@rollup/rollup-linux-arm-gnueabihf@4.70.1':
     resolution: {integrity: sha512-zWQjocxUbrlbClNZKtr+rvnAJkks0znu8Tr250SA2r64YwTXPSnOL2NZJNZ4TiN7UXXNIpISfTgTva4t6qfUyQ==}
     cpu: [arm]
     os: [linux]
     libc: [glibc]
-
-  '@rollup/rollup-linux-arm-musleabihf@4.67.4':
-    resolution: {integrity: sha512-h7PcoQOzC31jshNpQ48J0akB9tsghjkSjSl5AZ6XsVGTxVsln7t7C4SQyw62tNVSaz2SeHgk4VT2ELbL17BSHQ==}
-    cpu: [arm]
-    os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-arm-musleabihf@4.70.1':
     resolution: {integrity: sha512-/AqhE5y83eHgMuGX8GyIzjsv7aj5u1lA9udPqxqn2dOC6X88nFbgru3wtzqC0hLjwgm4aSbcP40WEKxW1ZOt7Q==}
@@ -7071,23 +6846,11 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rollup/rollup-linux-arm64-gnu@4.67.4':
-    resolution: {integrity: sha512-KSPuOBNHoOl7AsVjeY1KZci8+0up0U4TFAHU5IzBYN8P+Z6cB9DZq28+JQycZW7f6WLLa/tSzhV7Rdy95bVi+g==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
   '@rollup/rollup-linux-arm64-gnu@4.70.1':
     resolution: {integrity: sha512-Qx8WzTEit3p0y2sNAv6Zftv8NBT4bwKM2UFKq+I4I2DOPbMlgTEQYC+j2rrkGJ/2JBrMu3i32L/VbA23UA/JIA==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
-
-  '@rollup/rollup-linux-arm64-musl@4.67.4':
-    resolution: {integrity: sha512-0E/mKmVk1PlQeQYygIwQm0jlwjANTzGSiNBMPrFx+rdFGFj/2Axh4p6XwcrystQIqXZVudTaGsdbDpzYgJ4wSA==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-arm64-musl@4.70.1':
     resolution: {integrity: sha512-0xbDVIhL9Kol+tbEYRvgshGMbMBk0YuqhmIrHKQQ869xmMnKHaXRG9Pk42EmqVHFTs81I0Fg9MrSUlaBtmgzXw==}
@@ -7095,23 +6858,11 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rollup/rollup-linux-loong64-gnu@4.67.4':
-    resolution: {integrity: sha512-Fvw7dOSc2Sa9UOipRZVI0zOgdLCzsjVyD/6JuHXzUHTXFu7mMgmeX/0/bCVBIut1dz+nWz3pV4WpS/Qg0XVnxw==}
-    cpu: [loong64]
-    os: [linux]
-    libc: [glibc]
-
   '@rollup/rollup-linux-loong64-gnu@4.70.1':
     resolution: {integrity: sha512-C58h8TDpslESPYpGNmXhuukIJ53o+v6fZ39GRgujcCYDG+94P+uXiqmpfnfIfndwWzQZRUjFCT13D9tLbvDJYw==}
     cpu: [loong64]
     os: [linux]
     libc: [glibc]
-
-  '@rollup/rollup-linux-loong64-musl@4.67.4':
-    resolution: {integrity: sha512-jzxbVHaE7V3F+P0wEK7UydQtvv7Twfdtx58jI5/3VRx1jJxyrn+qFwfXmqjVFxPhBl+zjaRs+ZJMFJw7vdHaQA==}
-    cpu: [loong64]
-    os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-loong64-musl@4.70.1':
     resolution: {integrity: sha512-HHM60rzzyBf/2ckRq1l+ZmCk/I+cILDa7NtQ+eTdeiHvl/iIKqrfvca9eZbJWyCDhJnvhNxkhibf2fLCcw3m0A==}
@@ -7119,23 +6870,11 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rollup/rollup-linux-ppc64-gnu@4.67.4':
-    resolution: {integrity: sha512-fhtrzp9p4GjEJVaigaap9g6X9nP6xgJtKiLLXSDgpE18HXufA5aqfltGn+KAqMtVZReJZfOrXm//y5YSA9BWbA==}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
   '@rollup/rollup-linux-ppc64-gnu@4.70.1':
     resolution: {integrity: sha512-K9bIxTxDIkqbNT2YMuOvf0eYiBgKehOfl3JHjGmpS4uuE3dg3TV2PTGXdZ4bqzSNupnTSFv3cx1QwaYveRWiwA==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
-
-  '@rollup/rollup-linux-ppc64-musl@4.67.4':
-    resolution: {integrity: sha512-uynaF7IUHwAckV0S+yC1f5esy9gB+aqCBsPH5BOck32TYdCuAn2lVG5tvUcFnEsrviGEmRZxE1NHSOieUPYJEg==}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-ppc64-musl@4.70.1':
     resolution: {integrity: sha512-3XgoH4/rGdFq/1vPArbL/p47BVYjqd7oXccrHEPRN2wor5DWMQEET7aLhagkn/7fzJN4zWN4gIwqo+JnoaRQQQ==}
@@ -7143,23 +6882,11 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rollup/rollup-linux-riscv64-gnu@4.67.4':
-    resolution: {integrity: sha512-uaqRFdfb8eIa2bVHN/FE3ndCvR0zV2xv0AwjCfxrqSu6l6fp/54VhjfhslKlf2RIik9L1jwlt4E56PeVX6tQtQ==}
-    cpu: [riscv64]
-    os: [linux]
-    libc: [glibc]
-
   '@rollup/rollup-linux-riscv64-gnu@4.70.1':
     resolution: {integrity: sha512-rS6FfpcU/Se828clhhP7hnjMTdPHy5kORwRD4QZjcdaH3ZSd9xt//3kWRkq510tur1LxlOlE8QYdgCWEpI5bng==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
-
-  '@rollup/rollup-linux-riscv64-musl@4.67.4':
-    resolution: {integrity: sha512-JZRow7kmxUDEASnxHuVG5itTm+nTXi9BQUABcVUnUEngC+OPwMrpx1uJ9hIA/v+IcAEBL52ktCSPXk5OJn9Jqg==}
-    cpu: [riscv64]
-    os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-riscv64-musl@4.70.1':
     resolution: {integrity: sha512-IseUUqFBoJNGXoQLeBDUE+Nlyomrx7Zp6m8mMsI4LFllgiEzFdCPTXKtb+YHDpwd65zpvXCHF230pshILmQs2Q==}
@@ -7167,21 +6894,9 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rollup/rollup-linux-s390x-gnu@4.67.4':
-    resolution: {integrity: sha512-rdrh4e+Lq9fCNKoDPaCqeHXbQCe7yl77Ukl45tlSClwYdZ1gpFGZz1XLJdYtY++FRlfL5aHvb6/0n3GDW/Nxsw==}
-    cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
   '@rollup/rollup-linux-s390x-gnu@4.70.1':
     resolution: {integrity: sha512-i+CXZ+D/Bo423L9QXjztSbDzVtfih7U1a51sg7Tr/UNB6Wws2Nu0YUvinMNcKU3XrktO3/hOr8oOiNsoML+F3A==}
     cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
-  '@rollup/rollup-linux-x64-gnu@4.67.4':
-    resolution: {integrity: sha512-wL7MS4r0fYcxluF3ne2plofHZiB/LsqNCnyaUlyiKpAJLb6agPSFz7DEFCfkonWAZXMrLwCmC08b2ZEnEdJkog==}
-    cpu: [x64]
     os: [linux]
     libc: [glibc]
 
@@ -7191,51 +6906,25 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@rollup/rollup-linux-x64-musl@4.67.4':
-    resolution: {integrity: sha512-4H0XHfd2VufGjX7NjUyeue78sD0bRIoKSGjGqO+F5nSvL6jN48NAU7esdmtFEYxZXwObLtt3MJ/kHS0jASMW3g==}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
   '@rollup/rollup-linux-x64-musl@4.70.1':
     resolution: {integrity: sha512-0wcj+QBZ8t/bnadTOwxf3XbGdpNNlVjUI3fuB4c6zqBk2VGV77jTF9pUPQuQvSZHmjSqqPH3LmJPp+dM7P2YwA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@rollup/rollup-openbsd-x64@4.67.4':
-    resolution: {integrity: sha512-osRHQbE55pZpCLetpMsFmhkapyZnAUH73qRKMh+npi3boUom6u6hdaTTPSxlInXxwJHsn9r2uDhdz0V7Yoxx2A==}
-    cpu: [x64]
-    os: [openbsd]
-
   '@rollup/rollup-openbsd-x64@4.70.1':
     resolution: {integrity: sha512-6Deu086j+fZcwUdrtOxRyRKrHT3xkvBrTQfgsZPN3/rQ6UzKV6G/hMJDmm0zAzwRGzImm8ZkIAj5awkuoJXRfA==}
     cpu: [x64]
     os: [openbsd]
-
-  '@rollup/rollup-openharmony-arm64@4.67.4':
-    resolution: {integrity: sha512-95+exYEyOwrZePsE0czi4q7X5lxKPa21+lmyAZlwbYENITQ0Unk4HAQAFp/p+KhXBHBx9mUABXRYjOC5A1wY3Q==}
-    cpu: [arm64]
-    os: [openharmony]
 
   '@rollup/rollup-openharmony-arm64@4.70.1':
     resolution: {integrity: sha512-Jq3VX2a/W9/tUMhdrWKLky7iQSVZWk7VNNFAQA32SSUkx40FFKZUyxf8DqfuUCTHbEvoh6AJqQBPqG4NC71ivw==}
     cpu: [arm64]
     os: [openharmony]
 
-  '@rollup/rollup-win32-arm64-msvc@4.67.4':
-    resolution: {integrity: sha512-FOXOcKhNQpO4Po+Ynan6IbtM67SrXZbgpRJWVYwz53CT5veI7sVzDwVBmWS65N5Imv+wK3SVhIPAl+C5DXXNCg==}
-    cpu: [arm64]
-    os: [win32]
-
   '@rollup/rollup-win32-arm64-msvc@4.70.1':
     resolution: {integrity: sha512-vYioZkhHC4NM9EeOUCcUxh7UmzqAkNEydrwd15/i06i3k/aC65/GVrem6Sr+DwHmFe4M0CCfCqmFRFHn6XolIQ==}
     cpu: [arm64]
-    os: [win32]
-
-  '@rollup/rollup-win32-ia32-msvc@4.67.4':
-    resolution: {integrity: sha512-cklKh0gJOkAZQcWziQa3hrjxZKN+PCHZ7SPTyGJDAiBVr05ZXlEjGFCG7zFJMaVibxsmzAe1FimN4u/HBns9+Q==}
-    cpu: [ia32]
     os: [win32]
 
   '@rollup/rollup-win32-ia32-msvc@4.70.1':
@@ -7243,18 +6932,8 @@ packages:
     cpu: [ia32]
     os: [win32]
 
-  '@rollup/rollup-win32-x64-gnu@4.67.4':
-    resolution: {integrity: sha512-AegwxJPc9bvUp8fQtlsUHkFMOMkGylWU7glyL+YD4vwG+QaYoGXYLSsQoeTD7kvoLZrVlMWNVhTg1dedY5C1VQ==}
-    cpu: [x64]
-    os: [win32]
-
   '@rollup/rollup-win32-x64-gnu@4.70.1':
     resolution: {integrity: sha512-bR2z83N5FeCDRw7F8kLymqm3O/NGCSPsx+3xMhXSrDzmyE2d1L7b51lfxQHA1OCmdl57OzjrofqC2CEA01YQ7A==}
-    cpu: [x64]
-    os: [win32]
-
-  '@rollup/rollup-win32-x64-msvc@4.67.4':
-    resolution: {integrity: sha512-RJZnrwTWj7Iq2ooBwoGbDdC65tDwYawneGcAfFMJqVUrRZMcskka6nTkBpXR/47G7kzn3EW2qupExnaBy11vwg==}
     cpu: [x64]
     os: [win32]
 
@@ -7390,6 +7069,7 @@ packages:
   '@secretlint/secretlint-rule-preset-recommend@13.1.0':
     resolution: {integrity: sha512-dPnplMyjJYpVCJDNTjpUA8c/AfoHbWANJJJWKroK50DGGhAB4Oumzk+XinBMyMMAwgOsjU9CB9lUHXDvObMVCg==}
     engines: {node: '>=22.0.0'}
+    deprecated: Built into secretlint v14 and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blob/HEAD/docs/rules/preset-recommend.md
 
   '@secretlint/source-creator@13.1.0':
     resolution: {integrity: sha512-XTix5etCEZmF88YPQdmGP9n9Z2h/ESvVJ/Ueel7XcCQrjPXtZVXKaiHpcSUClK0Qdth1UQg7Bd2oZfXZJjozgA==}
@@ -8709,28 +8389,6 @@ packages:
     resolution: {integrity: sha512-WUPbZUNZidT1+/FhadJX0r/gi8icnADPYBdr4RHVuS2cnN/3m2GXVp9yvKJUtM1MvOMZh5+n7S3O2bmSyz+VyQ==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
-  '@visulima/cerebro@4.0.1':
-    resolution: {integrity: sha512-6VrC2hnbf3/pRTJHOX9yrst/oWO/qwbHSUDkFDU8xzWkWHm6Tq31XfUmOPvf7xSZqJeaEpgR3wmRhiDFyittAw==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-    peerDependencies:
-      '@bomb.sh/tab': '>=0.0.22'
-      '@visulima/boxen': 6.0.0
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/pail': 6.0.0
-      github-slugger: '>=2.0.0'
-    peerDependenciesMeta:
-      '@bomb.sh/tab':
-        optional: true
-      '@visulima/boxen':
-        optional: true
-      '@visulima/find-cache-dir':
-        optional: true
-      '@visulima/pail':
-        optional: true
-      github-slugger:
-        optional: true
-
   '@visulima/cerebro@4.0.3':
     resolution: {integrity: sha512-Ul5Acn1Fuavwwff6g/hvu2WYU5fnHzUgF5B4HraS4lXXaSkVb62NOI+WG2cMC3/2jIz5QhSov3Nc3d2b0mViSg==}
     engines: {node: ^22.14.0 || >=24.10.0}
@@ -8847,8 +8505,8 @@ packages:
     resolution: {integrity: sha512-Dbhl014aZogk8EEgoeyf/T7avL+0mHFaak+Ts1oSkqNlcNqFnfuxKossoDOVN40IFMkQt4CaFFPAvkM4oEFC2A==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
-  '@visulima/humanizer@4.0.1':
-    resolution: {integrity: sha512-vogvTlqpBwD/XtWYucJT0bfHhxFOsde4+SAhAB1V3YBhMJ9T+OUVQq/2uobSt/SZ2pm7CX6ghfrLsJzAJxoGEA==}
+  '@visulima/humanizer@4.0.3':
+    resolution: {integrity: sha512-ucNQAPyX8wJ91hZhrySzS1VLS/5XxLAS6boQVD5dso2TXYYgT7alxVOpGhElEdsMiBED/222fa+7ega9G54Mgw==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
   '@visulima/interactive-manager@1.0.1':
@@ -8868,172 +8526,10 @@ packages:
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
 
-  '@visulima/package@6.0.0':
-    resolution: {integrity: sha512-qw96JM7Y+pc+u3irV1RwEgJUB11eIAVx3JKuDkL6mCQ7vhyFqw1gZLIRiVdq0HC1MhpJNeKqwLCjbnVDyjctvg==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-
   '@visulima/package@6.0.1':
     resolution: {integrity: sha512-uh86UgnA/qlFqGsRseYyxjkOGjLEn50qIy/IMPj1ZBTCvsJhHiRZsAjAFSb2JLbT5SY3GSb4bTZqaHj48BcNmQ==}
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
-
-  '@visulima/packem-rollup@1.2.4':
-    resolution: {integrity: sha512-nv+gp/QgbHQk70qFWsJdezqNan0Gf4NH4ZUNGHB+xnEYPwr2scJcT+N4mbsbOW+xFHPqt7ZbTDBQEryR0s7VKA==}
-    engines: {node: ^22.22.2 || >= 24.10.0}
-    peerDependencies:
-      '@swc/core': '*'
-      esbuild: '>=0.28.2'
-      rollup: '>=4.65.0'
-      sucrase: '*'
-    peerDependenciesMeta:
-      '@swc/core':
-        optional: true
-      esbuild:
-        optional: true
-      sucrase:
-        optional: true
-
-  '@visulima/packem-share@1.1.3':
-    resolution: {integrity: sha512-6IIEtXd03qg+sPugY/OpyseVzuLRK1MIQ3ukrSrvmXRi+cGjY6s8+K3XyYcXNefuTLEfWgYzPfzv2Ot9wzZr8g==}
-    engines: {node: ^22.22.2 || >= 24.10.0}
-    peerDependencies:
-      esbuild: 0.28.2
-      rollup: 4.67.4
-
-  '@visulima/packem@4.0.6':
-    resolution: {integrity: sha512-cVofAwdFAGPJFM7bv1gl0e1hVuZk9IY87ul0eAVqSvtqqVwVTVJBe2+U9D7tpLM9b+J4x8QGLD4Ld67eziXwow==}
-    engines: {node: ^22.22.2 || >= 24.10.0}
-    hasBin: true
-    peerDependencies:
-      '@arethetypeswrong/core': '>=0.18.5'
-      '@babel/core': '*'
-      '@ckeditor/typedoc-plugins': '*'
-      '@swc/core': '>=1.16.21'
-      '@tailwindcss/node': 4.3.4
-      '@tailwindcss/oxide': 4.3.4
-      '@visulima/packem-rollup': 1.2.4
-      cssnano: '>=9.9.0'
-      esbuild: '>=0.28.2'
-      icss-utils: '>=5.1.0'
-      less: '>=4.6.7'
-      lightningcss: '>=1.33.0'
-      package-manager-detector: ^1.9.0
-      postcss: '>=8.5.32'
-      postcss-load-config: '>=6.0.1'
-      postcss-modules-extract-imports: '>=3.1.0'
-      postcss-modules-local-by-default: '>=4.2.0'
-      postcss-modules-scope: '>=3.2.1'
-      postcss-modules-values: '>=4.0.0'
-      postcss-value-parser: '>=4.2.0'
-      rolldown: '>=1.2.14'
-      rollup: '>=4.65.0'
-      rollup-plugin-svelte: '>=7.2.3'
-      sass: '>=1.100.0'
-      sass-embedded: '>=1.100.0'
-      stylus: '>=0.64.0'
-      sucrase: '>=3.35.1'
-      typedoc: '>=0.28.20'
-      typedoc-plugin-markdown: '>=4.14.1'
-      typedoc-plugin-rename-defaults: '>=0.7.3'
-      typescript: '>=6.0.3'
-      unplugin-vue: '>=7.2.0'
-      which-pm-runs: '*'
-    peerDependenciesMeta:
-      '@arethetypeswrong/core':
-        optional: true
-      '@babel/core':
-        optional: true
-      '@ckeditor/typedoc-plugins':
-        optional: true
-      '@swc/core':
-        optional: true
-      '@tailwindcss/node':
-        optional: true
-      '@tailwindcss/oxide':
-        optional: true
-      cssnano:
-        optional: true
-      esbuild:
-        optional: true
-      icss-utils:
-        optional: true
-      less:
-        optional: true
-      lightningcss:
-        optional: true
-      postcss:
-        optional: true
-      postcss-load-config:
-        optional: true
-      postcss-modules-extract-imports:
-        optional: true
-      postcss-modules-local-by-default:
-        optional: true
-      postcss-modules-scope:
-        optional: true
-      postcss-modules-values:
-        optional: true
-      postcss-value-parser:
-        optional: true
-      rolldown:
-        optional: true
-      rollup-plugin-svelte:
-        optional: true
-      sass:
-        optional: true
-      sass-embedded:
-        optional: true
-      stylus:
-        optional: true
-      sucrase:
-        optional: true
-      typedoc:
-        optional: true
-      typedoc-plugin-markdown:
-        optional: true
-      typedoc-plugin-rename-defaults:
-        optional: true
-      typescript:
-        optional: true
-      unplugin-vue:
-        optional: true
-      which-pm-runs:
-        optional: true
-
-  '@visulima/pail@6.0.0':
-    resolution: {integrity: sha512-sfenwDZXnmPDj30Nmra6fNBUEIQkuIxN9Mf5vj1j0mzBgZjAqGBW/DAO155/DOlfM9LtYcwts+r7Pv/mcqufbA==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-    peerDependencies:
-      '@opentelemetry/api': ^1.9.1
-      '@sveltejs/kit': '>=2.0'
-      '@visulima/redact': 5.0.0
-      elysia: '>=1.0'
-      express: '>=4.0'
-      fastify: '>=4.0'
-      hono: '>=4.12.34'
-      next: '>=14.0'
-      rotating-file-stream: '>=3.2.9'
-    peerDependenciesMeta:
-      '@opentelemetry/api':
-        optional: true
-      '@sveltejs/kit':
-        optional: true
-      '@visulima/redact':
-        optional: true
-      elysia:
-        optional: true
-      express:
-        optional: true
-      fastify:
-        optional: true
-      hono:
-        optional: true
-      next:
-        optional: true
-      rotating-file-stream:
-        optional: true
 
   '@visulima/pail@6.0.1':
     resolution: {integrity: sha512-5K0KNuO9C2sKsc8DG8D82Yji49vuCwMcW/n+34ObKpHzu+EZ1gJ/GvhAxBYO5S7LLPHOlRKltIaM1lu0Se4ucA==}
@@ -9046,7 +8542,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -9084,86 +8580,10 @@ packages:
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
 
-  '@visulima/rollup-plugin-css@3.0.4':
-    resolution: {integrity: sha512-+7t/uaa1wKMFL5M7Jztu2SgQv1fu6a1B/En6GG/AZY0gtDvCsupbX0XoSi/XKgTNP9yCzXpC8xOblWHGW52rHQ==}
-    engines: {node: ^22.22.2 || >= 24.10.0}
-    peerDependencies:
-      '@csstools/css-parser-algorithms': '>=4.0.2'
-      '@csstools/css-tokenizer': '>=4.0.2'
-      '@csstools/postcss-slow-plugins': '>=3.0.0'
-      '@tailwindcss/node': '>=4.3.3'
-      '@tailwindcss/oxide': '>=4.3.3'
-      '@visulima/css-style-inject': 1.1.1
-      cssnano: '>=9.9.0'
-      icss-utils: '>=5.1.0'
-      less: '>=4.6.7'
-      lightningcss: '>=1.33.0'
-      postcss: '>=8.5.32'
-      postcss-load-config: '>=6.0.1'
-      postcss-modules-extract-imports: '>=3.1.0'
-      postcss-modules-local-by-default: '>=4.2.0'
-      postcss-modules-scope: '>=3.2.1'
-      postcss-modules-values: '>=4.0.0'
-      postcss-value-parser: '>=4.2.0'
-      rollup: '>=4.65.0'
-      sass: '>=1.100.0'
-      sass-embedded: '>=1.100.0'
-      stylus: '>=0.64.0'
-    peerDependenciesMeta:
-      '@tailwindcss/node':
-        optional: true
-      '@tailwindcss/oxide':
-        optional: true
-      cssnano:
-        optional: true
-      icss-utils:
-        optional: true
-      less:
-        optional: true
-      lightningcss:
-        optional: true
-      postcss:
-        optional: true
-      postcss-load-config:
-        optional: true
-      postcss-modules-extract-imports:
-        optional: true
-      postcss-modules-local-by-default:
-        optional: true
-      postcss-modules-scope:
-        optional: true
-      postcss-modules-values:
-        optional: true
-      postcss-value-parser:
-        optional: true
-      sass:
-        optional: true
-      sass-embedded:
-        optional: true
-      stylus:
-        optional: true
-
-  '@visulima/rollup-plugin-dts@2.1.1':
-    resolution: {integrity: sha512-lNVeGTdyOxfwtgBrSwRF8bgZwG6aRrBFrL/2prjiMSqeBN8hMNenh6BtI4VChJUCsoDKyUDoGSj7wJyDi5Y6Pw==}
-    engines: {node: ^22.22.2 || >= 24.10.0}
-    peerDependencies:
-      '@ts-macro/tsc': 0.3.7
-      '@typescript/native-preview': '>=7.0.0-dev.20260707.2'
-      rolldown: '>=1.2.14'
-      rollup: '>=4.65.0'
-      typescript: ^6.0.3 || ^7.0.0
-      vue-tsc: 3.3.14
-    peerDependenciesMeta:
-      '@typescript/native-preview':
-        optional: true
-      rolldown:
-        optional: true
-      rollup:
-        optional: true
-      typescript:
-        optional: true
-      vue-tsc:
-        optional: true
+  '@visulima/path@5.0.1':
+    resolution: {integrity: sha512-SkjjMmf3gwWuFrNZH/WEwxJ/WrlU3R2R9lRuRO4eDqHo6bXqM6OYakK2VNocLM5i3RkSwNMs/VZKg5F5RwnJZg==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    os: [darwin, linux, win32]
 
   '@visulima/secret-scanner-binding-darwin-arm64@2.1.0':
     resolution: {integrity: sha512-tNUEj6C6rGGL93mU2apLdO1H/92baN447JHzzJZZBYLuSSBKhYmqbZpn+tecfC4DuGk2P9ZLEYq4a8RR2AeJVg==}
@@ -9323,10 +8743,6 @@ packages:
         optional: true
       '@grpc/proto-loader':
         optional: true
-
-  '@visulima/tsconfig@3.2.38':
-    resolution: {integrity: sha512-Ijn21AIsry788KbhogCKF8YvGgkFx8kZzjTJYFPVgbYD5rClL/ISG+7FwblDTOd7JzbHMT59ObFD7vaKzDiqPA==}
-    engines: {node: ^22.14.0 || >=24.10.0}
 
   '@visulima/tsconfig@3.2.40':
     resolution: {integrity: sha512-sarAl8F38qV0LsRnG0oLbSfxmLkCgrDd0u9WmoF/u02G4ATJckg9/JJjc7tkFWZeSo+FpNMxlwWmcNX2iXK0Wg==}
@@ -10181,11 +9597,6 @@ packages:
   browserslist-config-anolilab@10.0.0:
     resolution: {integrity: sha512-qyl+2ybc4d3ufDrBG990zHntDxqXFcfR/UbS5FhgTN0mgrJMWgzmA9nmfsHZMZYERglZrJDRTv0swAKm5OueRQ==}
     engines: {node: '>=22.12.0 <=25.*'}
-
-  browserslist@4.29.5:
-    resolution: {integrity: sha512-khTmKu5NGYTotqcYo8Bew2k4RAE9PuXRSFRXG2lQBrCEQHyeQ/vX6gKMxfokwywBsLiXZMnHsmWMG1pnO8J7uQ==}
-    engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
-    hasBin: true
 
   browserslist@4.29.6:
     resolution: {integrity: sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w==}
@@ -11110,6 +10521,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -12055,7 +11467,7 @@ packages:
       graphile-config: ^1.1.3
       graphql: ^16.9.0
       h3: ^1.13.0
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       ws: '>=8.23.0 <9'
     peerDependenciesMeta:
       '@envelop/core':
@@ -12296,19 +11708,10 @@ packages:
   html-entities@2.6.0:
     resolution: {integrity: sha512-kig+rMn/QOVRvr7c86gQ8lWXq+Hkv6CbAH1hLu+RG338StTpE8Z0b44SDVaqVu7HGKf27frdmUYEs9hTUX/cLQ==}
 
-  html-minifier-next@9.1.2:
-    resolution: {integrity: sha512-51a1Thb6AiyDf4Bj0ulPFk0IEsTnKAr5wuTxM5K6KOVl8cEiL1BNTQzw8sXwA1CbIkL6rMIOa9AtwA/LjAnKaA==}
-    engines: {node: '>=22.13'}
-    hasBin: true
-    peerDependencies:
-      '@swc/core': ^1.15.7
-    peerDependenciesMeta:
-      '@swc/core':
-        optional: true
-
   html-minifier-next@9.1.3:
     resolution: {integrity: sha512-RXHFUFqKz3GzGQxffqC+8VsNFo+N0ITMyIYwnrvQlihsgYol+jQYm46sWHpcfMOaMEIy9U9X3M1EwI++AhNlkg==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -14219,9 +13622,6 @@ packages:
     resolution: {integrity: sha512-2MJ9tZGXUbEIhQT/O2OPLlYCgur75ES26t2Pb1sYrvDQcRjrE7GmubkALgPEB6LzOY6sM81AAHKfl5M/FgnjJg==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  oxc-resolver@11.24.2:
-    resolution: {integrity: sha512-FY91FiDBj7ls5MsFS9jN3tjz2o0/zsdSsymlakySaBwVJZorHhkWyICLZMKxlu1R9vYo+sd3z1jwb4J8x7bNDw==}
-
   oxc-resolver@11.25.0:
     resolution: {integrity: sha512-Vp+2ppX2xLMTzSytdNcFWH+D8hgmx/3VP0y0/c8bXan/N7qZQljNOR6ds8ylcfjO9BeiadEolrOZsOiFaDh3DQ==}
 
@@ -15349,12 +14749,6 @@ packages:
       vite:
         optional: true
 
-  rollup-plugin-license@3.7.1:
-    resolution: {integrity: sha512-FcGXUbAmPvRSLxjVdjp/r/MUtKBlttVQd+ApUyvKfREnsoAfAZA6Ic2fE1Tz4RL0f9XqEQU9UIRNUMdtQtliDw==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      rollup: ^1.0.0 || ^2.0.0 || ^3.0.0 || ^4.0.0
-
   rollup-plugin-license@3.7.2:
     resolution: {integrity: sha512-xsEifZTR9xIFzgXqhNEoWmdM8mwLyEynXr50krGTCv/OhBAXS8+YFDWpD7pdT3Q1DZdt9T9yu7sACEfYiRdq8A==}
     engines: {node: '>=14.0.0'}
@@ -15388,19 +14782,6 @@ packages:
       '@swc/core': '>=1.2.165'
       rollup: ^2.0.0 || ^3.0.0 || ^4.0.0
 
-  rollup-plugin-visualizer@7.1.1:
-    resolution: {integrity: sha512-ThaGiHTU8XW02OkK80TrTHATraJmM9OAduU4otal+7gyXLpYEtmGBLfx5kW+EHvvLwn03YGW2NnwKUIqsYlJAA==}
-    engines: {node: '>=22'}
-    hasBin: true
-    peerDependencies:
-      rolldown: 1.x || ^1.0.0-beta || ^1.0.0-rc
-      rollup: 2.x || 3.x || 4.x
-    peerDependenciesMeta:
-      rolldown:
-        optional: true
-      rollup:
-        optional: true
-
   rollup-plugin-visualizer@7.3.0:
     resolution: {integrity: sha512-m0NuTHu7vRzNVEQexWaj8BqXNBl9Jhj2OGbD7zW5qfXzxMAEUH/nlyIjcpfwchk3gbD1dTBq0Z18AjTWm9Feow==}
     engines: {node: '>=22'}
@@ -15427,11 +14808,6 @@ packages:
     peerDependenciesMeta:
       rollup:
         optional: true
-
-  rollup@4.67.4:
-    resolution: {integrity: sha512-Lsv3oKcz5jgOQJej/p7nfwbVEdAbDT+z6OPf/SCdI+nF+q2ENp0pTKT35ZwXAmH8g45mfrIiJeEyAqKYSYoL9Q==}
-    engines: {node: '>=18.0.0', npm: '>=8.0.0'}
-    hasBin: true
 
   rollup@4.70.1:
     resolution: {integrity: sha512-G0rFC2ofSvsvxsC8VCuRR3Dk3pgzgXQTpTuUay7RbkyBhQcfxDnDXq1HjGZL3kCKk2g+yYmpnbpLgVcxg2ODgg==}
@@ -15798,9 +15174,6 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
-  sisteransi@1.0.5:
-    resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
-
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
@@ -15852,10 +15225,6 @@ packages:
 
   source-map@0.7.6:
     resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
-    engines: {node: '>= 12'}
-
-  source-map@0.8.0:
-    resolution: {integrity: sha512-d8EqvL+k/SOXCreS/SUzg2ciyHqBBLcN/yuRjFsbvVhHTE2pgei7oAhmPM7kWFbkX6OSMQfUq4KbkF3au9lhYQ==}
     engines: {node: '>= 12'}
 
   space-separated-tokens@2.0.2:
@@ -17878,25 +17247,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/core@8.1.0':
-    dependencies:
-      '@babel/code-frame': 8.1.5
-      '@babel/generator': 8.1.5
-      '@babel/helper-compilation-targets': 8.1.5
-      '@babel/helpers': 8.1.5
-      '@babel/parser': 8.1.5
-      '@babel/template': 8.1.5
-      '@babel/traverse': 8.1.5
-      '@babel/types': 8.1.5
-      '@types/gensync': 1.0.5
-      convert-source-map: 2.0.0
-      empathic: 2.1.0
-      gensync: 1.0.0-beta.2
-      import-meta-resolve: 4.2.0
-      json5: 2.2.3
-      obug: 3.0.0
-      verkit: 0.5.0
-
   '@babel/core@8.1.5':
     dependencies:
       '@babel/code-frame': 8.1.5
@@ -18619,23 +17969,11 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@clack/core@1.5.1':
-    dependencies:
-      fast-wrap-ansi: 0.2.4
-      sisteransi: 1.0.5
-
   '@clack/core@1.6.0':
     dependencies:
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
-
-  '@clack/prompts@1.8.1':
-    dependencies:
-      '@clack/core': 1.5.1
-      fast-string-width: 3.0.2
-      fast-wrap-ansi: 0.2.4
-      sisteransi: 1.0.5
 
   '@clack/prompts@1.9.0':
     dependencies:
@@ -18861,12 +18199,6 @@ snapshots:
     optionalDependencies:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
 
-  '@emnapi/core@1.11.2':
-    dependencies:
-      '@emnapi/wasi-threads': 1.2.2
-      tslib: 2.9.1
-    optional: true
-
   '@emnapi/core@1.11.3':
     dependencies:
       '@emnapi/wasi-threads': 1.2.3
@@ -18878,21 +18210,11 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@emnapi/runtime@1.11.2':
-    dependencies:
-      tslib: 2.9.1
-    optional: true
-
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.9.1
 
   '@emnapi/runtime@2.0.0-beta.3':
-    dependencies:
-      tslib: 2.9.1
-    optional: true
-
-  '@emnapi/wasi-threads@1.2.2':
     dependencies:
       tslib: 2.9.1
     optional: true
@@ -19614,9 +18936,6 @@ snapshots:
 
   '@n1ru4l/push-pull-async-iterable-iterator@3.2.0': {}
 
-  '@napi-rs/lzma-linux-x64-gnu@1.5.1':
-    optional: true
-
   '@napi-rs/nice-android-arm-eabi@1.1.1':
     optional: true
 
@@ -19694,13 +19013,6 @@ snapshots:
       '@emnapi/core': 1.11.3
       '@emnapi/runtime': 1.11.3
       '@tybys/wasm-util': 0.10.5
-
-  '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)':
-    dependencies:
-      '@emnapi/core': 1.11.2
-      '@emnapi/runtime': 1.11.2
-      '@tybys/wasm-util': 0.10.5
-    optional: true
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:
@@ -19907,107 +19219,52 @@ snapshots:
 
   '@oxc-project/types@0.161.0': {}
 
-  '@oxc-resolver/binding-android-arm-eabi@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-android-arm-eabi@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-android-arm64@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-android-arm64@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-darwin-arm64@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-darwin-arm64@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-darwin-x64@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-darwin-x64@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-freebsd-x64@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-freebsd-x64@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-linux-arm-gnueabihf@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-linux-arm-gnueabihf@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-linux-arm-musleabihf@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-linux-arm-musleabihf@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-linux-arm64-gnu@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-linux-arm64-gnu@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-linux-arm64-musl@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-linux-arm64-musl@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-linux-ppc64-gnu@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-linux-ppc64-gnu@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-linux-riscv64-gnu@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-linux-riscv64-gnu@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-linux-riscv64-musl@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-linux-riscv64-musl@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-linux-s390x-gnu@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-linux-s390x-gnu@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-linux-x64-gnu@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-linux-x64-gnu@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-linux-x64-musl@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-linux-x64-musl@11.25.0':
     optional: true
 
-  '@oxc-resolver/binding-openharmony-arm64@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-openharmony-arm64@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-wasm32-wasi@11.24.2':
-    dependencies:
-      '@emnapi/core': 1.11.2
-      '@emnapi/runtime': 1.11.2
-      '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)
     optional: true
 
   '@oxc-resolver/binding-wasm32-wasi@11.25.0':
@@ -20017,13 +19274,7 @@ snapshots:
       '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
     optional: true
 
-  '@oxc-resolver/binding-win32-arm64-msvc@11.24.2':
-    optional: true
-
   '@oxc-resolver/binding-win32-arm64-msvc@11.25.0':
-    optional: true
-
-  '@oxc-resolver/binding-win32-x64-msvc@11.24.2':
     optional: true
 
   '@oxc-resolver/binding-win32-x64-msvc@11.25.0':
@@ -21197,14 +20448,6 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@rollup/plugin-alias@6.0.1(rollup@4.67.4)':
-    optionalDependencies:
-      rollup: 4.67.4
-
-  '@rollup/plugin-alias@6.0.1(rollup@4.70.1)':
-    optionalDependencies:
-      rollup: 4.70.1
-
   '@rollup/plugin-alias@6.1.0(rollup@4.70.1)':
     optionalDependencies:
       rollup: 4.70.1
@@ -21221,30 +20464,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@rollup/plugin-commonjs@29.0.3(rollup@4.67.4)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.67.4)
-      commondir: 1.0.1
-      estree-walker: 2.0.2
-      fdir: 6.5.0(picomatch@4.0.7)
-      is-reference: 1.2.1
-      magic-string: 0.30.21
-      picomatch: 4.0.7
-    optionalDependencies:
-      rollup: 4.67.4
-
-  '@rollup/plugin-commonjs@29.0.3(rollup@4.70.1)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      commondir: 1.0.1
-      estree-walker: 2.0.2
-      fdir: 6.5.0(picomatch@4.0.7)
-      is-reference: 1.2.1
-      magic-string: 0.30.21
-      picomatch: 4.0.7
-    optionalDependencies:
-      rollup: 4.70.1
-
   '@rollup/plugin-commonjs@29.1.0(rollup@4.70.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
@@ -21257,16 +20476,6 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.1
 
-  '@rollup/plugin-dynamic-import-vars@2.1.5(rollup@4.67.4)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.67.4)
-      astring: 1.9.0
-      estree-walker: 2.0.2
-      fast-glob: 3.3.3
-      magic-string: 0.30.21
-    optionalDependencies:
-      rollup: 4.67.4
-
   '@rollup/plugin-dynamic-import-vars@2.1.5(rollup@4.70.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
@@ -21277,31 +20486,11 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.1
 
-  '@rollup/plugin-inject@5.0.5(rollup@4.67.4)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.67.4)
-      estree-walker: 2.0.2
-      magic-string: 0.30.21
-    optionalDependencies:
-      rollup: 4.67.4
-
   '@rollup/plugin-inject@5.0.5(rollup@4.70.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
       estree-walker: 2.0.2
       magic-string: 0.30.21
-    optionalDependencies:
-      rollup: 4.70.1
-
-  '@rollup/plugin-json@6.1.0(rollup@4.67.4)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.67.4)
-    optionalDependencies:
-      rollup: 4.67.4
-
-  '@rollup/plugin-json@6.1.0(rollup@4.70.1)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
     optionalDependencies:
       rollup: 4.70.1
 
@@ -21321,13 +20510,6 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.1
 
-  '@rollup/plugin-replace@6.0.3(rollup@4.67.4)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.67.4)
-      magic-string: 0.30.21
-    optionalDependencies:
-      rollup: 4.67.4
-
   '@rollup/plugin-replace@6.0.3(rollup@4.70.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
@@ -21343,18 +20525,6 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.1
 
-  '@rollup/plugin-wasm@6.2.2(rollup@4.67.4)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.67.4)
-    optionalDependencies:
-      rollup: 4.67.4
-
-  '@rollup/plugin-wasm@6.2.2(rollup@4.70.1)':
-    dependencies:
-      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-    optionalDependencies:
-      rollup: 4.70.1
-
   '@rollup/plugin-wasm@6.3.0(rollup@4.70.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
@@ -21366,30 +20536,6 @@ snapshots:
       estree-walker: 2.0.2
       picomatch: 4.0.7
 
-  '@rollup/pluginutils@5.5.1(rollup@4.67.4)':
-    dependencies:
-      '@types/estree': 1.0.11
-      estree-walker: 2.0.2
-      picomatch: 4.0.7
-    optionalDependencies:
-      rollup: 4.67.4
-
-  '@rollup/pluginutils@5.5.1(rollup@4.70.1)':
-    dependencies:
-      '@types/estree': 1.0.11
-      estree-walker: 2.0.2
-      picomatch: 4.0.7
-    optionalDependencies:
-      rollup: 4.70.1
-
-  '@rollup/pluginutils@5.6.0(rollup@4.67.4)':
-    dependencies:
-      '@types/estree': 1.0.11
-      estree-walker: 2.0.2
-      picomatch: 4.0.7
-    optionalDependencies:
-      rollup: 4.67.4
-
   '@rollup/pluginutils@5.6.0(rollup@4.70.1)':
     dependencies:
       '@types/estree': 1.0.11
@@ -21398,157 +20544,79 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.1
 
-  '@rollup/rollup-android-arm-eabi@4.67.4':
-    optional: true
-
   '@rollup/rollup-android-arm-eabi@4.70.1':
-    optional: true
-
-  '@rollup/rollup-android-arm64@4.67.4':
     optional: true
 
   '@rollup/rollup-android-arm64@4.70.1':
     optional: true
 
-  '@rollup/rollup-android-x64@4.67.4':
-    optional: true
-
   '@rollup/rollup-android-x64@4.70.1':
-    optional: true
-
-  '@rollup/rollup-darwin-arm64@4.67.4':
     optional: true
 
   '@rollup/rollup-darwin-arm64@4.70.1':
     optional: true
 
-  '@rollup/rollup-darwin-x64@4.67.4':
-    optional: true
-
   '@rollup/rollup-darwin-x64@4.70.1':
-    optional: true
-
-  '@rollup/rollup-freebsd-arm64@4.67.4':
     optional: true
 
   '@rollup/rollup-freebsd-arm64@4.70.1':
     optional: true
 
-  '@rollup/rollup-freebsd-x64@4.67.4':
-    optional: true
-
   '@rollup/rollup-freebsd-x64@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-arm-gnueabihf@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-arm-gnueabihf@4.70.1':
     optional: true
 
-  '@rollup/rollup-linux-arm-musleabihf@4.67.4':
-    optional: true
-
   '@rollup/rollup-linux-arm-musleabihf@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-arm64-gnu@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-arm64-gnu@4.70.1':
     optional: true
 
-  '@rollup/rollup-linux-arm64-musl@4.67.4':
-    optional: true
-
   '@rollup/rollup-linux-arm64-musl@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-loong64-gnu@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-loong64-gnu@4.70.1':
     optional: true
 
-  '@rollup/rollup-linux-loong64-musl@4.67.4':
-    optional: true
-
   '@rollup/rollup-linux-loong64-musl@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-ppc64-gnu@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-ppc64-gnu@4.70.1':
     optional: true
 
-  '@rollup/rollup-linux-ppc64-musl@4.67.4':
-    optional: true
-
   '@rollup/rollup-linux-ppc64-musl@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-riscv64-gnu@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-riscv64-gnu@4.70.1':
     optional: true
 
-  '@rollup/rollup-linux-riscv64-musl@4.67.4':
-    optional: true
-
   '@rollup/rollup-linux-riscv64-musl@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-s390x-gnu@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-s390x-gnu@4.70.1':
     optional: true
 
-  '@rollup/rollup-linux-x64-gnu@4.67.4':
-    optional: true
-
   '@rollup/rollup-linux-x64-gnu@4.70.1':
-    optional: true
-
-  '@rollup/rollup-linux-x64-musl@4.67.4':
     optional: true
 
   '@rollup/rollup-linux-x64-musl@4.70.1':
     optional: true
 
-  '@rollup/rollup-openbsd-x64@4.67.4':
-    optional: true
-
   '@rollup/rollup-openbsd-x64@4.70.1':
-    optional: true
-
-  '@rollup/rollup-openharmony-arm64@4.67.4':
     optional: true
 
   '@rollup/rollup-openharmony-arm64@4.70.1':
     optional: true
 
-  '@rollup/rollup-win32-arm64-msvc@4.67.4':
-    optional: true
-
   '@rollup/rollup-win32-arm64-msvc@4.70.1':
-    optional: true
-
-  '@rollup/rollup-win32-ia32-msvc@4.67.4':
     optional: true
 
   '@rollup/rollup-win32-ia32-msvc@4.70.1':
     optional: true
 
-  '@rollup/rollup-win32-x64-gnu@4.67.4':
-    optional: true
-
   '@rollup/rollup-win32-x64-gnu@4.70.1':
-    optional: true
-
-  '@rollup/rollup-win32-x64-msvc@4.67.4':
     optional: true
 
   '@rollup/rollup-win32-x64-msvc@4.70.1':
@@ -22461,18 +21529,6 @@ snapshots:
 
   '@total-typescript/ts-reset@0.6.1': {}
 
-  '@ts-macro/language-plugin@0.3.7(rollup@4.67.4)(typescript@6.0.3)':
-    dependencies:
-      '@volar/language-core': 2.4.33
-      '@volar/typescript': 2.4.33(typescript@6.0.3)
-      jiti: 2.7.0
-      rollup-utils: 0.0.5(rollup@4.67.4)
-      ts-macro: 0.3.7
-      vscode-uri: 3.2.0
-    transitivePeerDependencies:
-      - rollup
-      - typescript
-
   '@ts-macro/language-plugin@0.3.7(rollup@4.70.1)(typescript@6.0.3)':
     dependencies:
       '@volar/language-core': 2.4.33
@@ -22481,14 +21537,6 @@ snapshots:
       rollup-utils: 0.0.5(rollup@4.70.1)
       ts-macro: 0.3.7
       vscode-uri: 3.2.0
-    transitivePeerDependencies:
-      - rollup
-      - typescript
-
-  '@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3)':
-    dependencies:
-      '@ts-macro/language-plugin': 0.3.7(rollup@4.67.4)(typescript@6.0.3)
-      '@volar/typescript': 2.4.33(typescript@6.0.3)
     transitivePeerDependencies:
       - rollup
       - typescript
@@ -23143,16 +22191,6 @@ snapshots:
 
   '@visulima/ansi@5.0.0': {}
 
-  '@visulima/cerebro@4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)':
-    dependencies:
-      '@visulima/colorize': 3.0.0
-      '@visulima/tabular': 4.1.0
-      fastest-levenshtein: 1.0.16
-    optionalDependencies:
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/pail': 6.0.0
-      github-slugger: 2.0.0
-
   '@visulima/cerebro@4.0.3(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.1)(github-slugger@2.0.0)':
     dependencies:
       '@visulima/colorize': 3.0.0
@@ -23222,7 +22260,7 @@ snapshots:
 
   '@visulima/humanizer@4.0.0': {}
 
-  '@visulima/humanizer@4.0.1': {}
+  '@visulima/humanizer@4.0.3': {}
 
   '@visulima/interactive-manager@1.0.1': {}
 
@@ -23243,19 +22281,6 @@ snapshots:
       - jsonc-parser
       - smol-toml
 
-  '@visulima/package@6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)':
-    dependencies:
-      '@antfu/install-pkg': 2.1.0
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/path': 5.0.0
-      '@visulima/yaml': 2.0.0
-      json5: 2.2.3
-      normalize-package-data: 9.0.0
-    transitivePeerDependencies:
-      - ini
-      - jsonc-parser
-      - smol-toml
-
   '@visulima/package@6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
@@ -23269,495 +22294,6 @@ snapshots:
       - jsonc-parser
       - smol-toml
 
-  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))':
-    dependencies:
-      '@babel/core': 8.1.0
-      '@rollup/plugin-alias': 6.0.1(rollup@4.67.4)
-      '@rollup/plugin-commonjs': 29.0.3(rollup@4.67.4)
-      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@4.67.4)
-      '@rollup/plugin-inject': 5.0.5(rollup@4.67.4)
-      '@rollup/plugin-json': 6.1.0(rollup@4.67.4)
-      '@rollup/plugin-replace': 6.0.3(rollup@4.67.4)
-      '@rollup/plugin-wasm': 6.2.2(rollup@4.67.4)
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@swc/types': 0.1.28
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
-      '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
-      magic-string: 1.4.5
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      rollup: 4.67.4
-      rollup-plugin-import-trace: 1.0.1(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      rollup-plugin-polyfill-node: 0.13.0(rollup@4.67.4)
-      rollup-plugin-pure: 0.4.0(rollup@4.67.4)
-      rollup-plugin-visualizer: 7.1.1(rolldown@1.2.14)(rollup@4.67.4)
-      rs-module-lexer: 2.9.0
-    optionalDependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-      sucrase: 3.35.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rolldown
-      - rotating-file-stream
-      - smol-toml
-      - typescript
-      - vite
-      - vue-tsc
-
-  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.4.0)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))':
-    dependencies:
-      '@babel/core': 8.1.0
-      '@rollup/plugin-alias': 6.0.1(rollup@4.67.4)
-      '@rollup/plugin-commonjs': 29.0.3(rollup@4.67.4)
-      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@4.67.4)
-      '@rollup/plugin-inject': 5.0.5(rollup@4.67.4)
-      '@rollup/plugin-json': 6.1.0(rollup@4.67.4)
-      '@rollup/plugin-replace': 6.0.3(rollup@4.67.4)
-      '@rollup/plugin-wasm': 6.2.2(rollup@4.67.4)
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@swc/types': 0.1.28
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
-      '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
-      magic-string: 1.4.5
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      rollup: 4.67.4
-      rollup-plugin-import-trace: 1.0.1(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      rollup-plugin-polyfill-node: 0.13.0(rollup@4.67.4)
-      rollup-plugin-pure: 0.4.0(rollup@4.67.4)
-      rollup-plugin-visualizer: 7.1.1(rolldown@1.4.0)(rollup@4.67.4)
-      rs-module-lexer: 2.9.0
-    optionalDependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-      sucrase: 3.35.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rolldown
-      - rotating-file-stream
-      - smol-toml
-      - typescript
-      - vite
-      - vue-tsc
-
-  '@visulima/packem-rollup@1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.70.1)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))':
-    dependencies:
-      '@babel/core': 8.1.0
-      '@rollup/plugin-alias': 6.0.1(rollup@4.70.1)
-      '@rollup/plugin-commonjs': 29.0.3(rollup@4.70.1)
-      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@4.70.1)
-      '@rollup/plugin-inject': 5.0.5(rollup@4.70.1)
-      '@rollup/plugin-json': 6.1.0(rollup@4.70.1)
-      '@rollup/plugin-replace': 6.0.3(rollup@4.70.1)
-      '@rollup/plugin-wasm': 6.2.2(rollup@4.70.1)
-      '@rollup/pluginutils': 5.5.1(rollup@4.70.1)
-      '@swc/types': 0.1.28
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)
-      '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
-      magic-string: 1.4.5
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      rollup: 4.70.1
-      rollup-plugin-import-trace: 1.0.1(rollup@4.70.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      rollup-plugin-polyfill-node: 0.13.0(rollup@4.70.1)
-      rollup-plugin-pure: 0.4.0(rollup@4.70.1)
-      rollup-plugin-visualizer: 7.1.1(rolldown@1.2.14)(rollup@4.70.1)
-      rs-module-lexer: 2.9.0
-    optionalDependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-      sucrase: 3.35.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rolldown
-      - rotating-file-stream
-      - smol-toml
-      - typescript
-      - vite
-      - vue-tsc
-
-  '@visulima/packem-share@1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)':
-    dependencies:
-      '@visulima/colorize': 3.0.0
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/pail': 6.0.0
-      '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      esbuild: 0.28.2
-      hookable: 6.1.2
-      jiti: 2.7.0
-      rollup: 4.67.4
-      safe-stable-stringify: 3.0.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rotating-file-stream
-      - smol-toml
-
-  '@visulima/packem-share@1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)':
-    dependencies:
-      '@visulima/colorize': 3.0.0
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/pail': 6.0.0
-      '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      esbuild: 0.28.2
-      hookable: 6.1.2
-      jiti: 2.7.0
-      rollup: 4.70.1
-      safe-stable-stringify: 3.0.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rotating-file-stream
-      - smol-toml
-
-  '@visulima/packem@4.0.6(292e657d96231ea2a59f8d67745bb922)':
-    dependencies:
-      '@antfu/install-pkg': 2.1.0
-      '@babel/core': 8.1.0
-      '@clack/prompts': 1.8.1
-      '@rollup/pluginutils': 5.5.1(rollup@4.70.1)
-      '@visulima/cerebro': 4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.70.1)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)
-      '@visulima/pail': 6.0.0
-      '@visulima/rollup-plugin-css': 3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      browserslist: 4.29.5
-      cjs-module-lexer: 2.3.0
-      clean-css: 5.3.3
-      defu: 6.1.7
-      estree-walker: 3.0.3
-      fastest-levenshtein: 1.0.16
-      hookable: 6.1.2
-      html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
-      jiti: 2.7.0
-      magic-string: 1.4.5
-      mime: 4.1.2
-      mlly: 1.8.2
-      oxc-parser: 0.157.0(patch_hash=464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76)
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      package-manager-detector: 1.10.0
-      rollup: 4.70.1
-      rollup-plugin-license: 3.7.1(picomatch@4.0.7)(rollup@4.70.1)
-      rs-module-lexer: 2.9.0
-      tinyexec: 1.3.1
-      workerpool: 10.0.3
-    optionalDependencies:
-      '@arethetypeswrong/core': 0.18.5
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-      cssnano: 9.9.0(postcss@8.5.34)
-      esbuild: 0.28.2
-      icss-utils: 5.1.0(postcss@8.5.34)
-      less: 4.9.1(supports-color@10.2.2)
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1)
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
-      postcss-modules-scope: 3.2.1(postcss@8.5.34)
-      postcss-modules-values: 4.0.0(postcss@8.5.34)
-      postcss-value-parser: 4.2.0
-      rolldown: 1.2.14
-      rollup-plugin-svelte: 7.2.3(rollup@4.70.1)(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      sass: 1.108.2
-      sass-embedded: 1.108.2
-      stylus: 0.64.0(supports-color@10.2.2)
-      sucrase: 3.35.1
-      typedoc: 0.28.20(typescript@6.0.3)
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
-      typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@6.0.3))
-      typescript: 6.0.3
-      unplugin-vue: 8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
-    transitivePeerDependencies:
-      - '@bomb.sh/tab'
-      - '@csstools/css-parser-algorithms'
-      - '@csstools/css-tokenizer'
-      - '@csstools/postcss-slow-plugins'
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/boxen'
-      - '@visulima/css-style-inject'
-      - '@visulima/find-cache-dir'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - github-slugger
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - picomatch
-      - rotating-file-stream
-      - smol-toml
-      - vue-tsc
-
-  '@visulima/packem@4.0.6(3425d5d84fec1fbbc0efdb4c265e67ce)':
-    dependencies:
-      '@antfu/install-pkg': 2.1.0
-      '@babel/core': 8.1.0
-      '@clack/prompts': 1.8.1
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@visulima/cerebro': 4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.4.0)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
-      '@visulima/pail': 6.0.0
-      '@visulima/rollup-plugin-css': 3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      browserslist: 4.29.5
-      cjs-module-lexer: 2.3.0
-      clean-css: 5.3.3
-      defu: 6.1.7
-      estree-walker: 3.0.3
-      fastest-levenshtein: 1.0.16
-      hookable: 6.1.2
-      html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
-      jiti: 2.7.0
-      magic-string: 1.4.5
-      mime: 4.1.2
-      mlly: 1.8.2
-      oxc-parser: 0.157.0(patch_hash=464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76)
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      package-manager-detector: 1.10.0
-      rollup: 4.67.4
-      rollup-plugin-license: 3.7.1(picomatch@4.0.7)(rollup@4.67.4)
-      rs-module-lexer: 2.9.0
-      tinyexec: 1.3.1
-      workerpool: 10.0.3
-    optionalDependencies:
-      '@arethetypeswrong/core': 0.18.5
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-      cssnano: 9.9.0(postcss@8.5.34)
-      esbuild: 0.28.2
-      icss-utils: 5.1.0(postcss@8.5.34)
-      less: 4.9.1(supports-color@10.2.2)
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1)
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
-      postcss-modules-scope: 3.2.1(postcss@8.5.34)
-      postcss-modules-values: 4.0.0(postcss@8.5.34)
-      postcss-value-parser: 4.2.0
-      rolldown: 1.4.0
-      rollup-plugin-svelte: 7.2.3(rollup@4.67.4)(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      sass: 1.108.2
-      sass-embedded: 1.108.2
-      stylus: 0.64.0(supports-color@10.2.2)
-      sucrase: 3.35.1
-      typedoc: 0.28.20(typescript@6.0.3)
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
-      typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@6.0.3))
-      typescript: 6.0.3
-      unplugin-vue: 8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.4.0)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
-    transitivePeerDependencies:
-      - '@bomb.sh/tab'
-      - '@csstools/css-parser-algorithms'
-      - '@csstools/css-tokenizer'
-      - '@csstools/postcss-slow-plugins'
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/boxen'
-      - '@visulima/css-style-inject'
-      - '@visulima/find-cache-dir'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - github-slugger
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - picomatch
-      - rotating-file-stream
-      - smol-toml
-      - vue-tsc
-
-  '@visulima/packem@4.0.6(8316fbee36821db315785f479de14727)':
-    dependencies:
-      '@antfu/install-pkg': 2.1.0
-      '@babel/core': 8.1.0
-      '@clack/prompts': 1.8.1
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@visulima/cerebro': 4.0.1(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.0)(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.4(@swc/core@1.16.30(@swc/helpers@0.5.24))(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rolldown@1.2.14)(rollup@4.67.4)(sucrase@3.35.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@3.3.14(typescript@6.0.3))
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
-      '@visulima/pail': 6.0.0
-      '@visulima/rollup-plugin-css': 3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))
-      '@visulima/rollup-plugin-dts': 2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      browserslist: 4.29.5
-      cjs-module-lexer: 2.3.0
-      clean-css: 5.3.3
-      defu: 6.1.7
-      estree-walker: 3.0.3
-      fastest-levenshtein: 1.0.16
-      hookable: 6.1.2
-      html-minifier-next: 9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24))
-      jiti: 2.7.0
-      magic-string: 1.4.5
-      mime: 4.1.2
-      mlly: 1.8.2
-      oxc-parser: 0.157.0(patch_hash=464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76)
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      package-manager-detector: 1.10.0
-      rollup: 4.67.4
-      rollup-plugin-license: 3.7.1(picomatch@4.0.7)(rollup@4.67.4)
-      rs-module-lexer: 2.9.0
-      tinyexec: 1.3.1
-      workerpool: 10.0.3
-    optionalDependencies:
-      '@arethetypeswrong/core': 0.18.5
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-      cssnano: 9.9.0(postcss@8.5.34)
-      esbuild: 0.28.2
-      icss-utils: 5.1.0(postcss@8.5.34)
-      less: 4.9.1(supports-color@10.2.2)
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1)
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
-      postcss-modules-scope: 3.2.1(postcss@8.5.34)
-      postcss-modules-values: 4.0.0(postcss@8.5.34)
-      postcss-value-parser: 4.2.0
-      rolldown: 1.2.14
-      rollup-plugin-svelte: 7.2.3(rollup@4.67.4)(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      sass: 1.108.2
-      sass-embedded: 1.108.2
-      stylus: 0.64.0(supports-color@10.2.2)
-      sucrase: 3.35.1
-      typedoc: 0.28.20(typescript@6.0.3)
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
-      typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@6.0.3))
-      typescript: 6.0.3
-      unplugin-vue: 8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
-    transitivePeerDependencies:
-      - '@bomb.sh/tab'
-      - '@csstools/css-parser-algorithms'
-      - '@csstools/css-tokenizer'
-      - '@csstools/postcss-slow-plugins'
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/boxen'
-      - '@visulima/css-style-inject'
-      - '@visulima/find-cache-dir'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - github-slugger
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - picomatch
-      - rotating-file-stream
-      - smol-toml
-      - vue-tsc
-
-  '@visulima/pail@6.0.0':
-    dependencies:
-      '@visulima/colorize': 3.0.0
-      '@visulima/interactive-manager': 1.0.1
-
   '@visulima/pail@6.0.1':
     dependencies:
       '@visulima/colorize': 3.0.0
@@ -23769,176 +22305,7 @@ snapshots:
 
   '@visulima/path@5.0.0': {}
 
-  '@visulima/rollup-plugin-css@3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))':
-    dependencies:
-      '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
-      '@csstools/css-tokenizer': 4.0.3
-      '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.34)
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@visulima/css-style-inject': link:packages/css-style-inject
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.67.4)
-      '@visulima/path': 5.0.0
-      mlly: 1.8.2
-      oxc-resolver: 11.24.2
-      p-queue: 10.0.0
-      rollup: 4.67.4
-      source-map-js: 1.3.0
-    optionalDependencies:
-      cssnano: 9.9.0(postcss@8.5.34)
-      icss-utils: 5.1.0(postcss@8.5.34)
-      less: 4.9.1(supports-color@10.2.2)
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1)
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
-      postcss-modules-scope: 3.2.1(postcss@8.5.34)
-      postcss-modules-values: 4.0.0(postcss@8.5.34)
-      postcss-value-parser: 4.2.0
-      sass: 1.108.2
-      sass-embedded: 1.108.2
-      stylus: 0.64.0(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - esbuild
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rotating-file-stream
-      - smol-toml
-
-  '@visulima/rollup-plugin-css@3.0.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)(@csstools/postcss-slow-plugins@3.0.0(postcss@8.5.34))(@visulima/css-style-inject@packages+css-style-inject)(@visulima/yaml@2.0.0)(cssnano@9.9.0(postcss@8.5.34))(esbuild@0.28.2)(icss-utils@5.1.0(postcss@8.5.34))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1))(postcss-modules-extract-imports@3.1.0(postcss@8.5.34))(postcss-modules-local-by-default@4.2.0(postcss@8.5.34))(postcss-modules-scope@3.2.1(postcss@8.5.34))(postcss-modules-values@4.0.0(postcss@8.5.34))(postcss-value-parser@4.2.0)(postcss@8.5.34)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))':
-    dependencies:
-      '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
-      '@csstools/css-tokenizer': 4.0.3
-      '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.34)
-      '@rollup/pluginutils': 5.5.1(rollup@4.70.1)
-      '@visulima/css-style-inject': link:packages/css-style-inject
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/packem-share': 1.1.3(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)
-      '@visulima/path': 5.0.0
-      mlly: 1.8.2
-      oxc-resolver: 11.24.2
-      p-queue: 10.0.0
-      rollup: 4.70.1
-      source-map-js: 1.3.0
-    optionalDependencies:
-      cssnano: 9.9.0(postcss@8.5.34)
-      icss-utils: 5.1.0(postcss@8.5.34)
-      less: 4.9.1(supports-color@10.2.2)
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(yaml@2.9.1)
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
-      postcss-modules-scope: 3.2.1(postcss@8.5.34)
-      postcss-modules-values: 4.0.0(postcss@8.5.34)
-      postcss-value-parser: 4.2.0
-      sass: 1.108.2
-      sass-embedded: 1.108.2
-      stylus: 0.64.0(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - esbuild
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rotating-file-stream
-      - smol-toml
-
-  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))':
-    dependencies:
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@ts-macro/tsc': 0.3.7(rollup@4.67.4)(typescript@6.0.3)
-      '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      magic-string: 1.4.5
-      obug: 3.0.0
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      yuku-ast: 0.19.0
-      yuku-codegen: 0.19.0
-      yuku-parser: 0.19.0
-    optionalDependencies:
-      '@typescript/native-preview': 7.0.0-dev.20260707.2
-      rolldown: 1.2.14
-      rollup: 4.67.4
-      typescript: 6.0.3
-      vue-tsc: 3.3.14(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@visulima/yaml'
-      - ini
-      - json5
-      - smol-toml
-
-  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.67.4)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.4.0)(rollup@4.67.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))':
-    dependencies:
-      '@rollup/pluginutils': 5.5.1(rollup@4.67.4)
-      '@ts-macro/tsc': 0.3.7(rollup@4.67.4)(typescript@6.0.3)
-      '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      magic-string: 1.4.5
-      obug: 3.0.0
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      yuku-ast: 0.19.0
-      yuku-codegen: 0.19.0
-      yuku-parser: 0.19.0
-    optionalDependencies:
-      '@typescript/native-preview': 7.0.0-dev.20260707.2
-      rolldown: 1.4.0
-      rollup: 4.67.4
-      typescript: 6.0.3
-      vue-tsc: 3.3.14(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@visulima/yaml'
-      - ini
-      - json5
-      - smol-toml
-
-  '@visulima/rollup-plugin-dts@2.1.1(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.2.14)(rollup@4.70.1)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))':
-    dependencies:
-      '@rollup/pluginutils': 5.5.1(rollup@4.70.1)
-      '@ts-macro/tsc': 0.3.7(rollup@4.70.1)(typescript@6.0.3)
-      '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)
-      magic-string: 1.4.5
-      obug: 3.0.0
-      oxc-resolver: 11.24.2
-      oxc-transform: 0.157.0
-      yuku-ast: 0.19.0
-      yuku-codegen: 0.19.0
-      yuku-parser: 0.19.0
-    optionalDependencies:
-      '@typescript/native-preview': 7.0.0-dev.20260707.2
-      rolldown: 1.2.14
-      rollup: 4.70.1
-      typescript: 6.0.3
-      vue-tsc: 3.3.14(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@visulima/yaml'
-      - ini
-      - json5
-      - smol-toml
+  '@visulima/path@5.0.1': {}
 
   '@visulima/secret-scanner-binding-darwin-arm64@2.1.0':
     optional: true
@@ -24029,18 +22396,6 @@ snapshots:
       '@visulima/task-runner-binding-linux-x64-musl': 3.0.3
       '@visulima/task-runner-binding-win32-arm64-msvc': 3.0.3
       '@visulima/task-runner-binding-win32-x64-msvc': 3.0.3
-
-  '@visulima/tsconfig@3.2.38(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)':
-    dependencies:
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/path': 5.0.0
-      jsonc-parser: 3.3.1
-      resolve-pkg-maps: 1.0.0
-    transitivePeerDependencies:
-      - '@visulima/yaml'
-      - ini
-      - json5
-      - smol-toml
 
   '@visulima/tsconfig@3.2.40(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)':
     dependencies:
@@ -24860,14 +23215,6 @@ snapshots:
       fill-range: 7.1.1
 
   browserslist-config-anolilab@10.0.0: {}
-
-  browserslist@4.29.5:
-    dependencies:
-      baseline-browser-mapping: 2.11.42
-      caniuse-lite: 1.0.30001832
-      electron-to-chromium: 1.5.501
-      node-releases: 2.0.67
-      update-browserslist-db: 1.4.0(browserslist@4.29.5)
 
   browserslist@4.29.6:
     dependencies:
@@ -27321,16 +25668,6 @@ snapshots:
 
   html-entities@2.6.0: {}
 
-  html-minifier-next@9.1.2(@swc/core@1.16.30(@swc/helpers@0.5.24)):
-    dependencies:
-      commander: 15.1.0
-      entities: 9.0.0
-      lightningcss: 1.33.0
-      svgo: 4.1.0
-      terser: 5.51.4
-    optionalDependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
-
   html-minifier-next@9.1.3(@swc/core@1.16.30(@swc/helpers@0.5.24)):
     dependencies:
       commander: 15.1.0
@@ -29683,28 +28020,6 @@ snapshots:
       '@oxc-parser/binding-win32-ia32-msvc': 0.157.0
       '@oxc-parser/binding-win32-x64-msvc': 0.157.0
 
-  oxc-resolver@11.24.2:
-    optionalDependencies:
-      '@oxc-resolver/binding-android-arm-eabi': 11.24.2
-      '@oxc-resolver/binding-android-arm64': 11.24.2
-      '@oxc-resolver/binding-darwin-arm64': 11.24.2
-      '@oxc-resolver/binding-darwin-x64': 11.24.2
-      '@oxc-resolver/binding-freebsd-x64': 11.24.2
-      '@oxc-resolver/binding-linux-arm-gnueabihf': 11.24.2
-      '@oxc-resolver/binding-linux-arm-musleabihf': 11.24.2
-      '@oxc-resolver/binding-linux-arm64-gnu': 11.24.2
-      '@oxc-resolver/binding-linux-arm64-musl': 11.24.2
-      '@oxc-resolver/binding-linux-ppc64-gnu': 11.24.2
-      '@oxc-resolver/binding-linux-riscv64-gnu': 11.24.2
-      '@oxc-resolver/binding-linux-riscv64-musl': 11.24.2
-      '@oxc-resolver/binding-linux-s390x-gnu': 11.24.2
-      '@oxc-resolver/binding-linux-x64-gnu': 11.24.2
-      '@oxc-resolver/binding-linux-x64-musl': 11.24.2
-      '@oxc-resolver/binding-openharmony-arm64': 11.24.2
-      '@oxc-resolver/binding-wasm32-wasi': 11.24.2
-      '@oxc-resolver/binding-win32-arm64-msvc': 11.24.2
-      '@oxc-resolver/binding-win32-x64-msvc': 11.24.2
-
   oxc-resolver@11.25.0:
     optionalDependencies:
       '@oxc-resolver/binding-android-arm-eabi': 11.25.0
@@ -30961,43 +29276,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  rollup-plugin-import-trace@1.0.1(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
-    optionalDependencies:
-      rollup: 4.67.4
-      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-
   rollup-plugin-import-trace@1.0.1(rollup@4.70.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     optionalDependencies:
       rollup: 4.70.1
       vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-
-  rollup-plugin-license@3.7.1(picomatch@4.0.7)(rollup@4.67.4):
-    dependencies:
-      commenting: 1.1.0
-      fdir: 6.5.0(picomatch@4.0.7)
-      lodash: 4.18.1
-      magic-string: 0.30.21
-      moment: 2.31.0
-      package-name-regex: 2.0.6
-      rollup: 4.67.4
-      spdx-expression-validate: 2.0.0
-      spdx-satisfies: 5.0.1
-    transitivePeerDependencies:
-      - picomatch
-
-  rollup-plugin-license@3.7.1(picomatch@4.0.7)(rollup@4.70.1):
-    dependencies:
-      commenting: 1.1.0
-      fdir: 6.5.0(picomatch@4.0.7)
-      lodash: 4.18.1
-      magic-string: 0.30.21
-      moment: 2.31.0
-      package-name-regex: 2.0.6
-      rollup: 4.70.1
-      spdx-expression-validate: 2.0.0
-      spdx-satisfies: 5.0.1
-    transitivePeerDependencies:
-      - picomatch
 
   rollup-plugin-license@3.7.2(picomatch@4.0.7)(rollup@4.70.1):
     dependencies:
@@ -31021,22 +29303,10 @@ snapshots:
       - postcss
       - rollup
 
-  rollup-plugin-polyfill-node@0.13.0(rollup@4.67.4):
-    dependencies:
-      '@rollup/plugin-inject': 5.0.5(rollup@4.67.4)
-      rollup: 4.67.4
-
   rollup-plugin-polyfill-node@0.13.0(rollup@4.70.1):
     dependencies:
       '@rollup/plugin-inject': 5.0.5(rollup@4.70.1)
       rollup: 4.70.1
-
-  rollup-plugin-pure@0.4.0(rollup@4.67.4):
-    dependencies:
-      estree-walker: 3.0.3
-      magic-string: 0.30.21
-      rollup: 4.67.4
-      unplugin-utils: 0.2.5
 
   rollup-plugin-pure@0.4.0(rollup@4.70.1):
     dependencies:
@@ -31044,14 +29314,6 @@ snapshots:
       magic-string: 0.30.21
       rollup: 4.70.1
       unplugin-utils: 0.2.5
-
-  rollup-plugin-svelte@7.2.3(rollup@4.67.4)(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
-    dependencies:
-      '@rollup/pluginutils': 4.2.1
-      resolve.exports: 2.0.4
-      rollup: 4.67.4
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-    optional: true
 
   rollup-plugin-svelte@7.2.3(rollup@4.70.1)(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
     dependencies:
@@ -31071,36 +29333,6 @@ snapshots:
       get-tsconfig: 4.14.7
       rollup: 4.70.1
       rollup-preserve-directives: 1.1.3(rollup@4.70.1)
-
-  rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.67.4):
-    dependencies:
-      open: 11.0.4
-      picomatch: 4.0.7
-      source-map: 0.8.0
-      yargs: 18.2.0
-    optionalDependencies:
-      rolldown: 1.2.14
-      rollup: 4.67.4
-
-  rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.70.1):
-    dependencies:
-      open: 11.0.4
-      picomatch: 4.0.7
-      source-map: 0.8.0
-      yargs: 18.2.0
-    optionalDependencies:
-      rolldown: 1.2.14
-      rollup: 4.70.1
-
-  rollup-plugin-visualizer@7.1.1(rolldown@1.4.0)(rollup@4.67.4):
-    dependencies:
-      open: 11.0.4
-      picomatch: 4.0.7
-      source-map: 0.8.0
-      yargs: 18.2.0
-    optionalDependencies:
-      rolldown: 1.4.0
-      rollup: 4.67.4
 
   rollup-plugin-visualizer@7.3.0(rolldown@1.2.14)(rollup@4.70.1):
     dependencies:
@@ -31127,15 +29359,6 @@ snapshots:
       magic-string: 0.30.21
       rollup: 4.70.1
 
-  rollup-utils@0.0.5(rollup@4.67.4):
-    dependencies:
-      '@types/estree': 1.0.11
-      estree-walker: 2.0.2
-      path-browserify: 1.0.1
-      picomatch: 4.0.7
-    optionalDependencies:
-      rollup: 4.67.4
-
   rollup-utils@0.0.5(rollup@4.70.1):
     dependencies:
       '@types/estree': 1.0.11
@@ -31144,38 +29367,6 @@ snapshots:
       picomatch: 4.0.7
     optionalDependencies:
       rollup: 4.70.1
-
-  rollup@4.67.4:
-    dependencies:
-      '@types/estree': 1.0.11
-    optionalDependencies:
-      '@napi-rs/lzma-linux-x64-gnu': 1.5.1
-      '@rollup/rollup-android-arm-eabi': 4.67.4
-      '@rollup/rollup-android-arm64': 4.67.4
-      '@rollup/rollup-android-x64': 4.67.4
-      '@rollup/rollup-darwin-arm64': 4.67.4
-      '@rollup/rollup-darwin-x64': 4.67.4
-      '@rollup/rollup-freebsd-arm64': 4.67.4
-      '@rollup/rollup-freebsd-x64': 4.67.4
-      '@rollup/rollup-linux-arm-gnueabihf': 4.67.4
-      '@rollup/rollup-linux-arm-musleabihf': 4.67.4
-      '@rollup/rollup-linux-arm64-gnu': 4.67.4
-      '@rollup/rollup-linux-arm64-musl': 4.67.4
-      '@rollup/rollup-linux-loong64-gnu': 4.67.4
-      '@rollup/rollup-linux-loong64-musl': 4.67.4
-      '@rollup/rollup-linux-ppc64-gnu': 4.67.4
-      '@rollup/rollup-linux-ppc64-musl': 4.67.4
-      '@rollup/rollup-linux-riscv64-gnu': 4.67.4
-      '@rollup/rollup-linux-riscv64-musl': 4.67.4
-      '@rollup/rollup-linux-s390x-gnu': 4.67.4
-      '@rollup/rollup-linux-x64-gnu': 4.67.4
-      '@rollup/rollup-linux-x64-musl': 4.67.4
-      '@rollup/rollup-openbsd-x64': 4.67.4
-      '@rollup/rollup-openharmony-arm64': 4.67.4
-      '@rollup/rollup-win32-arm64-msvc': 4.67.4
-      '@rollup/rollup-win32-ia32-msvc': 4.67.4
-      '@rollup/rollup-win32-x64-gnu': 4.67.4
-      '@rollup/rollup-win32-x64-msvc': 4.67.4
 
   rollup@4.70.1:
     dependencies:
@@ -31605,8 +29796,6 @@ snapshots:
       mrmime: 2.0.1
       totalist: 3.0.1
 
-  sisteransi@1.0.5: {}
-
   sisteransi@2.0.1: {}
 
   skin-tone@2.0.0:
@@ -31658,8 +29847,6 @@ snapshots:
   source-map@0.6.1: {}
 
   source-map@0.7.6: {}
-
-  source-map@0.8.0: {}
 
   space-separated-tokens@2.0.2: {}
 
@@ -32733,38 +30920,6 @@ snapshots:
       pathe: 2.0.3
       picomatch: 4.0.7
 
-  unplugin-vue@8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1):
-    dependencies:
-      '@jridgewell/gen-mapping': 0.3.13
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vue/reactivity': 3.5.47
-      obug: 3.0.0
-      unplugin: 3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
-      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      vue: 3.5.47(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - '@types/node'
-      - '@vitejs/devtools'
-      - bun-types-no-globals
-      - esbuild
-      - jiti
-      - less
-      - rolldown
-      - rollup
-      - sass
-      - sass-embedded
-      - stylus
-      - sugarss
-      - terser
-      - tsx
-      - unloader
-      - webpack
-      - yaml
-    optional: true
-
   unplugin-vue@8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1):
     dependencies:
       '@jridgewell/gen-mapping': 0.3.13
@@ -32827,53 +30982,6 @@ snapshots:
       - webpack
       - yaml
 
-  unplugin-vue@8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.4.0)(rollup@4.67.4)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1):
-    dependencies:
-      '@jridgewell/gen-mapping': 0.3.13
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vue/reactivity': 3.5.47
-      obug: 3.0.0
-      unplugin: 3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
-      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      vue: 3.5.47(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - '@types/node'
-      - '@vitejs/devtools'
-      - bun-types-no-globals
-      - esbuild
-      - jiti
-      - less
-      - rolldown
-      - rollup
-      - sass
-      - sass-embedded
-      - stylus
-      - sugarss
-      - terser
-      - tsx
-      - unloader
-      - webpack
-      - yaml
-    optional: true
-
-  unplugin@3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      '@rolldown/pluginutils': 1.1.1
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
-    optionalDependencies:
-      '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-      rolldown: 1.2.14
-      rollup: 4.67.4
-      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
-    optional: true
-
   unplugin@3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -32887,21 +30995,6 @@ snapshots:
       rollup: 4.70.1
       vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
-
-  unplugin@3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      '@rolldown/pluginutils': 1.1.1
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
-    optionalDependencies:
-      '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-      rolldown: 1.4.0
-      rollup: 4.67.4
-      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
-    optional: true
 
   unrs-resolver@1.13.0:
     dependencies:
@@ -32928,12 +31021,6 @@ snapshots:
       '@unrs/resolver-binding-win32-arm64-msvc': 1.13.0
       '@unrs/resolver-binding-win32-ia32-msvc': 1.13.0
       '@unrs/resolver-binding-win32-x64-msvc': 1.13.0
-
-  update-browserslist-db@1.4.0(browserslist@4.29.5):
-    dependencies:
-      browserslist: 4.29.5
-      escalade: 3.2.0
-      picocolors: 1.1.1
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
