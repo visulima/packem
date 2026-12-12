@@ -44,7 +44,7 @@ catalogs:
     "@rollup/plugin-replace": 6.0.3
     "@rollup/plugin-wasm": 6.3.0
     "@rollup/pluginutils": 5.6.0
-    "@visulima/packem-rollup": 1.0.0
+    "@visulima/packem-rollup": 1.2.6
     "@visulima/rollup-plugin-css": 1.0.1
     esbuild: 0.28.2
     # Held at 1.2.14: 1.2.15 replaced the `//#region`/`//#endregion` module markers with bare
@@ -165,7 +165,7 @@ catalogs:
   prod:
     "@arethetypeswrong/core": ^0.18.5
     "@babel/parser": 8.1.5
-    "@visulima/packem-share": 1.0.1
+    "@visulima/packem-share": 1.1.5
     audit-ci: ^7.1.1
     cjs-module-lexer: 2.3.0
     clsx: ^2.1.1
@@ -206,7 +206,7 @@ catalogs:
     "@tailwindcss/oxide": 4.3.5
     "@tailwindcss/postcss": 4.3.4
     "@tailwindcss/typography": ^0.5.20
-    "@visulima/css-style-inject": 1.0.1
+    "@visulima/css-style-inject": 1.1.1
     clean-css: ^5.3.3
     cssnano: 9.9.0
     icss-utils: ^5.1.0
