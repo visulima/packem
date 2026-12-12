@@ -649,8 +649,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-kDoYTE5/S31yc/hlb9EMF82fbIxvfSGDXrIt91L1I0Y=
 
-pnpmfileChecksum: sha256-Wzgu78gay+v6MunApP3nY8NLqA2rjoJktL31h20yv5I=
-
 patchedDependencies:
   oxc-parser@>=0.155.0: 464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76
 
@@ -812,7 +810,7 @@ importers:
         specifier: ^2.16.4
         version: 2.16.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))(typescript@6.0.3)
       '@rollup/plugin-babel':
-        specifier: ^7.1.0
+        specifier: ^7.2.0
         version: 7.2.0(@babel/core@8.1.5)(@types/babel__core@7.20.5)(rollup@4.70.1)(supports-color@10.2.2)
       '@rollup/plugin-commonjs':
         specifier: ^29.1.0
@@ -824,7 +822,7 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3(rollup@4.70.1)
       '@rollup/plugin-terser':
-        specifier: ^1.0.2
+        specifier: ^1.1.0
         version: 1.1.0(rollup@4.70.1)
       '@rspack/core':
         specifier: ^2.3.7
@@ -7390,6 +7388,7 @@ packages:
   '@secretlint/secretlint-rule-preset-recommend@13.1.0':
     resolution: {integrity: sha512-dPnplMyjJYpVCJDNTjpUA8c/AfoHbWANJJJWKroK50DGGhAB4Oumzk+XinBMyMMAwgOsjU9CB9lUHXDvObMVCg==}
     engines: {node: '>=22.0.0'}
+    deprecated: Built into secretlint v14 and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blob/HEAD/docs/rules/preset-recommend.md
 
   '@secretlint/source-creator@13.1.0':
     resolution: {integrity: sha512-XTix5etCEZmF88YPQdmGP9n9Z2h/ESvVJ/Ueel7XcCQrjPXtZVXKaiHpcSUClK0Qdth1UQg7Bd2oZfXZJjozgA==}
@@ -9012,7 +9011,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -9046,7 +9045,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -11110,6 +11109,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -12055,7 +12055,7 @@ packages:
       graphile-config: ^1.1.3
       graphql: ^16.9.0
       h3: ^1.13.0
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       ws: '>=8.23.0 <9'
     peerDependenciesMeta:
       '@envelop/core':
@@ -12299,6 +12299,7 @@ packages:
   html-minifier-next@9.1.2:
     resolution: {integrity: sha512-51a1Thb6AiyDf4Bj0ulPFk0IEsTnKAr5wuTxM5K6KOVl8cEiL1BNTQzw8sXwA1CbIkL6rMIOa9AtwA/LjAnKaA==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -12309,6 +12310,7 @@ packages:
   html-minifier-next@9.1.3:
     resolution: {integrity: sha512-RXHFUFqKz3GzGQxffqC+8VsNFo+N0ITMyIYwnrvQlihsgYol+jQYm46sWHpcfMOaMEIy9U9X3M1EwI++AhNlkg==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
