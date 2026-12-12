@@ -278,7 +278,7 @@ catalogs:
     "@visulima/colorize": 3.0.0
     "@visulima/find-cache-dir": 4.0.0
     "@visulima/fs": 7.0.1
-    "@visulima/humanizer": 4.0.1
+    "@visulima/humanizer": 4.0.3
     "@visulima/package": 6.0.1
     # Bootstrap builder: the packages build with the published packem from the registry. It must
     # differ from the workspace packem version, or linkWorkspacePackages links packages/packem
@@ -287,9 +287,9 @@ catalogs:
     # rollup-plugin-dts): they are exact pins, so any that match a workspace version get linked
     # to an unbuilt workspace package. Workspace packem is 4.0.7, and 4.0.6 pins none of the
     # current workspace versions, so it is the newest usable builder.
-    "@visulima/packem": 4.0.6
+    "@visulima/packem": 4.0.8
     "@visulima/pail": 6.0.1
-    "@visulima/path": 5.0.0
+    "@visulima/path": 5.0.1
     "@visulima/source-map": 3.0.1
     "@visulima/tabular": 4.1.0
     "@visulima/tsconfig": 3.2.40
