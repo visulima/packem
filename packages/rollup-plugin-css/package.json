@@ -185,7 +185,7 @@
         "@visulima/css-style-inject": "1.1.1",
         "cssnano": ">=9.9.0",
         "icss-utils": ">=5.1.0",
-        "less": ">=4.6.7",
+        "less": ">=4.9.1",
         "lightningcss": ">=1.33.0",
         "postcss": ">=8.5.32",
         "postcss-load-config": ">=6.0.1",
@@ -195,8 +195,8 @@
         "postcss-modules-values": ">=4.0.0",
         "postcss-value-parser": ">=4.2.0",
         "rollup": ">=4.68.8",
-        "sass": ">=1.100.0",
-        "sass-embedded": ">=1.100.0",
+        "sass": ">=1.109.0",
+        "sass-embedded": ">=1.109.0",
         "stylus": ">=0.64.0"
     },
     "peerDependenciesMeta": {
