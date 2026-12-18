@@ -96,8 +96,8 @@ catalogs:
       specifier: ^8.1.0
       version: 8.1.0
     '@swc/core':
-      specifier: 1.16.30
-      version: 1.16.30
+      specifier: 1.16.31
+      version: 1.16.31
     '@swc/types':
       specifier: 0.1.28
       version: 0.1.28
@@ -649,8 +649,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-kDoYTE5/S31yc/hlb9EMF82fbIxvfSGDXrIt91L1I0Y=
 
-pnpmfileChecksum: sha256-Wzgu78gay+v6MunApP3nY8NLqA2rjoJktL31h20yv5I=
-
 patchedDependencies:
   oxc-parser@>=0.155.0: 464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76
 
@@ -855,7 +853,7 @@ importers:
         version: 6.3.1(babel-plugin-react-compiler@1.0.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       babel-loader:
         specifier: ^10.1.1
-        version: 10.1.1(@babel/core@8.1.5)(@rspack/core@2.3.7(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+        version: 10.1.1(@babel/core@8.1.5)(@rspack/core@2.3.7(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       bun:
         specifier: ^1.4.5
         version: 1.4.5
@@ -870,7 +868,7 @@ importers:
         version: 0.28.2
       esbuild-loader:
         specifier: ^4.5.0
-        version: 4.5.0(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+        version: 4.5.0(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       jiti:
         specifier: catalog:script
         version: 2.7.0
@@ -888,22 +886,22 @@ importers:
         version: 6.2.1(esbuild@0.28.2)(rollup@4.70.1)(supports-color@10.2.2)
       rollup-plugin-swc3:
         specifier: ^0.12.3
-        version: 0.12.3(@swc/core@1.16.30(@swc/helpers@0.5.24))(rollup@4.70.1)
+        version: 0.12.3(@swc/core@1.16.31(@swc/helpers@0.5.24))(rollup@4.70.1)
       swc-loader:
         specifier: ^0.2.7
-        version: 0.2.7(@swc/core@1.16.30(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+        version: 0.2.7(@swc/core@1.16.31(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       table:
         specifier: ^6.10.2
         version: 6.10.2
       terser-webpack-plugin:
         specifier: ^5.6.1
-        version: 5.6.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+        version: 5.6.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       tsdown:
         specifier: ^0.23.9
         version: 0.23.9(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.3.14)(oxc-resolver@11.25.0)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       tsup:
         specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+        version: 9.0.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -912,7 +910,7 @@ importers:
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       webpack:
         specifier: ^5.112.2
-        version: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+        version: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
 
   benchmarks/projects/js-small: {}
 
@@ -2005,7 +2003,7 @@ importers:
         version: 6.1.2
       html-minifier-next:
         specifier: catalog:prod
-        version: 9.1.3(@swc/core@1.16.30(@swc/helpers@0.5.24))
+        version: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
       jiti:
         specifier: catalog:script
         version: 2.7.0
@@ -2044,7 +2042,7 @@ importers:
         version: 1.5.1
       unplugin-vue:
         specifier: '>=7.2.0'
-        version: 8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
+        version: 8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
       workerpool:
         specifier: catalog:prod
         version: 10.0.3
@@ -2105,7 +2103,7 @@ importers:
         version: 8.1.0(supports-color@10.2.2)(typescript@6.0.3)
       '@swc/core':
         specifier: catalog:dev
-        version: 1.16.30(@swc/helpers@0.5.24)
+        version: 1.16.31(@swc/helpers@0.5.24)
       '@swc/types':
         specifier: catalog:dev
         version: 0.1.28
@@ -2631,7 +2629,7 @@ importers:
         version: link:../rollup-plugin-dts
       html-minifier-next:
         specifier: catalog:prod
-        version: 9.1.3(@swc/core@1.16.30(@swc/helpers@0.5.24))
+        version: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
       magic-string:
         specifier: catalog:utils
         version: 1.4.5
@@ -2686,7 +2684,7 @@ importers:
         version: 13.1.0
       '@swc/core':
         specifier: catalog:dev
-        version: 1.16.30(@swc/helpers@0.5.24)
+        version: 1.16.31(@swc/helpers@0.5.24)
       '@total-typescript/ts-reset':
         specifier: catalog:tsc
         version: 0.6.1
@@ -7390,6 +7388,7 @@ packages:
   '@secretlint/secretlint-rule-preset-recommend@13.1.0':
     resolution: {integrity: sha512-dPnplMyjJYpVCJDNTjpUA8c/AfoHbWANJJJWKroK50DGGhAB4Oumzk+XinBMyMMAwgOsjU9CB9lUHXDvObMVCg==}
     engines: {node: '>=22.0.0'}
+    deprecated: Built into secretlint v14 and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blob/HEAD/docs/rules/preset-recommend.md
 
   '@secretlint/source-creator@13.1.0':
     resolution: {integrity: sha512-XTix5etCEZmF88YPQdmGP9n9Z2h/ESvVJ/Ueel7XcCQrjPXtZVXKaiHpcSUClK0Qdth1UQg7Bd2oZfXZJjozgA==}
@@ -7609,8 +7608,20 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
+  '@swc/core-darwin-arm64@1.16.31':
+    resolution: {integrity: sha512-F9jcVCyk1qUmmDI0WRGvof4AE29XmDQo+fL+u6EceMWNMJZV68g1FZfnnSWBFLBTmPfiJD+iJI+nS2S1z97oHA==}
+    engines: {node: '>=10'}
+    cpu: [arm64]
+    os: [darwin]
+
   '@swc/core-darwin-x64@1.16.30':
     resolution: {integrity: sha512-FPBjZVaDLi+wq9fmUpk1NyHjbzW2w/bNGzU/rkzwinHVWZpBIcJV131N6QLxf9Nu64zuBMxgmc13CCUWCT2K+w==}
+    engines: {node: '>=10'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@swc/core-darwin-x64@1.16.31':
+    resolution: {integrity: sha512-mBTOiapeW0E1OekY+xogzzf8FY5yvSrRERxoFzig5Ojw1PjBZhdghFmW8JwxszBXUvlDTKtUp6s6CrmDwc8CQg==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [darwin]
@@ -7621,8 +7632,21 @@ packages:
     cpu: [arm]
     os: [linux]
 
+  '@swc/core-linux-arm-gnueabihf@1.16.31':
+    resolution: {integrity: sha512-sGH6ncuD/i+DT5o+oNMZOQivczFl37Cv/eKsyK3W26Y/zXNQ8bIyUNnPqCewGhXsaVfuyEwHja4Kly7tct11xg==}
+    engines: {node: '>=10'}
+    cpu: [arm]
+    os: [linux]
+
   '@swc/core-linux-arm64-gnu@1.16.30':
     resolution: {integrity: sha512-qbRovbEs4wkbU7oVe+tZau9g+Ni5Ib/N5RfnsudzPTRpsCWhR+Okk04H9snXNskZZ3cowEHncCXffX05xPeJUg==}
+    engines: {node: '>=10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@swc/core-linux-arm64-gnu@1.16.31':
+    resolution: {integrity: sha512-TpHFuaV2VH1YNtucHE3X+BMr9CW0ZY4DgH3EKhqxGwu0nOD6IC/g3U14toqnaYJMF8oE1ShaGigeJNZ8YgdPIQ==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [linux]
@@ -7635,8 +7659,22 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@swc/core-linux-arm64-musl@1.16.31':
+    resolution: {integrity: sha512-OmL1/npbQLg6T0SLMArdGoTsc+5sSj8nWA6xTO+qqYGnTVclkKVjt66eQWgbgECGRZOfugxMOq3ODQ0pHFWsWw==}
+    engines: {node: '>=10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
   '@swc/core-linux-ppc64-gnu@1.16.30':
     resolution: {integrity: sha512-7jR8lvFbDkf/nFTq3EVX27l5eKsAxT3QrHXnBzTrgE8k9dYsaU15JN7Yd9gKT36WWKbk++gCu/hovMEiIKS8Qw==}
+    engines: {node: '>=10'}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@swc/core-linux-ppc64-gnu@1.16.31':
+    resolution: {integrity: sha512-CGM2g6sFGvKG9cOYbW9zb/p2qU9BLcBiLMoTiNzn5HHObvgZ2XB/3ooYvH+dE2wc790Kf9aH2XGbOHFYSOhZ7g==}
     engines: {node: '>=10'}
     cpu: [ppc64]
     os: [linux]
@@ -7649,8 +7687,22 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  '@swc/core-linux-s390x-gnu@1.16.31':
+    resolution: {integrity: sha512-8N33/3IPZP9mkIwbqW7fET2zsw7dRS7kYpchO98XUFvRrmXIFO1puCfM2hzw8/qVGcPNbz9w1XkuiL7+/op/cw==}
+    engines: {node: '>=10'}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
   '@swc/core-linux-x64-gnu@1.16.30':
     resolution: {integrity: sha512-em6FZ5Zt2F5lyVwIeM5gsKUwrHKjI4WLPxN++vvm1oUPSIlx4KkWGM2gGatZdCprwbaA+9X1IXmaNGWQLvEN8w==}
+    engines: {node: '>=10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@swc/core-linux-x64-gnu@1.16.31':
+    resolution: {integrity: sha512-+q5W0T0jUIS0GX6h73PVfN2Nj1BpUoMuCouend7K48+BEIxj2fM4IxKD49ymHRmUeYWbSNVk2SovCPOC0iAF/w==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [linux]
@@ -7663,8 +7715,21 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@swc/core-linux-x64-musl@1.16.31':
+    resolution: {integrity: sha512-yoKdJeDV4h8XtSA4rqFembhjYA3LS0aG17yjgkhl8xYV8PFMvV+BZNqC8SlbHfXgz20ooWppT/BqVXkQhLvMZQ==}
+    engines: {node: '>=10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
   '@swc/core-win32-arm64-msvc@1.16.30':
     resolution: {integrity: sha512-7SHSpbsPmAbUeO/8RMraFbCM1BJgX/WflMLvGx4g/j+dpQ+1HJ0HDzsqdA/lGpfPBZ5mUGXe3VIyGjaYC2UVDQ==}
+    engines: {node: '>=10'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@swc/core-win32-arm64-msvc@1.16.31':
+    resolution: {integrity: sha512-jKNRSl4km/vY04DyZMWpt57Pyn8i8DPR0Y5+3j0lMs6qv6cxpYWVAKOuAhH/NUQUJEx85QmfFCpf2Bkp9k7LSQ==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [win32]
@@ -7675,14 +7740,35 @@ packages:
     cpu: [ia32]
     os: [win32]
 
+  '@swc/core-win32-ia32-msvc@1.16.31':
+    resolution: {integrity: sha512-lLJmewmSpeehj7jz5E6KHEcFohb/9Uf3l1F5ryg9RPMy0laPCP5HqhhSQujrjwiCURQba2SWapaiUaKC8ISEUw==}
+    engines: {node: '>=10'}
+    cpu: [ia32]
+    os: [win32]
+
   '@swc/core-win32-x64-msvc@1.16.30':
     resolution: {integrity: sha512-8eS+HpCRjcTIGCwSWjqrJ6o75thdfJ9NLfIsZT87cg7Tp0tiDYbbBvsM6r2Plv48h5I/QmfGg1Gin2AMoIUa5w==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [win32]
 
+  '@swc/core-win32-x64-msvc@1.16.31':
+    resolution: {integrity: sha512-txCwGIhtQtYk9RbP+2Cs1yLCgsgavyhg2mLiqbE7yD0vCq12jN+WqaWg/J+AJtK//PG+Exd6wElgLxZiaHJeSw==}
+    engines: {node: '>=10'}
+    cpu: [x64]
+    os: [win32]
+
   '@swc/core@1.16.30':
     resolution: {integrity: sha512-yUp6DH1NHGH0TTGuIzygO4LF9Vfmz3rDx/o0gbhVNHS/RWnBVtyp8rDBojWGpEZLqxw6VJKuhjc6IgIfa3Q8gQ==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      '@swc/helpers': '>=0.5.17'
+    peerDependenciesMeta:
+      '@swc/helpers':
+        optional: true
+
+  '@swc/core@1.16.31':
+    resolution: {integrity: sha512-TKiYGmFJSgG6/iqXLk0GQz60TobfZ0afWzibSdmYlS9Djl6d/v/r26QssWtM0iZj+dzj8IJriAGvsqtMc/xiyA==}
     engines: {node: '>=10'}
     peerDependencies:
       '@swc/helpers': '>=0.5.17'
@@ -9012,7 +9098,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -9046,7 +9132,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -11110,6 +11196,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -12055,7 +12142,7 @@ packages:
       graphile-config: ^1.1.3
       graphql: ^16.9.0
       h3: ^1.13.0
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       ws: '>=8.23.0 <9'
     peerDependenciesMeta:
       '@envelop/core':
@@ -12299,6 +12386,7 @@ packages:
   html-minifier-next@9.1.2:
     resolution: {integrity: sha512-51a1Thb6AiyDf4Bj0ulPFk0IEsTnKAr5wuTxM5K6KOVl8cEiL1BNTQzw8sXwA1CbIkL6rMIOa9AtwA/LjAnKaA==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -12309,6 +12397,7 @@ packages:
   html-minifier-next@9.1.3:
     resolution: {integrity: sha512-RXHFUFqKz3GzGQxffqC+8VsNFo+N0ITMyIYwnrvQlihsgYol+jQYm46sWHpcfMOaMEIy9U9X3M1EwI++AhNlkg==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -20296,7 +20385,7 @@ snapshots:
       '@parcel/plugin': 2.16.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))
       '@parcel/source-map': 2.1.1
       '@parcel/utils': 2.16.4
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       nullthrows: 1.1.1
     transitivePeerDependencies:
       - '@parcel/core'
@@ -20325,7 +20414,7 @@ snapshots:
       '@parcel/types': 2.16.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))
       '@parcel/utils': 2.16.4
       '@parcel/workers': 2.16.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       semver: 7.8.6
     transitivePeerDependencies:
       - '@swc/helpers'
@@ -21974,37 +22063,73 @@ snapshots:
   '@swc/core-darwin-arm64@1.16.30':
     optional: true
 
+  '@swc/core-darwin-arm64@1.16.31':
+    optional: true
+
   '@swc/core-darwin-x64@1.16.30':
+    optional: true
+
+  '@swc/core-darwin-x64@1.16.31':
     optional: true
 
   '@swc/core-linux-arm-gnueabihf@1.16.30':
     optional: true
 
+  '@swc/core-linux-arm-gnueabihf@1.16.31':
+    optional: true
+
   '@swc/core-linux-arm64-gnu@1.16.30':
+    optional: true
+
+  '@swc/core-linux-arm64-gnu@1.16.31':
     optional: true
 
   '@swc/core-linux-arm64-musl@1.16.30':
     optional: true
 
+  '@swc/core-linux-arm64-musl@1.16.31':
+    optional: true
+
   '@swc/core-linux-ppc64-gnu@1.16.30':
+    optional: true
+
+  '@swc/core-linux-ppc64-gnu@1.16.31':
     optional: true
 
   '@swc/core-linux-s390x-gnu@1.16.30':
     optional: true
 
+  '@swc/core-linux-s390x-gnu@1.16.31':
+    optional: true
+
   '@swc/core-linux-x64-gnu@1.16.30':
+    optional: true
+
+  '@swc/core-linux-x64-gnu@1.16.31':
     optional: true
 
   '@swc/core-linux-x64-musl@1.16.30':
     optional: true
 
+  '@swc/core-linux-x64-musl@1.16.31':
+    optional: true
+
   '@swc/core-win32-arm64-msvc@1.16.30':
+    optional: true
+
+  '@swc/core-win32-arm64-msvc@1.16.31':
     optional: true
 
   '@swc/core-win32-ia32-msvc@1.16.30':
     optional: true
 
+  '@swc/core-win32-ia32-msvc@1.16.31':
+    optional: true
+
   '@swc/core-win32-x64-msvc@1.16.30':
+    optional: true
+
+  '@swc/core-win32-x64-msvc@1.16.31':
     optional: true
 
   '@swc/core@1.16.30(@swc/helpers@0.5.24)':
@@ -22024,6 +22149,25 @@ snapshots:
       '@swc/core-win32-arm64-msvc': 1.16.30
       '@swc/core-win32-ia32-msvc': 1.16.30
       '@swc/core-win32-x64-msvc': 1.16.30
+      '@swc/helpers': 0.5.24
+
+  '@swc/core@1.16.31(@swc/helpers@0.5.24)':
+    dependencies:
+      '@swc/counter': 0.1.3
+      '@swc/types': 0.1.28
+    optionalDependencies:
+      '@swc/core-darwin-arm64': 1.16.31
+      '@swc/core-darwin-x64': 1.16.31
+      '@swc/core-linux-arm-gnueabihf': 1.16.31
+      '@swc/core-linux-arm64-gnu': 1.16.31
+      '@swc/core-linux-arm64-musl': 1.16.31
+      '@swc/core-linux-ppc64-gnu': 1.16.31
+      '@swc/core-linux-s390x-gnu': 1.16.31
+      '@swc/core-linux-x64-gnu': 1.16.31
+      '@swc/core-linux-x64-musl': 1.16.31
+      '@swc/core-win32-arm64-msvc': 1.16.31
+      '@swc/core-win32-ia32-msvc': 1.16.31
+      '@swc/core-win32-x64-msvc': 1.16.31
       '@swc/helpers': 0.5.24
 
   '@swc/counter@0.1.3': {}
@@ -24766,13 +24910,13 @@ snapshots:
 
   axobject-query@4.1.0: {}
 
-  babel-loader@10.1.1(@babel/core@8.1.5)(@rspack/core@2.3.7(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+  babel-loader@10.1.1(@babel/core@8.1.5)(@rspack/core@2.3.7(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
       '@babel/core': 8.1.5
       find-up: 5.0.0
     optionalDependencies:
       '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
-      webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
 
   babel-plugin-jsx-dom-expressions@0.40.14(@babel/core@8.1.5):
     dependencies:
@@ -24929,7 +25073,7 @@ snapshots:
       '@rollup/plugin-replace': 6.0.3(rollup@4.70.1)
       '@rollup/plugin-wasm': 6.3.0(rollup@4.70.1)
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       '@swc/helpers': 0.5.24
       clean-css: 5.3.3
       magic-string: 0.30.21
@@ -24939,7 +25083,7 @@ snapshots:
       pretty-bytes: 7.2.0
       rollup: 4.70.1
       rollup-plugin-dts: 6.5.1(rollup@4.70.1)(typescript@6.0.3)
-      rollup-plugin-swc3: 0.12.3(@swc/core@1.16.30(@swc/helpers@0.5.24))(rollup@4.70.1)
+      rollup-plugin-swc3: 0.12.3(@swc/core@1.16.31(@swc/helpers@0.5.24))(rollup@4.70.1)
       rollup-preserve-directives: 1.1.3(rollup@4.70.1)
       tinyglobby: 0.2.17
       tslib: 2.9.1
@@ -26051,12 +26195,12 @@ snapshots:
 
   es-toolkit@1.53.2: {}
 
-  esbuild-loader@4.5.0(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+  esbuild-loader@4.5.0(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
       esbuild: 0.28.2
       get-tsconfig: 4.14.7
       loader-utils: 2.0.4
-      webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
       webpack-sources: 3.7.1
 
   esbuild@0.28.2:
@@ -27340,6 +27484,16 @@ snapshots:
       terser: 5.51.4
     optionalDependencies:
       '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+
+  html-minifier-next@9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24)):
+    dependencies:
+      commander: 15.1.0
+      entities: 9.0.0
+      lightningcss: 1.33.0
+      svgo: 4.1.0
+      terser: 5.51.4
+    optionalDependencies:
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
 
   html-standard@0.0.13:
     dependencies:
@@ -29294,6 +29448,24 @@ snapshots:
       postcss: 8.5.34
       svgo: 4.1.0
       uglify-js: 3.19.3
+    optional: true
+
+  minimizer-webpack-plugin@5.15.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+    dependencies:
+      jest-worker: 27.5.1
+      schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+      terser: 5.51.4
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+    optionalDependencies:
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
+      clean-css: 5.3.3
+      cssnano: 9.9.0(postcss@8.5.34)
+      csso: 5.0.5
+      esbuild: 0.28.2
+      lightningcss: 1.33.0
+      postcss: 8.5.34
+      svgo: 4.1.0
+      uglify-js: 3.19.3
 
   minipass@7.1.3: {}
 
@@ -31060,12 +31232,12 @@ snapshots:
       rollup: 4.70.1
       svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
-  rollup-plugin-swc3@0.12.3(@swc/core@1.16.30(@swc/helpers@0.5.24))(rollup@4.70.1):
+  rollup-plugin-swc3@0.12.3(@swc/core@1.16.31(@swc/helpers@0.5.24))(rollup@4.70.1):
     dependencies:
       '@dual-bundle/import-meta-resolve': 4.2.1
       '@fastify/deepmerge': 3.2.4
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       '@swc/types': 0.1.28
       foxts: 5.9.2
       get-tsconfig: 4.14.7
@@ -31423,6 +31595,16 @@ snapshots:
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
       webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+    optional: true
+
+  schema-utils@4.8.6(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
 
   scslre@0.3.0:
     dependencies:
@@ -31948,11 +32130,11 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  swc-loader@0.2.7(@swc/core@1.16.30(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+  swc-loader@0.2.7(@swc/core@1.16.31(@swc/helpers@0.5.24))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       '@swc/counter': 0.1.3
-      webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
 
   sync-child-process@1.1.1:
     dependencies:
@@ -32004,15 +32186,15 @@ snapshots:
       ansi-escapes: 7.3.0
       supports-hyperlinks: 4.6.0
 
-  terser-webpack-plugin@5.6.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+  terser-webpack-plugin@5.6.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+      schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       terser: 5.51.4
-      webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
     optionalDependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       clean-css: 5.3.3
       cssnano: 9.9.0(postcss@8.5.34)
       csso: 5.0.5
@@ -32307,7 +32489,7 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsup@9.0.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1):
+  tsup@9.0.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1):
     dependencies:
       bundle-require: 5.1.0(esbuild@0.28.2)
       cac: 7.1.1
@@ -32327,7 +32509,7 @@ snapshots:
       tinyglobby: 0.2.17
       tree-kill: 1.2.2
     optionalDependencies:
-      '@swc/core': 1.16.30(@swc/helpers@0.5.24)
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       postcss: 8.5.34
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -32795,6 +32977,38 @@ snapshots:
       - unloader
       - webpack
       - yaml
+    optional: true
+
+  unplugin-vue@8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1):
+    dependencies:
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vue/reactivity': 3.5.47
+      obug: 3.0.0
+      unplugin: 3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      vue: 3.5.47(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@types/node'
+      - '@vitejs/devtools'
+      - bun-types-no-globals
+      - esbuild
+      - jiti
+      - less
+      - rolldown
+      - rollup
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - tsx
+      - unloader
+      - webpack
+      - yaml
 
   unplugin-vue@8.0.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(rolldown@1.2.14)(rollup@4.70.1)(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(vue@3.5.47(typescript@7.0.2))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1):
     dependencies:
@@ -32887,6 +33101,20 @@ snapshots:
       rollup: 4.70.1
       vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
+
+  unplugin@3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.70.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@rolldown/pluginutils': 1.1.1
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+    optionalDependencies:
+      '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
+      esbuild: 0.28.2
+      rolldown: 1.2.14
+      rollup: 4.70.1
+      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      webpack: 5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)
 
   unplugin@3.7.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.67.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
@@ -33200,6 +33428,43 @@ snapshots:
       mime-db: 1.54.0
       minimizer-webpack-plugin: 5.15.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+      tapable: 2.3.6
+      watchpack: 2.6.4
+      webpack-sources: 3.7.1
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@napi-rs/image'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - imagemin
+      - lightningcss
+      - postcss
+      - sharp
+      - svgo
+      - uglify-js
+    optional: true
+
+  webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3):
+    dependencies:
+      '@types/estree': 1.0.11
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      browserslist: 4.29.6
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.27.2
+      events: 3.3.0
+      graceful-fs: 4.2.12
+      mime-db: 1.54.0
+      minimizer-webpack-plugin: 5.15.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
+      schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
       tapable: 2.3.6
       watchpack: 2.6.4
       webpack-sources: 3.7.1
