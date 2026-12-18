@@ -231,8 +231,8 @@ catalogs:
       specifier: 17.7.0
       version: 17.7.0
     prettier:
-      specifier: 3.10.2
-      version: 3.10.2
+      specifier: 3.10.3
+      version: 3.10.3
     publint:
       specifier: 0.3.25
       version: 0.3.25
@@ -649,8 +649,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-kDoYTE5/S31yc/hlb9EMF82fbIxvfSGDXrIt91L1I0Y=
 
-pnpmfileChecksum: sha256-Wzgu78gay+v6MunApP3nY8NLqA2rjoJktL31h20yv5I=
-
 patchedDependencies:
   oxc-parser@>=0.155.0: 464e0cefd2bae3f7a527fabae09e8a09eebf136536deca6618bab07303294d76
 
@@ -663,13 +661,13 @@ importers:
         version: 11.0.0(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@6.0.3))(@types/node@26.6.11)(conventional-commits-parser@7.1.4)(typescript@6.0.3)
       '@anolilab/lint-staged-config':
         specifier: catalog:lint
-        version: 14.0.0(@visulima/yaml@2.0.0)(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.0)(prettier@3.10.2)(secretlint@13.1.0(supports-color@10.2.2))(vitest@5.1.2)
+        version: 14.0.0(@visulima/yaml@2.0.0)(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.0)(prettier@3.10.3)(secretlint@13.1.0(supports-color@10.2.2))(vitest@5.1.2)
       '@anolilab/multi-semantic-release':
         specifier: catalog:cli
         version: 4.6.4(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(supports-color@10.2.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/textlint-config':
         specifier: catalog:lint
         version: 14.0.0(supports-color@10.2.2)(textlint@15.8.0(supports-color@10.2.2))
@@ -726,7 +724,7 @@ importers:
         version: 4.0.5(@types/node@26.6.11)
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -875,8 +873,8 @@ importers:
         specifier: catalog:script
         version: 2.7.0
       prettier:
-        specifier: 3.10.2
-        version: 3.10.2
+        specifier: 3.10.3
+        version: 3.10.3
       rolldown:
         specifier: catalog:build
         version: 1.2.14
@@ -1891,7 +1889,7 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@visulima/yaml@1.0.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
         version: 8.1.37(@visulima/yaml@1.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)
@@ -1927,7 +1925,7 @@ importers:
         version: 21.0.4
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -2412,7 +2410,7 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@visulima/yaml@2.0.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)(tailwind-csstree@0.4.3(@eslint/css@2.0.1))(typescript@6.0.3)(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
         version: 8.1.37(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)
@@ -2481,7 +2479,7 @@ importers:
         version: 2.7.0
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -2511,7 +2509,7 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@visulima/yaml@2.0.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)(tailwind-csstree@0.4.3(@eslint/css@2.0.1))(typescript@6.0.3)(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
         version: 8.1.37(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)
@@ -2556,7 +2554,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -2662,7 +2660,7 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@visulima/yaml@2.0.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)(tailwind-csstree@0.4.3(@eslint/css@2.0.1))(typescript@6.0.3)(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
         version: 8.1.37(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)
@@ -2746,7 +2744,7 @@ importers:
         version: 10.0.0
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -2807,7 +2805,7 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@visulima/yaml@2.0.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)(tailwind-csstree@0.4.3(@eslint/css@2.0.1))(typescript@6.0.3)(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
         version: 8.1.37(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)
@@ -2849,7 +2847,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -3191,7 +3189,7 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@visulima/yaml@2.0.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)(tailwind-csstree@0.4.3(@eslint/css@2.0.1))(typescript@6.0.3)(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.2)
+        version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
         version: 8.1.37(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@10.2.2)
@@ -3242,7 +3240,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       prettier:
         specifier: catalog:lint
-        version: 3.10.2
+        version: 3.10.3
       publint:
         specifier: catalog:lint
         version: 0.3.25
@@ -7390,6 +7388,7 @@ packages:
   '@secretlint/secretlint-rule-preset-recommend@13.1.0':
     resolution: {integrity: sha512-dPnplMyjJYpVCJDNTjpUA8c/AfoHbWANJJJWKroK50DGGhAB4Oumzk+XinBMyMMAwgOsjU9CB9lUHXDvObMVCg==}
     engines: {node: '>=22.0.0'}
+    deprecated: Built into secretlint v14 and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blob/HEAD/docs/rules/preset-recommend.md
 
   '@secretlint/source-creator@13.1.0':
     resolution: {integrity: sha512-XTix5etCEZmF88YPQdmGP9n9Z2h/ESvVJ/Ueel7XcCQrjPXtZVXKaiHpcSUClK0Qdth1UQg7Bd2oZfXZJjozgA==}
@@ -9012,7 +9011,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -9046,7 +9045,7 @@ packages:
       elysia: '>=1.0'
       express: '>=4.0'
       fastify: '>=4.0'
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       next: '>=14.0'
       rotating-file-stream: '>=3.2.9'
     peerDependenciesMeta:
@@ -11110,6 +11109,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -12055,7 +12055,7 @@ packages:
       graphile-config: ^1.1.3
       graphql: ^16.9.0
       h3: ^1.13.0
-      hono: '>=4.12.34'
+      hono: '>=4.12.34 <5'
       ws: '>=8.23.0 <9'
     peerDependenciesMeta:
       '@envelop/core':
@@ -12299,6 +12299,7 @@ packages:
   html-minifier-next@9.1.2:
     resolution: {integrity: sha512-51a1Thb6AiyDf4Bj0ulPFk0IEsTnKAr5wuTxM5K6KOVl8cEiL1BNTQzw8sXwA1CbIkL6rMIOa9AtwA/LjAnKaA==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -12309,6 +12310,7 @@ packages:
   html-minifier-next@9.1.3:
     resolution: {integrity: sha512-RXHFUFqKz3GzGQxffqC+8VsNFo+N0ITMyIYwnrvQlihsgYol+jQYm46sWHpcfMOaMEIy9U9X3M1EwI++AhNlkg==}
     engines: {node: '>=22.13'}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -14852,8 +14854,8 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -17552,7 +17554,7 @@ snapshots:
       - ts-declaration-location
       - vitest
 
-  '@anolilab/lint-staged-config@14.0.0(@visulima/yaml@2.0.0)(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.0)(prettier@3.10.2)(secretlint@13.1.0(supports-color@10.2.2))(vitest@5.1.2)':
+  '@anolilab/lint-staged-config@14.0.0(@visulima/yaml@2.0.0)(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.0)(prettier@3.10.3)(secretlint@13.1.0(supports-color@10.2.2))(vitest@5.1.2)':
     dependencies:
       '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)
@@ -17561,7 +17563,7 @@ snapshots:
       type-fest: 5.10.0
     optionalDependencies:
       lint-staged: 17.7.0
-      prettier: 3.10.2
+      prettier: 3.10.3
       secretlint: 13.1.0(supports-color@10.2.2)
       vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(stylus@0.64.0(supports-color@10.2.2))(sugarss@5.0.2(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -17597,9 +17599,9 @@ snapshots:
       - smol-toml
       - supports-color
 
-  '@anolilab/prettier-config@11.0.0(prettier@3.10.2)':
+  '@anolilab/prettier-config@11.0.0(prettier@3.10.3)':
     dependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   '@anolilab/rc@4.0.9':
     dependencies:
@@ -30350,7 +30352,7 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   prettier@3.9.10: {}
 
