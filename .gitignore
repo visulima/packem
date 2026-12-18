@@ -73,7 +73,6 @@ packages/rollup-plugin-dts/tests/**/temp/**
 .cursor/
 .cursorignore
 .vscode/
-.codiumai.toml
 
 packages/rollup-plugin-dts/__tests__/temp
 
