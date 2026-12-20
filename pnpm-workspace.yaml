@@ -213,7 +213,7 @@ catalogs:
     less: 4.9.1
     lightningcss: 1.33.0
     minireset.css: 0.0.7
-    postcss: 8.5.34
+    postcss: 8.5.35
     postcss-custom-properties: 15.0.5
     postcss-load-config: ^6.0.1
     postcss-modules: 9.1.4
@@ -222,8 +222,8 @@ catalogs:
     postcss-modules-scope: ^3.2.1
     postcss-modules-values: ^4.0.0
     postcss-value-parser: ^4.2.0
-    sass: 1.108.2
-    sass-embedded: 1.108.2
+    sass: 1.109.0
+    sass-embedded: 1.109.0
     tailwindcss: 4.3.5
   test:
     "@codspeed/vitest-plugin": ^6.1.1
