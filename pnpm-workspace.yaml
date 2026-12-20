@@ -45,7 +45,7 @@ catalogs:
     "@rollup/plugin-wasm": 6.3.0
     "@rollup/pluginutils": 5.6.0
     "@visulima/packem-rollup": 1.2.6
-    "@visulima/rollup-plugin-css": 1.0.1
+    "@visulima/rollup-plugin-css": 2.0.0
     esbuild: 0.28.2
     # Held at 1.2.14: 1.2.15 replaced the `//#region`/`//#endregion` module markers with bare
     # `// <module id>` comments (rolldown#11235). packem's stripRolldownRegionCommentsPlugin, the
