@@ -1159,13 +1159,7 @@ const createFakeJsPlugin = (
 
         // Ensure files with augmentations retain an `export {}` so TypeScript treats them as modules. Without
         // it `declare module '...'` declares a module instead of augmenting one, and `declare global` is an error.
-        const hasModuleStatement = program.body.some(
-            (node) =>
-                node.type === "ImportDeclaration"
-                || node.type === "ExportNamedDeclaration"
-                || node.type === "ExportDefaultDeclaration"
-                || node.type === "ExportAllDeclaration",
-        );
+        const hasModuleStatement = program.body.some((node) => isModuleStatement(node));
         const hasAugmentation = program.body.some((node) => node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)));
 
         if (!hasModuleStatement && hasAugmentation) {

@@ -217,3 +217,17 @@ describe("declaration maps", () => {
         expect(consumer.originalPositionFor({ column: lines[line].indexOf("_default"), line: line + 1 }).line).toBe(4);
     });
 });
+
+describe("an `export =` next to a global augmentation", () => {
+    it("adds no `export {}`, as the assignment already makes the file a module", async () => {
+        expect.assertions(2);
+
+        const { code } = await build(
+            { "index.d.ts": "declare const main: 1;\ndeclare global { interface Window { a: 1 } }\nexport default main;" },
+            { plugin: { cjsDefault: true } },
+        );
+
+        expect(code).toContain("export = main;");
+        expect(code).not.toContain("export {};");
+    });
+});
