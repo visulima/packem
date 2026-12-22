@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 
+import createFakeJsPlugin from "../src/fake-js.js";
 import { build, removeProjects } from "./declaration-output-utils";
 
 afterAll(removeProjects);
@@ -63,5 +64,25 @@ describe("reference lib directives", () => {
 
         expect(code.startsWith('/// <reference preserve="true" lib="dom" />\n')).toBe(true);
         expect(typeCheck()).toStrictEqual([]);
+    });
+});
+
+describe("namespace helper calls", () => {
+    it("turns a helper call that passes flags into a namespace", () => {
+        expect.assertions(1);
+
+        // Newer rolldown versions pass a second argument for a module with an external `export *`.
+        const plugin = createFakeJsPlugin({ cjsDefault: false, sideEffects: false, sourcemap: false });
+        const renderChunk = plugin.renderChunk as unknown as (code: string, chunk: unknown, options: unknown, meta: unknown) => { code: string };
+
+        const { code } = renderChunk.call(
+            {},
+            "var lib_exports = __exportAll({ a: () => a }, 1);\nexport { lib_exports as ns };",
+            { facadeModuleId: null, fileName: "index.d.ts", imports: [], moduleIds: [] },
+            { dir: "out" },
+            { chunks: {} },
+        );
+
+        expect(code).toContain("declare namespace lib_exports");
     });
 });

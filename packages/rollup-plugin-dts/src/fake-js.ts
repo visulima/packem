@@ -7,6 +7,8 @@ import path from "node:path";
 import type {
     ExistingRawSourceMap,
     NormalizedOutputOptions,
+    OutputBundle,
+    OutputChunk,
     Plugin,
     PluginContext,
     RenderedChunk,
@@ -57,6 +59,12 @@ const stripTypeParamPrefix = (name: string): string => (name.startsWith(TYPE_PAR
 const restoreTypeParamName = (node: t.Node): void => {
     if (node.type === "Identifier") node.name = stripTypeParamPrefix(node.name);
 };
+const ROLLDOWN_RUNTIME_ID = "\0rolldown/runtime.js";
+
+/** Rolldown's helpers (`__exportAll`, `__name`, …) get a chunk of their own, which declarations have no use for. */
+const isRuntimeOnlyChunk = (chunk: { moduleIds: string[] } | undefined): boolean =>
+    chunk !== undefined && chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => id === ROLLDOWN_RUNTIME_ID);
+
 const RE_FILE_DOC_TAG = /@(?:module|packageDocumentation|fileoverview|file)\b/;
 const SOURCE_MAPPING_URL_MARKER = "//# sourceMappingURL=";
 
@@ -267,6 +275,8 @@ const createFakeJsPlugin = (
                     chunk.map = null;
                 }
             }
+
+            removeRuntimeImports(bundle);
 
             for (const chunk of Object.values(bundle)) {
                 if (!RE_DTS_MAP.test(chunk.fileName)) continue;
@@ -866,9 +876,12 @@ const createFakeJsPlugin = (
         program.body = patchTsNamespace(program.body);
         program.body = patchReExport(program.body);
 
+        const importsRuntimeChunk = (node: t.ProgramStatement): boolean =>
+            node.type === "ImportDeclaration" && isRuntimeOnlyChunk(meta.chunks[path.posix.join(path.posix.dirname(chunk.fileName), node.source.value)]);
+
         program.body = program.body
             .flatMap((node) => {
-                if (isHelperImport(node)) return [];
+                if (isHelperImport(node) || importsRuntimeChunk(node)) return [];
 
                 if (node.type === "ExpressionStatement") return [];
 
@@ -1178,6 +1191,28 @@ const createFakeJsPlugin = (
             code: result.code,
             map: (result.map ?? null) as SourceMapInput | null,
         };
+    }
+
+    // `renderChunk` removed the statements; this removes the recorded imports, and the runtime chunk itself
+    // when no JavaScript chunk imports it.
+    function removeRuntimeImports(bundle: OutputBundle): void {
+        const chunks = Object.values(bundle).filter((chunk): chunk is OutputChunk => chunk.type === "chunk");
+
+        for (const runtime of chunks.filter((chunk) => isRuntimeOnlyChunk(chunk))) {
+            const importers = chunks.filter((chunk) => chunk.imports.includes(runtime.fileName));
+            const declarationImporters = importers.filter((chunk) => RE_DTS.test(chunk.fileName));
+
+            if (declarationImporters.length === 0) continue;
+
+            for (const importer of declarationImporters) {
+                importer.imports = importer.imports.filter((fileName) => fileName !== runtime.fileName);
+            }
+
+            if (declarationImporters.length === importers.length) {
+                delete bundle[runtime.fileName];
+                delete bundle[`${runtime.fileName}.map`];
+            }
+        }
     }
 
     function restoreGlobalTypeofName(original: Dependency, transformed: t.Node): void {
@@ -2484,7 +2519,8 @@ const patchTsNamespace = (nodes: t.ProgramStatement[]) => {
             init.type === "CallExpression"
             && init.callee.type === "Identifier"
             && (init.callee.name === "__export" || init.callee.name === "__exportAll")
-            && init.arguments.length === 1
+            // newer rolldown versions add a flags argument for a module with an external `export *`
+            && init.arguments.length > 0
             && init.arguments[0].type === "ObjectExpression"
         ) {
             return [
