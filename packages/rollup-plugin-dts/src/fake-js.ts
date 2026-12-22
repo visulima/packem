@@ -246,6 +246,8 @@ const createFakeJsPlugin = (
     const fileCommentsMap = new Map<string /* filename */, t.AttachedComment[]>();
     const moduleExportsMap = new Map<string /* filename */, ModuleExports>();
     const warnedCjsDtsInputs = new Set<string>();
+    // The modules each file imports without binding anything (`import "x"`), which stay in the output.
+    const bareImportsMap = new Map<string /* filename */, string[]>();
     // What script-style modules (no import or export) declare, to warn when one of them is an entry.
     const scriptDeclarationsMap = new Map<string /* filename */, string[]>();
     // `typeof X` operands (plain identifiers) with the name they were written with. Rollup links
@@ -425,6 +427,18 @@ const createFakeJsPlugin = (
                     ? `${id} uses CommonJS dts syntax. CommonJS dts modules cannot be reliably bundled by @visulima/rollup-plugin-dts. Please mark this module as external in your Rollup config.`
                     : `${id} uses CommonJS dts syntax. @visulima/rollup-plugin-dts does not support reliably bundling CommonJS dts input.`,
             );
+        }
+
+        const bareImports = program.body.flatMap((node) =>
+            (node.type === "ImportDeclaration" || (node.type === "ExportNamedDeclaration" && !node.declaration)) && node.source && node.specifiers.length === 0
+                ? [node.source.value]
+                : [],
+        );
+
+        if (bareImports.length > 0) {
+            bareImportsMap.set(id, bareImports);
+        } else {
+            bareImportsMap.delete(id);
         }
 
         // `declare global` and `declare module "…"` are kept, so only named declarations count.
@@ -988,12 +1002,26 @@ const createFakeJsPlugin = (
         program.body = patchTsNamespace(program.body);
         program.body = patchReExport(program.body);
 
+        // The bundler leaves a bare import behind when it drops everything imported from an external module.
+        const writtenBareImports = new Set(
+            Array.from(bareImportsMap.values())
+                .flat()
+                // Rolldown leaves `paths` out of the options when it is not set.
+                .flatMap((source) => [source, typeof options.paths === "function" ? options.paths(source) : (options.paths?.[source] ?? source)]),
+        );
+        const isLeftoverImport = (node: t.ProgramStatement): boolean =>
+            node.type === "ImportDeclaration"
+            && node.specifiers.length === 0
+            && !node.source.value.startsWith(".")
+            && !path.isAbsolute(node.source.value)
+            && !writtenBareImports.has(node.source.value);
+
         const importsRuntimeChunk = (node: t.ProgramStatement): boolean =>
             node.type === "ImportDeclaration" && isRuntimeOnlyChunk(meta.chunks[path.posix.join(path.posix.dirname(chunk.fileName), node.source.value)]);
 
         program.body = program.body
             .flatMap((node) => {
-                if (isHelperImport(node) || importsRuntimeChunk(node)) return [];
+                if (isHelperImport(node) || importsRuntimeChunk(node) || isLeftoverImport(node)) return [];
 
                 if (node.type === "ExpressionStatement") return [];
 

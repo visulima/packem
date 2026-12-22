@@ -132,3 +132,33 @@ describe("script-style declaration entries", () => {
         expect(warnings.filter((warning) => warning.includes("has no import or export"))).toStrictEqual([]);
     });
 });
+
+describe("imports of external modules", () => {
+    const external = [/^node:/u, "some-package"];
+
+    it("are removed with the declarations that used them", async () => {
+        expect.assertions(2);
+
+        const { code } = await build(
+            {
+                "index.ts": "import * as mod from './mod';\nexport type A = mod.A;\nexport const b: typeof mod.b = mod.b;",
+                "mod.ts": "import * as http from 'node:http';\nexport function foo(): typeof http { return http }\nexport type A = string;\nexport const b: number = 1;",
+            },
+            { external },
+        );
+
+        expect(code).not.toContain("node:http");
+        expect(code).toContain("type A$1 = string;");
+    });
+
+    it.each(["import 'node:http';", "export {} from 'node:http';"])("stay when a file writes `%s`", async (statement) => {
+        expect.assertions(1);
+
+        const { code } = await build(
+            { "a.ts": `${statement}\nexport const a = 1;`, "index.ts": "export * from './a';\nimport * as http from 'node:http';\nexport function foo(): void {}" },
+            { external },
+        );
+
+        expect(code).toMatch(/import ["']node:http["'];/u);
+    });
+});
