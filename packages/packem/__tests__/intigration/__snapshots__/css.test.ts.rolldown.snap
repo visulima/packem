@@ -2515,16 +2515,16 @@ exports[`css > css-modules > should work with processed modules inline-treeshake
 `;
 
 exports[`css > css-modules > should work with processed modules inline-treeshake-module css > js 9`] = `
-"export { t as b } from "./b-D_vhPhOp.mjs";
-"
-`;
-
-exports[`css > css-modules > should work with processed modules inline-treeshake-module css > js 10`] = `
 "var modules_af8c69dd = { "treeshake-module-b": "b_treeshakeModuleB_1a2d7396" };
 function b() {
 	return modules_af8c69dd;
 }
 export { b as t };
+"
+`;
+
+exports[`css > css-modules > should work with processed modules inline-treeshake-module css > js 10`] = `
+"export { t as b } from "./b-D_vhPhOp.mjs";
 "
 `;
 
