@@ -281,3 +281,15 @@ describe("references in an enum member initializer", () => {
         expect(typeCheck({ "consumer.ts": "import { E } from './index';\nexport const value: 7 = E.X;" })).toStrictEqual([]);
     });
 });
+
+describe("a dotted namespace that continues an earlier one", () => {
+    it("keeps its whole name", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "export declare namespace A { const a: 1 }\nexport declare namespace A.B { const b: 2 }",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { A } from './index';\nexport const values: [1, 2] = [A.a, A.B.b];" })).toStrictEqual([]);
+    });
+});

@@ -1092,7 +1092,10 @@ const createFakeJsPlugin = (
 
                         // Use the transformed binding name from the primary declaration
                         if ("id" in overload.decl && overload.decl.id) {
-                            overwriteNode(overload.decl.id, { ...declaration.bindings[0] });
+                            const { id } = overload.decl;
+
+                            // Only the first name of a dotted id (`namespace A.B`) is the binding.
+                            overwriteNode(id.type === "TSQualifiedName" ? getIdFromTSEntityName(id) : id, { ...declaration.bindings[0] });
                         }
 
                         // Patch overload children locations from the merged children array
