@@ -390,3 +390,34 @@ describe("an alias of a global", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("an alias that lacks a meaning", () => {
+    const L = "declare namespace L { interface Foo { l: 1 } const val: 9 }";
+
+    it.each([
+        ["a type", "export declare const Foo: 7;", "import Foo = L.Foo; const q: typeof Foo; const p: Foo;", "const a: 7 = N.q;\nexport const b: 1 = N.p.l;"],
+        ["a value", "export interface val { t: 1 }", "import val = L.val; const q: typeof val; const p: val;", "const a: 9 = N.q;\nexport const b: 1 = N.p.t;"],
+    ])("leaves the other meaning of its name to the outer declaration (only %s)", async (_, outer, body, check) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "index.d.ts": `${L}\n${outer}\nexport declare namespace N { ${body} }` });
+
+        expect(typeCheck({ "consumer.ts": `import { N } from './index';\nexport ${check}` })).toStrictEqual([]);
+    });
+
+    it.each([
+        ["first", "export { Foo as Other } from './other';", ""],
+        ["last", "", "export { Foo as Other } from './other';"],
+    ])("lets a rename of that outer declaration reach the reference, bundled %s", async (_, before, after) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [before, L, "export declare const Foo: 7;", "export declare namespace N { import Foo = L.Foo; const q: typeof Foo; }", after].join(
+                "\n",
+            ),
+            "other.d.ts": "export declare const Foo: 'other';",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const q: 7 = N.q;" })).toStrictEqual([]);
+    });
+});

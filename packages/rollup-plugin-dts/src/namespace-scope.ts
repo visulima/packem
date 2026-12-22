@@ -73,6 +73,22 @@ const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, scop
 };
 
 /**
+ * An alias has the meanings of its target, which is known when that is a member of a namespace of this file. Without
+ * them it counts for every meaning, and would hide an outer declaration of its name from a use it cannot serve.
+ */
+const narrowAliasMeanings = ({ aliases }: NamespaceScopes, namespaceAt: Map<string, Scope>): void => {
+    for (const [scope, declared] of aliases) {
+        for (const [name, { chain, target }] of declared) {
+            if (target.length < 2 || chain.some((candidate) => candidate.has(target[0]))) continue;
+
+            const meanings = namespaceAt.get(`.${target.slice(0, -1).join(".")}`)?.get(target.at(-1) ?? "");
+
+            if (meanings) scope.set(name, meanings);
+        }
+    }
+};
+
+/**
  * The scopes of each namespace block: for every level around it, what the blocks of that namespace share and what
  * the block declares itself.
  */
@@ -129,6 +145,8 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
     };
 
     for (const statement of statements) visit(unwrapExport(statement), "", []);
+
+    narrowAliasMeanings(scopes, byPath);
 
     return scopes;
 };
