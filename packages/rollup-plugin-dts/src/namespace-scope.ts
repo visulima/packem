@@ -89,7 +89,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
     const visit = (node: t.Node, parentPath: string): void => {
         if (node.type !== "TSModuleDeclaration" || node.body?.type !== "TSModuleBlock") return;
 
-        // The members of `declare global` join the global scope, so only what is nested in them counts.
+        // The members of `declare global` hide outer names inside its blocks, like those of a namespace.
         const isGlobal = node.kind === "global";
         const segments = isGlobal ? ["global"] : idSegments(node.id);
         const chain: Scope[] = [];
@@ -105,7 +105,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
             chain.push(scope);
         }
 
-        if (!isGlobal) scopes.blocks.set(node.body, [...chain, blockScopes(node.body, chain, sharedScope(path), scopes)]);
+        scopes.blocks.set(node.body, [...chain, blockScopes(node.body, chain, sharedScope(path), scopes)]);
 
         for (const statement of node.body.body) visit(unwrapExport(statement), path);
     };
@@ -143,6 +143,17 @@ const isDeclaredIn = (scopes: Scope[], name: string, meaning: Meaning | "any"): 
 
         return meanings !== undefined && (meaning === "any" || meanings.has(meaning));
     });
+
+/** Everything the statements declare, exported or not. */
+const declaredScope = (statements: t.ProgramStatement[]): Scope => {
+    const scope: Scope = new Map();
+
+    for (const statement of statements) {
+        for (const [name, meanings] of declaredNames(statement)) declare(scope, name, meanings);
+    }
+
+    return scope;
+};
 
 /**
  * The entity outside every namespace that an alias stands for, following aliases of aliases. `undefined` when it
@@ -332,4 +343,13 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
 };
 
 export type { NamespaceScopes, Scope };
-export { collectNamespaceScopes, createScopeTracker, isDeclaredIn, lookupMeaning, removePrivateAliases, rewriteNamespaceAliases, rootIdentifier };
+export {
+    collectNamespaceScopes,
+    createScopeTracker,
+    declaredScope,
+    isDeclaredIn,
+    lookupMeaning,
+    removePrivateAliases,
+    rewriteNamespaceAliases,
+    rootIdentifier,
+};

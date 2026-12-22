@@ -224,3 +224,25 @@ describe("a star re-export of a file with implicit exports, under rolldown", () 
         expect(typeCheck({ "consumer.ts": "import type { A, Foo } from './index';\nexport const values: [Foo, A] = [{ local: 1 }, 1];" })).toStrictEqual([]);
     });
 });
+
+describe("a member of `declare global`, under rolldown", () => {
+    it("is what a reference inside the block means, whatever the module's own declaration is called", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await buildWithRolldown(
+            {
+                // The `Foo` of `g.d.ts` is renamed for the one of the entry, the reference in its block must not be.
+                "g.d.ts": [
+                    "interface Foo { other: 1 }",
+                    "export declare const other: Foo;",
+                    "declare global { interface Foo { glob: 1 } interface Bar { f: Foo } }",
+                ].join("\n"),
+                "index.d.ts": "export * from './g';\nexport interface Foo { local: 1 }\nexport declare const own: Foo;",
+            },
+            {},
+            ["index.d.ts"],
+        );
+
+        expect(typeCheck({ "consumer.ts": "import './index';\nexport const bar: Bar = { f: { glob: 1 } };" })).toStrictEqual([]);
+    });
+});

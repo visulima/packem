@@ -29,7 +29,15 @@ import createDefaultExportRange from "./default-export-mapping";
 import { explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { NamespaceScopes } from "./namespace-scope";
-import { collectNamespaceScopes, createScopeTracker, lookupMeaning, removePrivateAliases, rewriteNamespaceAliases, rootIdentifier } from "./namespace-scope";
+import {
+    collectNamespaceScopes,
+    createScopeTracker,
+    declaredScope,
+    lookupMeaning,
+    removePrivateAliases,
+    rewriteNamespaceAliases,
+    rootIdentifier,
+} from "./namespace-scope";
 import { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
@@ -1251,18 +1259,25 @@ const createFakeJsPlugin = (
 
     /** The new names for the chunk bindings that a namespace member or type parameter hides somewhere. */
     function collectCaptureRenames(statements: t.ProgramStatement[]): Map<string, string> {
-        const references = statements.flatMap((statement) => {
+        const declarations = statements.flatMap((statement) => {
             if (statement.type !== "VariableDeclaration" || !isRuntimeBindingVariableDeclaration(statement)) return [];
 
             const [declarationId, dependencies] = statement.declarations[0].init.elements;
-            const { deps } = getDeclaration(declarationId.value);
 
-            return (dependencies.body as t.ArrayExpression).elements.flatMap((dependency, index) => {
+            return [{ declaration: getDeclaration(declarationId.value), rendered: (dependencies.body as t.ArrayExpression).elements }];
+        });
+        const isGlobalBlock = (node: t.Declaration): node is t.TSModuleDeclaration => node.type === "TSModuleDeclaration" && node.kind === "global";
+        // A member of `declare global` is seen by every such block of the chunk, not only by its own file's.
+        const globalMembers = declaredScope(declarations.flatMap(({ declaration: { decl } }) => (isGlobalBlock(decl) ? (decl.body?.body ?? []) : [])));
+        const references = declarations.flatMap(({ declaration: { decl, deps }, rendered }) =>
+            rendered.flatMap((node, index) => {
                 const reference = deps[index] && outerReferences.get(deps[index]);
 
-                return reference && dependency ? [{ node: dependency, reference }] : [];
-            });
-        });
+                if (!reference || !node) return [];
+
+                return [{ node, reference: isGlobalBlock(decl) ? { ...reference, scopes: [...reference.scopes, globalMembers] } : reference }];
+            }),
+        );
 
         return chooseCaptureRenames(references, new Set(statements.flatMap((statement) => declaredNames(statement).map(([name]) => name))));
     }

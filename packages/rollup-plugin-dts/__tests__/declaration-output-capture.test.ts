@@ -157,3 +157,40 @@ describe("a private alias that an export list names", () => {
         expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const listed: 2 = N.listed;" })).toStrictEqual([]);
     });
 });
+
+describe("a member of `declare global`", () => {
+    it.each([
+        [
+            "in heritage",
+            {
+                "index.d.ts": "import type { Foo as MyFoo } from './o';\nexport type { MyFoo };\ndeclare global { interface Foo extends MyFoo { glob: 1 } }",
+                "o.d.ts": FOO,
+            },
+            "import './index';\nexport const value: Foo = { outer: 1, glob: 1 };",
+        ],
+        [
+            "under `typeof`",
+            {
+                "index.d.ts": "import { app as myApp } from './o';\nexport { myApp };\ndeclare global { var app: typeof myApp; }",
+                "o.d.ts": "export declare const app: 1;",
+            },
+            "import './index';\nexport const value: 1 = app;",
+        ],
+        [
+            "from another file's block",
+            {
+                "a.d.ts": "export {};\ndeclare global { interface Foo { glob: 1 } }",
+                "index.d.ts":
+                    "import type { Foo as MyFoo } from './o';\nexport type { MyFoo };\nexport * from './a';\ndeclare global { interface Bar extends MyFoo { bar: 1 } }",
+                "o.d.ts": FOO,
+            },
+            "import './index';\nexport const value: Bar = { outer: 1, bar: 1 };",
+        ],
+    ])("hides an outer declaration of the same name %s", async (_, files, consumer) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(files);
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+});
