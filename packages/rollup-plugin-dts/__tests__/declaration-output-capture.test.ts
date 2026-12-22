@@ -35,20 +35,20 @@ describe("a qualified reference the bundler shortens to a bare name", () => {
     });
 
     it.each([
-        ["an `infer` name", "export type R<T> = T extends { s: infer Foo } ? [Foo, o.Foo] : never;", "export const r: R<{ s: 2 }> = [2, { outer: 1 }];"],
-        ["a mapped type key", "export type R<T> = { [Foo in keyof T]: o.Foo };", "export const r: R<{ a: 2 }> = { a: { outer: 1 } };"],
-        ["an interface type parameter", "export interface R<Foo> { f: o.Foo; g: Foo }", "export const r: R<2> = { f: { outer: 1 }, g: 2 };"],
-        ["a method type parameter", "export interface R { m<Foo>(x: Foo): o.Foo }", "declare const m: R;\nexport const r: 1 = m.m(2).outer;"],
+        ["an `infer` name", "export type R<T> = T extends { s: infer Foo } ? [Foo, o.Foo] : never;", "export const r: R<{ s: 2 }> = [2, { outer: 1 }];", "R"],
+        ["a mapped type key", "export type R<T> = { [Foo in keyof T]: o.Foo };", "export const r: R<{ a: 2 }> = { a: { outer: 1 } };", "R"],
+        ["an interface type parameter", "export interface R<Foo> { f: o.Foo; g: Foo }", "export const r: R<2> = { f: { outer: 1 }, g: 2 };", "R"],
+        ["a method type parameter", "export interface R { m<Foo>(x: Foo): o.Foo }", "declare const m: R;\nexport const r: 1 = m.m(2).outer;", "R"],
         [
             "a namespace member, in heritage",
             "export declare namespace M { interface Foo { inner: 1 } interface R extends o.Foo {} class C implements o.Foo { outer: 1 } }",
             "export const r: M.R = { outer: 1 };",
+            "M",
         ],
-    ])("is not hidden by %s", async (_, declaration, use) => {
+    ])("is not hidden by %s", async (_, declaration, use, name) => {
         expect.assertions(1);
 
         const { typeCheck } = await build({ "index.d.ts": `import * as o from './o';\n${declaration}`, "o.d.ts": FOO });
-        const name = declaration.includes("namespace M") ? "M" : "R";
 
         expect(typeCheck({ "consumer.ts": `import type { ${name} } from './index';\n${use}` })).toStrictEqual([]);
     });
