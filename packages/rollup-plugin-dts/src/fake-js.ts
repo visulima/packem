@@ -26,6 +26,7 @@ import { parse } from "yuku-parser";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
 import { collectNamespaceScopes, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames } from "./namespace-scope";
+import { mergeAliasedValueExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, loadReferencedScript } from "./reference-directives";
@@ -416,6 +417,8 @@ const createFakeJsPlugin = (
                     : `${id} uses CommonJS dts syntax. @visulima/rollup-plugin-dts does not support reliably bundling CommonJS dts input.`,
             );
         }
+
+        mergeAliasedValueExports(program);
 
         // Collect export metadata up-front (before the loop below rewrites
         // `exportKind`/`importKind` to `value`) so renderChunk can later decide

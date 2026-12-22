@@ -1,0 +1,46 @@
+import { afterAll, describe, expect, it } from "vitest";
+
+import { build, removeProjects } from "./declaration-output-utils";
+
+afterAll(removeProjects);
+
+const THING_CONSUMER = [
+    "import { Thing } from './resource';",
+    "const thing: Thing = Thing.make('a');",
+    "export const id: string = thing.id;",
+].join("\n");
+
+describe("a value exported under the name of an exported type", () => {
+    it.each([
+        ["a .d.ts input", "resource.d.ts", "declare const ThingResource: { make: (id: string) => Thing };", undefined],
+        ["oxc", "resource.ts", "const ThingResource: { make: (id: string) => Thing } = { make: (id: string): Thing => ({ id }) };", "oxc"],
+    ] as const)("keeps both meanings (%s)", async (_, file, value, generator) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(
+            { [file]: ["export interface Thing { readonly id: string }", value, "export { ThingResource as Thing };"].join("\n") },
+            { entries: [file], plugin: { generator } },
+        );
+
+        expect(typeCheck({ "consumer.ts": THING_CONSUMER })).toStrictEqual([]);
+    });
+
+    it("works when the value is imported and keeps its own export", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "impl.d.ts": "export declare function create(size: number): number[];",
+            "index.d.ts": [
+                "import { create } from './impl';",
+                "export type List = number[];",
+                "export { create, create as List };",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": "import { create, List } from './index';\nexport const lists: List[] = [List(1), create(2)];",
+            }),
+        ).toStrictEqual([]);
+    });
+});
