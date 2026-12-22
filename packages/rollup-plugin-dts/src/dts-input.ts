@@ -3,7 +3,29 @@ import type { Plugin } from "rollup";
 import { dtsEntryFileName, RE_DTS, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { OptionsResolved } from "./options";
 
-const RE_D_BEFORE_JS = /\.d(?=\.[cm]?jsx?$)/;
+const RE_JS_EXTENSION = /\.[cm]?jsx?$/;
+
+/**
+ * Removes the `.d` that would be doubled when a JavaScript file name is turned into a declaration name. It can be
+ * spelled by the template (`[name].d.mjs`), come with the chunk name (`index.d`, which a callback sees), or both. A
+ * `.d` that is part of the file's own name (`api.d.d.ts`) stays.
+ */
+const dropRepeatedD = (fileName: string, chunkName: string, name: string): string => {
+    const extension = RE_JS_EXTENSION.exec(fileName)?.[0];
+
+    if (extension === undefined) {
+        return fileName;
+    }
+
+    const stem = fileName.slice(0, -extension.length);
+    const suffix = [`${chunkName}.d`, chunkName].find((candidate) => stem.endsWith(candidate));
+
+    if (suffix !== undefined) {
+        return `${stem.slice(0, -suffix.length)}${name}${extension}`;
+    }
+
+    return !stem.endsWith(name) && stem.endsWith(".d") ? `${stem.slice(0, -2)}${extension}` : fileName;
+};
 
 const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "entry" | "sideEffects">): Plugin => {
     return {
@@ -47,8 +69,7 @@ const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "ent
                         const name = chunk.name.endsWith(".d") ? chunk.name.slice(0, -2) : chunk.name;
 
                         // `[name]` is filled in first: left to rollup, it would put `index.d` back into a JavaScript template.
-                        // The template may spell the `.d` itself in front of a JavaScript extension (`[name].d.mjs`).
-                        const dtsName = dtsEntryFileName(replaceTemplateName(nameTemplate, name).replace(RE_D_BEFORE_JS, ""), name, false);
+                        const dtsName = dtsEntryFileName(dropRepeatedD(replaceTemplateName(nameTemplate, name), chunk.name, name), name, false);
 
                         if (dtsName !== undefined) {
                             return dtsName;

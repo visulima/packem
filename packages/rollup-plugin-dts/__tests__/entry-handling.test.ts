@@ -215,6 +215,24 @@ describe("entry handling", () => {
             expect([...chunks.keys()]).toStrictEqual(["index.d.mts"]);
         });
 
+        it("writes a callback name with its own .d as a declaration file without a doubled .d", async () => {
+            expect.assertions(1);
+
+            const directory = await createProject({ "index.d.ts": "export declare const a: number" });
+            const chunks = await buildChunks(directory, ["index.d.ts"], { dtsInput: true }, {}, { entryFileNames: (chunk) => `${chunk.name}.d.mjs` });
+
+            expect([...chunks.keys()]).toStrictEqual(["index.d.mts"]);
+        });
+
+        it.each([["[name].mjs"], ["[name].d.mjs"]])("keeps a .d that belongs to the file's own name with %s", async (entryFileNames) => {
+            expect.assertions(1);
+
+            const directory = await createProject({ "api.d.d.ts": "export declare const a: number" });
+            const chunks = await buildChunks(directory, ["api.d.d.ts"], { dtsInput: true }, {}, { entryFileNames });
+
+            expect([...chunks.keys()]).toStrictEqual(["api.d.d.mts"]);
+        });
+
         it("writes a hashed JavaScript template as a declaration file without a doubled .d", async () => {
             expect.assertions(1);
 
