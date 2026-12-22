@@ -77,10 +77,9 @@ describe("names declared inside a namespace", () => {
 
         expect(
             typeCheck({
-                "consumer.ts": [
-                    "import { read } from './index';",
-                    "export const result: [{ status: number }, boolean] = read({ status: 1 }, true);",
-                ].join("\n"),
+                "consumer.ts": ["import { read } from './index';", "export const result: [{ status: number }, boolean] = read({ status: 1 }, true);"].join(
+                    "\n",
+                ),
             }),
         ).toStrictEqual([]);
     });

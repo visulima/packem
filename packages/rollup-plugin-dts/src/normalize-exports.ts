@@ -77,9 +77,7 @@ const narrowImplicitStarExports = async (program: t.Program, readModule: (source
 
             if (!target || implicitExports(target).size === 0) return statement;
 
-            const names = new Set(
-                target.body.flatMap((node) => (node.type === "ExportNamedDeclaration" ? declaredNames(node).map(([name]) => name) : [])),
-            );
+            const names = new Set(target.body.flatMap((node) => (node.type === "ExportNamedDeclaration" ? declaredNames(node).map(([name]) => name) : [])));
 
             return b.ExportNamedDeclaration({
                 attributes: [],

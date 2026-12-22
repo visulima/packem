@@ -9,11 +9,7 @@ const RE_NODE_BUILTIN = /^node:/u;
 
 afterAll(removeProjects);
 
-const THING_CONSUMER = [
-    "import { Thing } from './resource';",
-    "const thing: Thing = Thing.make('a');",
-    "export const id: string = thing.id;",
-].join("\n");
+const THING_CONSUMER = ["import { Thing } from './resource';", "const thing: Thing = Thing.make('a');", "export const id: string = thing.id;"].join("\n");
 
 describe("a value exported under the name of an exported type", () => {
     it.each([
@@ -35,11 +31,7 @@ describe("a value exported under the name of an exported type", () => {
 
         const { typeCheck } = await build({
             "impl.d.ts": "export declare function create(size: number): number[];",
-            "index.d.ts": [
-                "import { create } from './impl';",
-                "export type List = number[];",
-                "export { create, create as List };",
-            ].join("\n"),
+            "index.d.ts": ["import { create } from './impl';", "export type List = number[];", "export { create, create as List };"].join("\n"),
         });
 
         expect(
@@ -61,7 +53,9 @@ describe("declarations a .d.ts exports without saying so", () => {
             "model.d.ts": MODEL,
         });
 
-        expect(typeCheck({ "consumer.ts": "import { box, total } from './index';\nexport const values: [string, number] = [box.value.id, total];" })).toStrictEqual([]);
+        expect(
+            typeCheck({ "consumer.ts": "import { box, total } from './index';\nexport const values: [string, number] = [box.value.id, total];" }),
+        ).toStrictEqual([]);
     });
 
     // TypeScript passes them on, but they could then collide with a sibling's explicit export and drop it.
@@ -153,7 +147,10 @@ describe("script-style declaration entries", () => {
 
     it.each([
         ["a module entry", { "index.d.ts": "declare const hidden: 1;\nexport {};" }],
-        ["a script that is not an entry", { "globals.d.ts": "declare const __VERSION__: string;", "index.ts": "import './globals';\nexport const version: string = __VERSION__;" }],
+        [
+            "a script that is not an entry",
+            { "globals.d.ts": "declare const __VERSION__: string;", "index.ts": "import './globals';\nexport const version: string = __VERSION__;" },
+        ],
         ["a script entry that only declares modules", { "index.d.ts": "declare module '*.css' { const css: string; export default css; }" }],
     ])("does not warn about %s", async (_, files) => {
         expect.assertions(1);
@@ -173,7 +170,8 @@ describe("imports of external modules", () => {
         const { code } = await build(
             {
                 "index.ts": "import * as mod from './mod';\nexport type A = mod.A;\nexport const b: typeof mod.b = mod.b;",
-                "mod.ts": "import * as http from 'node:http';\nexport function foo(): typeof http { return http }\nexport type A = string;\nexport const b: number = 1;",
+                "mod.ts":
+                    "import * as http from 'node:http';\nexport function foo(): typeof http { return http }\nexport type A = string;\nexport const b: number = 1;",
             },
             { external },
         );
@@ -186,7 +184,10 @@ describe("imports of external modules", () => {
         expect.assertions(1);
 
         const { code } = await build(
-            { "a.ts": `${statement}\nexport const a = 1;`, "index.ts": "export * from './a';\nimport * as http from 'node:http';\nexport function foo(): void {}" },
+            {
+                "a.ts": `${statement}\nexport const a = 1;`,
+                "index.ts": "export * from './a';\nimport * as http from 'node:http';\nexport function foo(): void {}",
+            },
             { external },
         );
 

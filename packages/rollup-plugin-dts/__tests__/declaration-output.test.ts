@@ -17,8 +17,7 @@ describe("destructured declarations", () => {
 
         expect(
             typeCheck({
-                "consumer.ts":
-                    "import { a, b, c, e, f } from './index';\nexport const values: [1, 2, 3, 4, { g: 5 }] = [a, b, c, e, f];",
+                "consumer.ts": "import { a, b, c, e, f } from './index';\nexport const values: [1, 2, 3, 4, { g: 5 }] = [a, b, c, e, f];",
             }),
         ).toStrictEqual([]);
     });
@@ -181,7 +180,10 @@ describe("merged declarations", () => {
         });
 
         expect(
-            typeCheck({ "consumer.ts": "import Widget from './index';\nconst widget: Widget = new Widget();\nexport const values: [string, number] = [widget.id, widget.size];" }),
+            typeCheck({
+                "consumer.ts":
+                    "import Widget from './index';\nconst widget: Widget = new Widget();\nexport const values: [string, number] = [widget.id, widget.size];",
+            }),
         ).toStrictEqual([]);
     });
 
@@ -189,7 +191,8 @@ describe("merged declarations", () => {
         expect.assertions(1);
 
         const { typeCheck } = await build({
-            "index.d.ts": "export declare function read(path: string): string;\nexport declare function read(fd: number): number;\nexport declare namespace read { const size: 1 }",
+            "index.d.ts":
+                "export declare function read(path: string): string;\nexport declare function read(fd: number): number;\nexport declare namespace read { const size: 1 }",
         });
 
         expect(

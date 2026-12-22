@@ -14,14 +14,11 @@ interface BuildOptions {
     entries?: string[];
     external?: RollupOptions["external"];
     plugin?: Options;
-    treeshake?: RollupOptions["treeshake"];
 }
 
 interface BuildResult {
     /** Emitted assets (declaration maps), keyed by output file name. */
     assets: Record<string, string>;
-    /** Emitted chunks, keyed by output file name. */
-    chunks: Record<string, string>;
     /** Every emitted declaration chunk, concatenated. */
     code: string;
 
@@ -103,7 +100,6 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
                 ...options.plugin,
             }),
         ],
-        treeshake: options.treeshake,
     });
 
     const outputDirectory = path.join(directory, "out");
@@ -118,12 +114,10 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
 
     return {
         assets,
-        chunks,
         code: Object.values(chunks).join("\n"),
         typeCheck: (consumers) => typeCheckOutput(outputDirectory, chunks, consumers),
         warnings,
     };
 };
 
-export type { BuildOptions, BuildResult };
 export { build, createProject, removeProjects, typeCheckOutput };

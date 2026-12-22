@@ -25,14 +25,7 @@ import { parse } from "yuku-parser";
 
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
-import {
-    collectNamespaceScopes,
-    declaredNames,
-    renameHiddenBindings,
-    rewriteNamespaceAliases,
-    rootIdentifier,
-    typeParameterNames,
-} from "./namespace-scope";
+import { collectNamespaceScopes, declaredNames, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames } from "./namespace-scope";
 import { exportImplicitDeclarations, mergeAliasedValueExports, narrowImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
@@ -69,6 +62,7 @@ const stripTypeParamPrefix = (name: string): string => (name.startsWith(TYPE_PAR
 const restoreTypeParamName = (node: t.Node): void => {
     if (node.type === "Identifier") node.name = stripTypeParamPrefix(node.name);
 };
+
 const ROLLDOWN_RUNTIME_ID = "\0rolldown/runtime.js";
 
 /** Rolldown's helpers (`__exportAll`, `__name`, …) get a chunk of their own, which declarations have no use for. */
@@ -174,7 +168,7 @@ interface DeclarationInfo {
     /** Number of params belonging to the primary declaration (before merging overloads) */
     primaryParamsCount?: number;
     resolvedModuleId?: string;
-    /** The runtime array literal itself. */
+    /** The whole runtime array literal; merged declarations append their reserved names to it. */
     runtimeNode?: t.ArrayExpression;
 }
 
@@ -654,7 +648,6 @@ const createFakeJsPlugin = (
             const bindings: t.Identifier[] = [];
 
             if (declaration.type === "VariableDeclaration") {
-                // A binding pattern (`const [a, b]`, `const { c, d: e }`) binds each of its identifiers.
                 bindings.push(...declaration.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id)));
             } else if ("id" in declaration && declaration.id) {
                 let binding: t.Node = declaration.id;
@@ -1226,9 +1219,7 @@ const createFakeJsPlugin = (
                 || node.type === "ExportDefaultDeclaration"
                 || node.type === "ExportAllDeclaration",
         );
-        const hasAugmentation = program.body.some(
-            (node) => node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)),
-        );
+        const hasAugmentation = program.body.some((node) => node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)));
 
         if (!hasModuleStatement && hasAugmentation) {
             program.body.push(exportNamedDeclaration([]));
@@ -1534,7 +1525,8 @@ const createFakeJsPlugin = (
             leave(node, context) {
                 const { parent } = context;
 
-                // A node's own heritage refers to outer names, its type parameters aside, which cannot be shadowed there.
+                // Popped before the node's own dependencies are added: only heritage names are added here, and neither
+                // its type parameters nor a block of its own can shadow those.
                 namespaceStack.length -= moduleScope.namespaces.get(node)?.length ?? 0;
 
                 if (typeParameterNames(node)) typeParamStack.pop();
@@ -1551,9 +1543,7 @@ const createFakeJsPlugin = (
 
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
-                        if (specifier.type !== "ExportSpecifier") {
-                        	continue;
-                        }
+                        if (specifier.type !== "ExportSpecifier") continue;
 
                         // Renaming the local reference must not rename the export, and the two can be one node.
                         if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
@@ -2062,7 +2052,7 @@ const findDefaultExportReference = (nodes: t.ProgramStatement[]): t.IdentifierRe
         if (node.type === "ExportDefaultDeclaration") reference = node.declaration;
         else if (node.type === "TSExportAssignment") reference = node.expression;
 
-        if (reference) return reference.type === "Identifier" ? (reference) : undefined;
+        if (reference) return reference.type === "Identifier" ? reference : undefined;
     }
 
     return undefined;
@@ -2796,7 +2786,7 @@ const patchTsNamespace = (nodes: t.ProgramStatement[]) => {
             init.type === "CallExpression"
             && init.callee.type === "Identifier"
             && (init.callee.name === "__export" || init.callee.name === "__exportAll")
-            // newer rolldown versions add a flags argument for a module with an external `export *`
+            // Newer rolldown versions add a flags argument for a module with an external `export *`.
             && init.arguments.length > 0
             && init.arguments[0].type === "ObjectExpression"
         ) {
