@@ -5,7 +5,7 @@ import { rolldown } from "rolldown";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { dts } from "../src/index.js";
-import { createProject, removeProjects } from "./declaration-output-utils";
+import { createProject, removeProjects, typeCheckOutput } from "./declaration-output-utils";
 
 const RE_DECLARATION = /\.d\.ts$/u;
 const RE_RUNTIME = /rolldown[-/_]runtime|_rolldown\/runtime/u;
@@ -24,6 +24,12 @@ const buildWithRolldown = async (files: Record<string, string>, output: OutputOp
 
     return {
         declarations: chunks.filter((chunk) => RE_DECLARATION.test(chunk.fileName)),
+        typeCheck: (consumers: Record<string, string>) =>
+            typeCheckOutput(
+                path.join(directory, "out"),
+                Object.fromEntries(chunks.filter((chunk) => RE_DECLARATION.test(chunk.fileName)).map((chunk) => [chunk.fileName, chunk.code])),
+                consumers,
+            ),
         fileNames: result.output.map((entry) => entry.fileName),
     };
 };
@@ -72,5 +78,32 @@ describe("rolldown runtime helpers", () => {
         const { fileNames } = await buildWithRolldown({ "index.ts": "export * as ns from './lib';", "lib.ts": "export const a: number = 1;" });
 
         expect(fileNames.filter((fileName) => RE_RUNTIME.test(fileName))).toHaveLength(1);
+    });
+});
+
+describe("names declared inside a namespace, under rolldown", () => {
+    it("do not capture outer bindings", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await buildWithRolldown({
+            "dep.ts": "export interface Reply { code: number }\nexport const value = 1;\nexport class Dispatcher { kind: 'outer' = 'outer' }",
+            "index.ts": [
+                "import type { Reply as ReplyData } from './dep';",
+                "import { Dispatcher } from './dep';",
+                "export declare namespace CreateOne { interface Reply { data: ReplyData } }",
+                "export declare namespace Undici { const Dispatcher: typeof import('./dep').Dispatcher; }",
+                "export { Dispatcher };",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { CreateOne, Dispatcher, Undici } from './index';",
+                    "export const reply: CreateOne.Reply = { data: { code: 1 } };",
+                    "export const same: typeof Dispatcher = Undici.Dispatcher;",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
     });
 });

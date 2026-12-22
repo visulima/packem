@@ -74,6 +74,10 @@ const typeCheckFiles = (roots: string[]): string[] => {
         .map((diagnostic) => `TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`);
 };
 
+/** Writes the chunks and the consumer files under `outputDirectory` and type-checks them together. */
+export const typeCheckOutput = (outputDirectory: string, chunks: Record<string, string>, consumers: Record<string, string> = {}): string[] =>
+    typeCheckFiles([...writeFiles(outputDirectory, chunks), ...writeFiles(outputDirectory, consumers)]);
+
 export const build = async (files: Record<string, string>, options: BuildOptions = {}): Promise<BuildResult> => {
     const directory = createProject(files);
     const entries = options.entries ?? ["index.ts" in files ? "index.ts" : "index.d.ts"];
@@ -106,11 +110,7 @@ export const build = async (files: Record<string, string>, options: BuildOptions
     return {
         chunks,
         code: Object.values(chunks).join("\n"),
-        typeCheck: (consumers = {}) => {
-            const emitted = writeFiles(outputDirectory, chunks);
-
-            return typeCheckFiles([...emitted, ...writeFiles(outputDirectory, consumers)]);
-        },
+        typeCheck: (consumers) => typeCheckOutput(outputDirectory, chunks, consumers),
         warnings,
     };
 };

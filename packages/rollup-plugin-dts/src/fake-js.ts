@@ -16,7 +16,7 @@ import type {
     TransformPluginContext,
     TransformResult,
 } from "rollup";
-import { b, bindingIdentifiers, is, isIdentifierName, nameOf, walk } from "yuku-ast";
+import { b, bindingIdentifiers, is, isIdentifierName, isStrictReservedWord, nameOf, walk } from "yuku-ast";
 import { generate } from "yuku-codegen";
 // eslint-disable-next-line import/no-namespace -- the ESTree/TS-ESTree node types are a large flat namespace; importing them one by one would add ~40 named type imports
 import type * as t from "yuku-parser";
@@ -24,6 +24,8 @@ import type { ParseResult } from "yuku-parser";
 import { parse } from "yuku-parser";
 
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
+import type { Meaning, Scope } from "./namespace-scope";
+import { collectNamespaceScopes, renameHiddenImports, rootIdentifier, typeParameterNames } from "./namespace-scope";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, loadReferencedScript } from "./reference-directives";
@@ -98,6 +100,27 @@ const childPlaceholders = (children: t.Node[]): t.StringLiteral[] =>
         return placeholder;
     });
 
+/**
+ * Keeps the bundler from giving a binding one of these names, by referring to them as globals. The function is
+ * never called and `renderChunk` ignores it; it sits outside the dependency function so no parameter captures them.
+ */
+const reservedNamesReference = (names: string[]): t.ArrowFunctionExpression[] => {
+    const identifiers = names.filter((name) => !isStrictReservedWord(name, true)).map((name) => b.Identifier({ name }));
+
+    return identifiers.length === 0
+        ? []
+        : [
+              b.ArrowFunctionExpression({
+                  async: false,
+                  body: b.ArrayExpression({ elements: identifiers }),
+                  expression: true,
+                  generator: false,
+                  id: null,
+                  params: [],
+              }),
+          ];
+};
+
 /** `export { ... }` with no declaration and no source, which is all this transform emits. */
 const exportNamedDeclaration = (specifiers: t.ExportSpecifier[]): t.ExportNamedDeclaration =>
     b.ExportNamedDeclaration({ attributes: [], declaration: null, source: null, specifiers });
@@ -120,6 +143,13 @@ interface OverloadInfo {
     paramsOffset: number;
 }
 
+/** What `collectDependencies` needs to know about the module around a declaration. */
+interface ModuleScope {
+    namespaces: Map<t.Node, Scope[]>;
+    /** Bindings of the module that were renamed to free their name for the global reference. */
+    renames: Map<string, string>;
+}
+
 interface DeclarationInfo {
     bindings: t.Identifier[];
     children: t.Node[];
@@ -129,6 +159,8 @@ interface DeclarationInfo {
     deps: Dependency[];
     overloads?: OverloadInfo[];
     params: TypeParams;
+    /** The runtime array literal itself. */
+    runtimeNode?: t.ArrayExpression;
     /** Number of children belonging to the primary declaration (before merging overloads) */
     primaryChildrenCount?: number;
     /** Number of deps belonging to the primary declaration (before merging overloads) */
@@ -480,6 +512,12 @@ const createFakeJsPlugin = (
             }
         }
 
+        const namespaces = collectNamespaceScopes(program.body);
+        const moduleScope: ModuleScope = {
+            namespaces,
+            renames: renameHiddenImports(program, namespaces),
+        };
+
         for (const [i, statement] of program.body.entries()) {
             const setStatement = (statement_: t.ProgramStatement) => (program.body[i] = statement_);
 
@@ -593,7 +631,7 @@ const createFakeJsPlugin = (
             const params: TypeParams = collectParams(declaration);
 
             const childrenSet = new Set<t.Node>();
-            const dependencies = await collectDependencies(
+            const { dependencies, reservedNames } = await collectDependencies(
                 this,
                 declaration,
                 id,
@@ -601,7 +639,7 @@ const createFakeJsPlugin = (
                 childrenSet,
                 identifierMap,
                 preserveImportTypeCache,
-                new Set(params.map(({ name }) => name)),
+                moduleScope,
             );
             const children = [...childrenSet].filter((child) => bindings.every((b) => child !== b));
 
@@ -654,6 +692,7 @@ const createFakeJsPlugin = (
                 // The runtime children array was built with the primary's children only, so the
                 // overload's placeholders have to be appended for `renderChunk` to find them.
                 existing.childrenNode!.elements.push(...childPlaceholders(overloadChildren));
+                existing.runtimeNode!.elements.push(...reservedNamesReference(reservedNames));
                 statementsToRemove.add(i);
 
                 // The statement goes, so an export that only this declaration carries has to stay behind.
@@ -706,6 +745,9 @@ const createFakeJsPlugin = (
             const runtimeArrayNode = runtimeBindingArrayExpression(
                 sideEffectNode ? [declarationIdNode, dependenciesNode, childrenNode, sideEffectNode] : [declarationIdNode, dependenciesNode, childrenNode],
             );
+
+            runtimeArrayNode.elements.push(...reservedNamesReference(reservedNames));
+            getDeclaration(declarationId).runtimeNode = runtimeArrayNode;
 
             // var ${binding} = [${declarationId}, (param, ...) => [dep, ...], [children], sideEffect()]
             // All bindings go into ONE declarator, destructured through an array pattern:
@@ -1339,8 +1381,8 @@ const createFakeJsPlugin = (
         // Module-scoped cache (keyed by import specifier, shared across all declarations of the
         // same module/importer) so `context.resolve` for `import("x").T` runs once per specifier.
         preserveImportTypeCache: Map<string, boolean>,
-        typeParamNames: Set<string>,
-    ): Promise<Dependency[]> {
+        moduleScope: ModuleScope,
+    ): Promise<{ dependencies: Dependency[]; reservedNames: string[] }> {
         const dependencies = new Set<Dependency>();
         const seen = new Set<t.Node>();
 
@@ -1367,6 +1409,11 @@ const createFakeJsPlugin = (
             );
         }
 
+        // The namespaces and type parameter lists around the node being walked, innermost last.
+        const namespaceStack: Scope[] = [];
+        const typeParamStack: string[][] = [];
+        const innerNames = new Set<string>();
+        const isTypeParamName = (name: string): boolean => typeParamStack.some((names) => names.includes(name));
         const inferredStack: string[][] = [];
         let currentInferred = new Set<string>();
 
@@ -1376,6 +1423,20 @@ const createFakeJsPlugin = (
 
         walk(node, {
             enter(node) {
+                for (const scope of moduleScope.namespaces.get(node) ?? []) {
+                    namespaceStack.push(scope);
+
+                    for (const name of scope.keys()) innerNames.add(name);
+                }
+
+                const typeParams = typeParameterNames(node);
+
+                if (typeParams) {
+                    typeParamStack.push(typeParams);
+
+                    for (const name of typeParams) innerNames.add(name);
+                }
+
                 if (node.type !== "TSConditionalType") {
                     return;
                 }
@@ -1386,6 +1447,11 @@ const createFakeJsPlugin = (
             },
             leave(node, context) {
                 const { parent } = context;
+
+                // A node's own heritage refers to outer names, its type parameters aside, which cannot be shadowed there.
+                namespaceStack.length -= moduleScope.namespaces.get(node)?.length ?? 0;
+
+                if (typeParameterNames(node)) typeParamStack.pop();
 
                 if (node.type === "TSConditionalType") {
                     inferredStack.pop();
@@ -1400,19 +1466,22 @@ const createFakeJsPlugin = (
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
                         if (specifier.type === "ExportSpecifier") {
-                            addDependency(specifier.local);
+                            // Renaming the local reference must not rename the export, and the two can be one node.
+                            if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
+
+                            addDependency(specifier.local, "any");
                         }
                     }
                 } else if (node.type === "TSInterfaceDeclaration" && node.extends) {
                     for (const heritage of node.extends || []) {
-                        addDependency(heritage.expression);
+                        addDependency(heritage.expression, "type");
                     }
                 } else if (node.type === "ClassDeclaration") {
-                    if (node.superClass) addDependency(node.superClass);
+                    if (node.superClass) addDependency(node.superClass, "value");
 
                     if (node.implements) {
                         for (const implement of node.implements) {
-                            addDependency(implement.expression);
+                            addDependency(implement.expression, "type");
                         }
                     }
                 } else if (
@@ -1427,12 +1496,12 @@ const createFakeJsPlugin = (
                     ])
                 ) {
                     if (node.computed && isReferenceId(node.key)) {
-                        addDependency(node.key);
+                        addDependency(node.key, "value");
                     }
 
                     // In a binding pattern the value is the name being declared, not a reference.
                     if ("value" in node && parent?.type !== "ObjectPattern" && isReferenceId(node.value)) {
-                        addDependency(node.value);
+                        addDependency(node.value, "value");
                     }
                 } else {
                     switch (node.type) {
@@ -1453,11 +1522,11 @@ const createFakeJsPlugin = (
 
                             const operand = TSEntityNameToRuntime(node.exprName);
 
-                            if (operand.type === "Identifier" && !typeParamNames.has(operand.name)) {
+                            if (operand.type === "Identifier" && !isTypeParamName(operand.name)) {
                                 typeofOperands.set(operand, { moduleId: importer, name: operand.name });
                             }
 
-                            addDependency(operand);
+                            addDependency(operand, "value");
 
                             break;
                         }
@@ -1468,11 +1537,11 @@ const createFakeJsPlugin = (
                             // of a qualified name, a `typeof` operand or an import type it resolves
                             // in the namespace/value meaning instead. `isInferred` compares by name,
                             // so it has to run before the rename.
-                            if (reference.type === "Identifier" && !isInferred(reference) && typeParamNames.has(reference.name)) {
+                            if (reference.type === "Identifier" && !isInferred(reference) && isTypeParamName(reference.name)) {
                                 reference.name = `${TYPE_PARAM_PREFIX}${reference.name}`;
                             }
 
-                            addDependency(reference);
+                            addDependency(reference, "type");
 
                             break;
                         }
@@ -1485,10 +1554,30 @@ const createFakeJsPlugin = (
             },
         });
 
-        return [...dependencies];
+        // A name declared inside can only hide something when the declaration refers outwards at all.
+        const refersOutwards = [...dependencies].some((dependency) => !rootIdentifier(dependency)?.name.startsWith(TYPE_PARAM_PREFIX));
 
-        function addDependency(node: Dependency) {
+        return { dependencies: [...dependencies], reservedNames: refersOutwards ? [...innerNames] : [] };
+
+        // Without a `meaning` the reference is to an outer binding, whatever is declared around it.
+        function addDependency(node: Dependency, meaning?: Meaning | "any") {
             if (isThisExpression(node) || isInferred(node)) return;
+
+            const root = meaning && rootIdentifier(node);
+
+            if (root) {
+                // The left of a qualified name is a namespace, or for `typeof a.b` a value.
+                const wanted = node.type === "MemberExpression" && meaning === "type" ? "namespace" : meaning;
+                const isDeclaredInside = namespaceStack.some((scope) => {
+                    const meanings = scope.get(root.name);
+
+                    return meanings !== undefined && (wanted === "any" || meanings.has(wanted!));
+                });
+
+                if (isDeclaredInside) return;
+
+                root.name = moduleScope.renames.get(root.name) ?? root.name;
+            }
 
             dependencies.add(node);
         }
@@ -2370,21 +2459,16 @@ type RuntimeBindingArrayElementsBase = [declarationId: t.NumericLiteral, deps: t
 /**
  * An array that represents the elements in {@link RuntimeBindingArrayExpression}
  */
-type RuntimeBindingArrayElements =
-    RuntimeBindingArrayElementsBase | [declarationId: t.NumericLiteral, deps: t.ArrowFunctionExpression, children: t.ArrayExpression, effect: t.CallExpression];
+type RuntimeBindingArrayElements = [...RuntimeBindingArrayElementsBase, ...bundlerOnly: t.Expression[]];
 
 /**
  * Check if the given array is a {@link RuntimeBindingArrayElements}
  */
 const isRuntimeBindingArrayElements = (elements: (t.Node | null | undefined)[]): elements is RuntimeBindingArrayElements => {
-    const [declarationId, dependencies, children, effect] = elements;
+    const [declarationId, dependencies, children] = elements;
 
-    return (
-        is.NumericLiteral(declarationId)
-        && dependencies?.type === "ArrowFunctionExpression"
-        && children?.type === "ArrayExpression"
-        && (!effect || effect.type === "CallExpression")
-    );
+    // What follows is only there for the bundler: the side effect marker and the reserved names.
+    return is.NumericLiteral(declarationId) && dependencies?.type === "ArrowFunctionExpression" && children?.type === "ArrayExpression";
 };
 
 // #endregion
