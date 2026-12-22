@@ -360,7 +360,7 @@ describe("generating a bundle twice", () => {
 
         const again = await regenerate();
 
-        expect(again.join("\n")).toBe(code);
+        expect(again.chunks.join("\n")).toBe(code);
     });
 });
 

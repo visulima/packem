@@ -305,6 +305,9 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
         for (const [name, spaces] of declaredNames(statement)) declare(meanings, name, statement.type === "ImportDeclaration" ? [] : spaces);
     }
 
+    // The declarations are kept for the next generation, where the names may differ, so copies are rewritten.
+    program.body = program.body.map((statement) => (statement.type === "TSModuleDeclaration" ? structuredClone(statement) : statement));
+
     walk(program, {
         TSModuleBlock(block) {
             const aliases = unbindableAliases(block, meanings);

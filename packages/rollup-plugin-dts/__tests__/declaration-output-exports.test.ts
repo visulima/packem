@@ -241,7 +241,7 @@ describe("a star re-export of a file with implicit exports", () => {
         expect.assertions(1);
 
         const { regenerate } = await build({ "a.d.ts": IMPLICIT, "index.d.ts": "export * from './a';" });
-        const chunks = await regenerate({ preserveModules: true });
+        const { chunks } = await regenerate({ preserveModules: true });
 
         expect(chunks).toHaveLength(2);
     });

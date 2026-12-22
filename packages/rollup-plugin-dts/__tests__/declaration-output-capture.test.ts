@@ -195,6 +195,34 @@ describe("a member of `declare global`", () => {
     });
 });
 
+describe("generating the same bundle with other names", () => {
+    it("takes nothing over from the generation before", async () => {
+        expect.assertions(3);
+
+        const consumers = { "consumer.ts": "import { N } from './index';\nexport const values: [1, 1] = [N.x, N.Alias];" };
+        const { regenerate, typeCheck } = await build({
+            "index.d.ts": [
+                "import * as o from './o';",
+                "export { value as other } from './other';",
+                "export declare namespace N { export import Alias = o.value; export const x: typeof Alias; }",
+            ].join("\n"),
+            "o.d.ts": "export declare const value: 1;",
+            // Bundled together, one of the two `value`s is renamed; with preserved modules neither is.
+            "other.d.ts": "export declare const value: 2;",
+        });
+
+        expect(typeCheck(consumers)).toStrictEqual([]);
+
+        const preserved = await regenerate({ preserveModules: true });
+
+        expect(preserved.typeCheck(consumers)).toStrictEqual([]);
+
+        const bundled = await regenerate();
+
+        expect(bundled.typeCheck(consumers)).toStrictEqual([]);
+    });
+});
+
 describe("an exported alias whose target ends up imported", () => {
     it("is re-exported, as an import of a constant cannot be aliased with `import =`", async () => {
         expect.assertions(1);

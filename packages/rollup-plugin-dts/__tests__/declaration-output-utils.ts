@@ -23,8 +23,8 @@ interface BuildResult {
     assets: Record<string, string>;
     /** Every emitted declaration chunk, concatenated. */
     code: string;
-    /** Generates from the same bundle again and returns the declaration chunks. */
-    regenerate: (output?: OutputOptions) => Promise<string[]>;
+    /** Generates from the same bundle again. */
+    regenerate: (output?: OutputOptions) => Promise<{ chunks: string[]; typeCheck: (consumers: Record<string, string>) => string[] }>;
 
     /**
      * Type-checks the emitted declarations, together with the given consumer files (paths relative to the
@@ -94,6 +94,7 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
     const entries = options.entries ?? ["index.ts" in files ? "index.ts" : "index.d.ts"];
     const dtsInput = entries.every((entry) => entry.endsWith(".d.ts"));
     const warnings: string[] = [];
+    let generations = 0;
 
     const bundle = await rollup({
         external: options.external,
@@ -126,9 +127,16 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
         assets,
         code: Object.values(chunks).join("\n"),
         regenerate: async (overrides) => {
-            const again = await bundle.generate({ dir: outputDirectory, ...overrides });
+            generations += 1;
 
-            return again.output.flatMap((chunk) => (chunk.type === "chunk" ? [chunk.code] : []));
+            const againDirectory = path.join(directory, `out-${String(generations)}`);
+            const again = await bundle.generate({ dir: againDirectory, ...overrides });
+            const emitted = Object.fromEntries(again.output.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk.code]] : [])));
+
+            return {
+                chunks: Object.values(emitted),
+                typeCheck: (consumers) => typeCheckOutput(againDirectory, emitted, consumers),
+            };
         },
         typeCheck: (consumers, compilerOptions) => typeCheckOutput(outputDirectory, chunks, consumers, compilerOptions),
         warnings,
