@@ -421,3 +421,21 @@ describe("an alias that lacks a meaning", () => {
         expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const q: 7 = N.q;" })).toStrictEqual([]);
     });
 });
+
+describe("a use of a member through an alias of an outer namespace", () => {
+    it.each([
+        ["in a type", "interface U { a: A.Foo }", "export const u: N.In.U = { a: { outer: 1 } };"],
+        ["in a heritage clause", "interface U extends A.Foo {}", "export const u: N.In.U = { outer: 1 };"],
+    ])("is not hidden by a nested namespace of that name (%s)", async (_, use, check) => {
+        expect.assertions(1);
+
+        const { regenerate } = await build({
+            "index.d.ts": `import { Ns } from './o';\nexport declare namespace N { import A = Ns; namespace In { namespace Ns { interface Foo { inner: 1 } } ${use} } }`,
+            "o.d.ts": "export declare namespace Ns { interface Foo { outer: 1 } }",
+        });
+        // Kept apart, the namespace stays an import of the chunk, which `import x = y` cannot name.
+        const { typeCheck } = await regenerate({ preserveModules: true });
+
+        expect(typeCheck({ "consumer.ts": `import { N } from './index';\n${check}` })).toStrictEqual([]);
+    });
+});

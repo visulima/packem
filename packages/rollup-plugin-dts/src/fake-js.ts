@@ -1597,7 +1597,8 @@ const createFakeJsPlugin = (
             const used = scopes.aliasFor(root.name, wanted);
             const alias = used && outwardAlias(used, namespaces);
 
-            if (alias) aliasUses.push({ alias: alias.statement, site: { meaning, scopes: scopes.around() } });
+            // What can hide the target written here is whatever can hide this name: a namespace, for `alias.member`.
+            if (alias) aliasUses.push({ alias: alias.statement, site: { meaning: wanted, scopes: scopes.around() } });
         }
     }
 
