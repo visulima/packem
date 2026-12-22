@@ -293,3 +293,31 @@ describe("a dotted namespace that continues an earlier one", () => {
         expect(typeCheck({ "consumer.ts": "import { A } from './index';\nexport const values: [1, 2] = [A.a, A.B.b];" })).toStrictEqual([]);
     });
 });
+
+describe("private members of a namespace with a rewritten alias", () => {
+    it("stay private", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "import * as o from './o';",
+                "export declare namespace Listed { import w = o.value; export { w as listed }; interface Hidden { h: 1 } }",
+                "export declare namespace Marked { export {}; export import A = o.value; interface Hidden { h: 1 } }",
+            ].join("\n"),
+            "o.d.ts": "export declare const value: 2;",
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { Listed, Marked } from './index';",
+                    "export const values: [2, 2] = [Listed.listed, Marked.A];",
+                    "// @ts-expect-error",
+                    "export let listed: Listed.Hidden;",
+                    "// @ts-expect-error",
+                    "export let marked: Marked.Hidden;",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});

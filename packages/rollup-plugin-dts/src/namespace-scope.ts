@@ -34,16 +34,15 @@ const declare = (scope: Scope, name: string, meanings: Meaning[]): void => {
     scope.set(name, new Set([...(scope.get(name) ?? []), ...meanings]));
 };
 
-/**
- * Splits what a block declares into all of it and what the other blocks of the namespace see. An export list or
- * `export =` ends the implicit export of the unmarked members.
- */
+/** Whether an export list or `export =` ends the implicit export of a block's unmarked members. */
+const hasExportStatement = (block: t.TSModuleBlock): boolean =>
+    block.body.some((statement) => statement.type === "TSExportAssignment" || (statement.type === "ExportNamedDeclaration" && !statement.declaration));
+
+/** Declares what a block binds in its own scope, and in the shared one what the namespace's other blocks see. */
 const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, { aliases }: NamespaceScopes): Scope => {
     const own: Scope = new Map();
     const chain = [...outer, own];
-    const isPrivateByDefault = block.body.some(
-        (statement) => statement.type === "TSExportAssignment" || (statement.type === "ExportNamedDeclaration" && !statement.declaration),
-    );
+    const isPrivateByDefault = hasExportStatement(block);
 
     for (const statement of block.body) {
         const isShared = !isPrivateByDefault || statement.type === "ExportNamedDeclaration";
@@ -281,12 +280,15 @@ const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
 const lookupMeaning = (node: t.Node, meaning: Meaning | "any"): Meaning | "any" =>
     node.type !== "MemberExpression" || meaning === "value" ? meaning : "namespace";
 
+interface UnbindableAlias {
+    exported: boolean;
+    name: t.BindingIdentifier;
+    target: t.IdentifierReference;
+}
+
 /** The aliases of a block whose target is a plain declaration or an import, which `import x = y` may not express. */
-const unbindableAliases = (
-    block: t.TSModuleBlock,
-    meanings: Scope,
-): Map<t.Node, { exported: boolean; name: t.BindingIdentifier; target: t.IdentifierReference }> => {
-    const aliases = new Map<t.Node, { exported: boolean; name: t.BindingIdentifier; target: t.IdentifierReference }>();
+const unbindableAliases = (block: t.TSModuleBlock, meanings: Scope): Map<t.Node, UnbindableAlias> => {
+    const aliases = new Map<t.Node, UnbindableAlias>();
 
     for (const statement of block.body) {
         const declaration = unwrapExport(statement);
@@ -327,6 +329,9 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
 
             if (aliases.size === 0) return;
 
+            // A block that gets its first export list has to spell out the exports it had implicitly.
+            const isFirstExportList = !hasExportStatement(block) && [...aliases.values()].some(({ exported }) => exported);
+
             const privateTargets = new Map([...aliases.values()].flatMap(({ exported, name, target }) => (exported ? [] : [[name.name, target] as const])));
             const body = block.body.flatMap((statement): typeof block.body => {
                 const alias = aliases.get(statement);
@@ -349,12 +354,13 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
                 return alias ? [] : [statement];
             });
 
-            // An export statement ends the implicit export of the other members, so they need the modifier.
-            block.body = body.map((statement) =>
-                statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
-                    ? statement
-                    : wrapInExport(statement),
-            );
+            block.body = isFirstExportList
+                ? body.map((statement) =>
+                      statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
+                          ? statement
+                          : wrapInExport(statement),
+                  )
+                : body;
         },
     });
 };
