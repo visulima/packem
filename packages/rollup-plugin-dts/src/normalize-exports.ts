@@ -2,11 +2,53 @@
  * Export forms that are valid in a declaration file but have no JavaScript equivalent. They are rewritten on the
  * parsed input, before anything reads its exports.
  */
-import { is, nameOf, walk } from "yuku-ast";
+import { b, is, nameOf, walk } from "yuku-ast";
 import type * as t from "yuku-parser";
 import { parse } from "yuku-parser";
 
 import { declaredNames } from "./namespace-scope";
+
+const wrapInExport = (declaration: t.ProgramStatement): t.ProgramStatement => {
+    const wrapper = b.ExportNamedDeclaration({
+        attributes: [],
+        declaration: declaration as t.Declaration,
+        source: null,
+        specifiers: [],
+    }) as t.ProgramStatement;
+
+    wrapper.comments = declaration.comments;
+
+    return wrapper;
+};
+
+/**
+ * A declaration file module without an export statement (`export {}`, `export { a }`, `export * from`,
+ * `export default a`) exports every declaration, `export` or not.
+ */
+export const exportImplicitDeclarations = (program: t.Program): void => {
+    let isModule = false;
+
+    for (const statement of program.body) {
+        if (statement.type === "ExportAllDeclaration" || statement.type === "TSExportAssignment") return;
+
+        if (statement.type === "ExportNamedDeclaration" && !statement.declaration) return;
+
+        // `export default a` is an export statement. A default-exported declaration is not, but generators leave
+        // the `export {}` marker out next to one without meaning to publish their private declarations.
+        if (statement.type === "ExportDefaultDeclaration") return;
+
+        isModule ||= statement.type === "ImportDeclaration" || statement.type === "ExportNamedDeclaration";
+    }
+
+    if (!isModule) return;
+
+    program.body = program.body.map((statement) => {
+        // Import aliases stay local, and `declare global` / `declare module "…"` augment rather than declare.
+        const isDeclaration = statement.type !== "ImportDeclaration" && statement.type !== "TSImportEqualsDeclaration";
+
+        return isDeclaration && declaredNames(statement).length > 0 && statement.type !== "ExportNamedDeclaration" ? wrapInExport(statement) : statement;
+    });
+};
 
 /** `declare const name: typeof local`, exported, with every position taken from the specifier it replaces. */
 const aliasDeclaration = (name: string, local: string, specifier: t.ExportSpecifier): t.ProgramStatement => {
