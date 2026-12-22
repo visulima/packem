@@ -2340,6 +2340,35 @@ const resolveAllModuleExports = (moduleExportsMap: Map<string, ModuleExports>): 
     return exportsByModule;
 };
 
+/**
+ * The external modules a chunk star-exports for their types only: every `export * from` path leading to them,
+ * through any number of local modules, has a `type` somewhere on it.
+ */
+const collectTypeOnlyExportAllSources = (roots: string[], moduleExportsMap: Map<string, ModuleExports>): Set<string> => {
+    const typeOnlyBySource = new Map<string, boolean>();
+    const visited = new Set<string>();
+
+    const visit = (moduleId: string, isTypeOnlyPath: boolean): void => {
+        const key = `${String(isTypeOnlyPath)}\0${moduleId}`;
+
+        if (visited.has(key)) return;
+
+        visited.add(key);
+
+        for (const { rawSource, source, typeOnly } of moduleExportsMap.get(moduleId)?.exportAlls ?? []) {
+            if (source) {
+                visit(source, isTypeOnlyPath || typeOnly);
+            } else {
+                typeOnlyBySource.set(rawSource, (typeOnlyBySource.get(rawSource) ?? true) && (isTypeOnlyPath || typeOnly));
+            }
+        }
+    };
+
+    for (const root of roots) visit(root, false);
+
+    return new Set(Array.from(typeOnlyBySource).flatMap(([source, typeOnly]) => (typeOnly ? [source] : [])));
+};
+
 const collectChunkExportInfo = (
     chunk: RenderedChunk,
     moduleExportsMap: Map<string, ModuleExports>,
@@ -2347,7 +2376,7 @@ const collectChunkExportInfo = (
 ): ChunkExportInfo => {
     const roots = chunk.facadeModuleId && moduleExportsMap.has(chunk.facadeModuleId) ? [chunk.facadeModuleId] : chunk.moduleIds;
     const mergedExports = new Map<string, boolean>();
-    const typeOnlyExportAllSources = new Set<string>();
+    const typeOnlyExportAllSources = collectTypeOnlyExportAllSources(roots, moduleExportsMap);
 
     for (const root of roots) {
         const rootExports = exportsByModule.get(root);
@@ -2356,20 +2385,6 @@ const collectChunkExportInfo = (
             for (const [name, typeOnly] of rootExports) {
                 setExportTypeOnly(mergedExports, name, typeOnly);
             }
-        }
-
-        const moduleExports = moduleExportsMap.get(root);
-
-        if (!moduleExports) {
-            continue;
-        }
-
-        for (const exportAll of moduleExports.exportAlls) {
-            if (!exportAll.typeOnly || exportAll.source) {
-                continue;
-            }
-
-            typeOnlyExportAllSources.add(exportAll.rawSource);
         }
     }
 

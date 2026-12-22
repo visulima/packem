@@ -83,3 +83,29 @@ describe("declarations a .d.ts exports without saying so", () => {
         expect(code).not.toMatch(/export \{[^}]*\bItem\b/u);
     });
 });
+
+describe("type-only star re-exports of an external module", () => {
+    const external = ["some-package"];
+
+    it.each([
+        ["written in the re-exported file", "export * from './types';", "export type * from 'some-package';"],
+        ["written on the local re-export", "export type * from './types';", "export * from 'some-package';"],
+    ])("stay type-only when `type` is %s", async (_, index, types) => {
+        expect.assertions(1);
+
+        const { code } = await build({ "index.d.ts": index, "types.d.ts": types }, { external });
+
+        expect(code.trim()).toMatch(/^export type \* from ["']some-package["'];$/u);
+    });
+
+    it("export values when one path to the module does", async () => {
+        expect.assertions(1);
+
+        const { code } = await build(
+            { "index.d.ts": "export * from './types';\nexport * from 'some-package';", "types.d.ts": "export type * from 'some-package';" },
+            { external },
+        );
+
+        expect(code).not.toContain("export type *");
+    });
+});
