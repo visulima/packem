@@ -83,6 +83,7 @@ jobs:
                       #  bundler: "rollup"
             fail-fast: false
         runs-on: "${{ matrix.os }}"
+        timeout-minutes: 60
         env:
             NODE: "${{ matrix.node_version }}"
         steps:
@@ -223,9 +224,10 @@ jobs:
     test-required-check:
         needs: ["files-changed", "test"]
         name: "Check Test Run"
-        # This is necessary since a failed/skipped dependent job would cause this job to be skipped
-        if: "always() && (needs.test.result == 'success' || needs.test.result == 'skipped')"
+        # Must also run when a dependent job failed: a skipped required check counts as passed.
+        if: "always()"
         runs-on: "ubuntu-24.04"
+        timeout-minutes: 5
         steps:
             # If any jobs we depend on fail, we will fail since this is a required check
             # NOTE: A timeout is considered a failure
