@@ -71,8 +71,8 @@ catalogs:
     semantic-release: 25.0.9
   dev:
     "@arethetypeswrong/cli": ^0.18.5
-    "@babel/core": 8.1.5
-    "@babel/parser": 8.1.5
+    "@babel/core": 8.1.9
+    "@babel/parser": 8.1.9
     "@mozilla/readability": ^0.6.0
     "@oxc-parser/binding-linux-x64-gnu": 0.157.0
     "@oxc-project/types": 0.157.0
@@ -108,7 +108,7 @@ catalogs:
     typedoc: 0.28.20
     typedoc-plugin-rename-defaults: 0.7.3
   frontend:
-    "@babel/preset-react": ^8.0.1
+    "@babel/preset-react": ^8.1.5
     "@radix-ui/react-tooltip": ^1.4.4
     "@vue/language-core": 3.3.14
     babel-plugin-react-compiler: 1.0.0
@@ -148,7 +148,7 @@ catalogs:
     browserslist-config-anolilab: 10.0.0
   node:
     "@antfu/install-pkg": 2.1.0
-    "@babel/preset-env": 8.0.7
+    "@babel/preset-env": 8.1.5
     "@clack/prompts": 1.9.0
     cac: 7.1.1
     cross-env: ^10.1.0
@@ -164,7 +164,7 @@ catalogs:
     package-manager-detector: ^1.9.0
   prod:
     "@arethetypeswrong/core": ^0.18.5
-    "@babel/parser": 8.1.5
+    "@babel/parser": 8.1.9
     "@visulima/packem-share": 1.1.5
     audit-ci: ^7.1.1
     cjs-module-lexer: 2.3.0
@@ -234,7 +234,7 @@ catalogs:
     vitest: 5.1.2
   tsc:
     "@astrojs/ts-plugin": 1.11.0
-    "@babel/preset-typescript": ^8.0.7
+    "@babel/preset-typescript": ^8.1.8
     "@total-typescript/ts-reset": ^0.6.1
     "@ts-macro/tsc": 0.3.7
     "@volar/typescript": 2.4.33
