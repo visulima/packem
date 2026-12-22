@@ -69,32 +69,33 @@ export const isTS70Installed = (): boolean => {
     }
 };
 
-/** Resolves with whatever the process wrote to its piped streams, or `undefined` when it wrote nothing. */
-export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<string | undefined> =>
+/** Resolves with what the process wrote to each piped stream, or `undefined` when it wrote nothing. */
+export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<{ stderr: string; stdout: string } | undefined> =>
     await new Promise((resolve, reject) => {
         const child = spawn(...args);
 
         // Capture stdout and stderr when they aren't inherited so a non-zero exit can surface the
         // cause. tsgo prints type diagnostics on stdout, so both streams are needed. stdout must be
         // drained even when unused, or a piped child can block on a full pipe.
-        let output = "";
+        let stdout = "";
+        let stderr = "";
 
         child.stdout?.on("data", (chunk: Buffer | string) => {
-            output += chunk.toString();
+            stdout += chunk.toString();
         });
         child.stderr?.on("data", (chunk: Buffer | string) => {
-            output += chunk.toString();
+            stderr += chunk.toString();
         });
 
         child.on("close", (code, signal) => {
             if (code === 0) {
-                resolve(output || undefined);
+                resolve(stdout || stderr ? { stderr, stdout } : undefined);
 
                 return;
             }
 
             const reason = code === null ? `was terminated by signal ${String(signal)}` : `exited with code ${String(code)}`;
-            const details = `tsgo ${reason}${output.trim() ? `\n${output.trim()}` : ""}`;
+            const details = [`tsgo ${reason}`, stdout.trim(), stderr.trim()].filter(Boolean).join("\n");
 
             reject(new Error(details));
         });
@@ -230,8 +231,12 @@ export const runTsgo = async (
         const output = await spawnAsync(tsgo, args, { stdio: ["ignore", "pipe", "pipe"] });
 
         // What a successful run prints (`listFiles`, `traceResolution`, …) still belongs on the terminal.
-        if (output) {
-            process.stdout.write(output);
+        if (output?.stdout) {
+            process.stdout.write(output.stdout);
+        }
+
+        if (output?.stderr) {
+            process.stderr.write(output.stderr);
         }
     } catch (error) {
         // the caller never receives the directory on failure, so nothing else would remove it
