@@ -542,6 +542,20 @@ const createFakeJsPlugin = (
             renames: await renameHiddenBindings(program, namespaces, async (source) => (await this.resolve(source, id))?.id === id),
         };
 
+        // Generators map different lines of `export default <expression>`: oxc maps the declaration, tsc and tsgo only
+        // `export default _default`, which does not survive. A binding on an unmapped line takes that position.
+        const defaultReference = sourcemap ? findDefaultExportReference(program.body) : undefined;
+        const inputLineMappings = defaultReference ? this.getCombinedSourcemap().mappings.split(";") : [];
+        const mappedRange = (binding: t.Identifier): { end: number; start: number } | undefined => {
+            if (binding.name !== defaultReference?.name) return undefined;
+
+            const lines = code.slice(0, binding.start).split("\n");
+
+            return isColumnMapped(inputLineMappings[lines.length - 1], lines.at(-1)!.length)
+                ? undefined
+                : { end: defaultReference.end, start: defaultReference.start };
+        };
+
         for (const [i, statement] of program.body.entries()) {
             const setStatement = (statement_: t.ProgramStatement) => (program.body[i] = statement_);
 
@@ -788,7 +802,7 @@ const createFakeJsPlugin = (
                     b.VariableDeclarator({
                         id: b.ArrayPattern({
                             elements: bindings.map((binding) => {
-                                return { ...binding, typeAnnotation: null };
+                                return { ...binding, ...mappedRange(binding), typeAnnotation: null };
                             }),
                         }),
                         init: runtimeArrayNode,
@@ -1715,6 +1729,26 @@ const SOURCE_MAP_PRAGMA_RE = /^#\s*source(?:Mapping)?URL=/;
 
 const isSourceMapPragma = (comment: { value: string }): boolean => SOURCE_MAP_PRAGMA_RE.test(comment.value);
 
+const BASE64_DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/** Whether a line of source map mappings covers `column`: its first segment starts there or before. */
+const isColumnMapped = (lineMappings: string | undefined, column: number): boolean => {
+    if (!lineMappings) return false;
+
+    // The first field of the first segment is the column, as a base64 VLQ with the sign in the lowest bit.
+    let value = 0;
+
+    for (const [index, character] of [...lineMappings].entries()) {
+        const digit = BASE64_DIGITS.indexOf(character);
+
+        value += (digit % 32) * 32 ** index;
+
+        if (digit < 32) break;
+    }
+
+    return value / 2 <= column;
+};
+
 // Matches the `path="..."` (or single-quoted) attribute of a triple-slash reference directive.
 const REFERENCE_PATH_RE = /(\/\s*<reference\s(?:[^>]*\s)?path=)(["'])(.+?)\2/;
 
@@ -1978,6 +2012,20 @@ const isCjsDtsInputSyntax = (node: t.ProgramStatement): boolean =>
     node.type === "TSExportAssignment" || (node.type === "TSImportEqualsDeclaration" && node.moduleReference.type === "TSExternalModuleReference");
 
 // #region Export metadata
+
+/** The `a` of `export default a` or `export = a`. */
+const findDefaultExportReference = (nodes: t.ProgramStatement[]): t.IdentifierReference | undefined => {
+    for (const node of nodes) {
+        let reference: t.Node | undefined;
+
+        if (node.type === "ExportDefaultDeclaration") reference = node.declaration;
+        else if (node.type === "TSExportAssignment") reference = node.expression;
+
+        if (reference) return reference.type === "Identifier" ? (reference as t.IdentifierReference) : undefined;
+    }
+
+    return undefined;
+};
 
 const collectTypeOnlyLocals = (node: t.ProgramStatement, typeOnlyLocals: Set<string>): void => {
     if (node.type !== "ImportDeclaration") {

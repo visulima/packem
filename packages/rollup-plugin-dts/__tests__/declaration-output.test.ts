@@ -1,3 +1,4 @@
+import { SourceMapConsumer } from "@jridgewell/source-map";
 import { afterAll, describe, expect, it } from "vitest";
 
 import createFakeJsPlugin from "../src/fake-js.js";
@@ -193,5 +194,22 @@ describe("merged declarations", () => {
         expect(
             typeCheck({ "consumer.ts": "import { read } from './index';\nexport const values: [string, number, 1] = [read('a'), read(1), read.size];" }),
         ).toStrictEqual([]);
+    });
+});
+
+describe("declaration maps", () => {
+    it.each(["tsc", "oxc"] as const)("map the binding of a default-exported expression back to its source (%s)", async (generator) => {
+        expect.assertions(1);
+
+        const { assets, code } = await build(
+            { "index.ts": "const value: number = 1\n\n\nexport default (value + 1) as number" },
+            { plugin: { generator, sourcemap: true } },
+        );
+
+        const lines = code.split("\n");
+        const line = lines.findIndex((text) => text.startsWith("declare const _default"));
+        const consumer = new SourceMapConsumer(JSON.parse(assets["index.d.ts.map"]!));
+
+        expect(consumer.originalPositionFor({ column: lines[line]!.indexOf("_default"), line: line + 1 }).line).toBe(4);
     });
 });

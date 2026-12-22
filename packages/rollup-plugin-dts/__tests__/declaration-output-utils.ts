@@ -18,6 +18,8 @@ export interface BuildOptions {
 }
 
 export interface BuildResult {
+    /** Emitted assets (declaration maps), keyed by output file name. */
+    assets: Record<string, string>;
     /** Emitted chunks, keyed by output file name. */
     chunks: Record<string, string>;
     /** Every emitted declaration chunk, concatenated. */
@@ -101,13 +103,16 @@ export const build = async (files: Record<string, string>, options: BuildOptions
 
     const outputDirectory = path.join(directory, "out");
     const { output } = await bundle.generate({ dir: outputDirectory });
+    const assets: Record<string, string> = {};
     const chunks: Record<string, string> = {};
 
     for (const chunk of output) {
         if (chunk.type === "chunk") chunks[chunk.fileName] = chunk.code;
+        else assets[chunk.fileName] = String(chunk.source);
     }
 
     return {
+        assets,
         chunks,
         code: Object.values(chunks).join("\n"),
         typeCheck: (consumers) => typeCheckOutput(outputDirectory, chunks, consumers),
