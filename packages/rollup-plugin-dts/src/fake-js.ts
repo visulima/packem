@@ -412,14 +412,22 @@ const createFakeJsPlugin = (
             );
         }
 
-        const bareImports = program.body.flatMap((node) =>
-            (node.type === "ImportDeclaration" || (node.type === "ExportNamedDeclaration" && !node.declaration)) && node.source && node.specifiers.length === 0
-                ? [node.source.value]
-                : [],
-        );
+        // Both the written source and what it resolves to, as another plugin may give an external its own id.
+        const bareImports = await Promise.all(
+            program.body.map(async (node) => {
+                const isImport = node.type === "ImportDeclaration" || (node.type === "ExportNamedDeclaration" && !node.declaration);
 
-        if (bareImports.length > 0) {
-            bareImportsMap.set(id, bareImports);
+                if (!isImport || !node.source || node.specifiers.length > 0) return [];
+
+                const resolved = await this.resolve(node.source.value, id);
+
+                return resolved ? [node.source.value, resolved.id] : [node.source.value];
+            }),
+        );
+        const bareImportSources = bareImports.flat();
+
+        if (bareImportSources.length > 0) {
+            bareImportsMap.set(id, bareImportSources);
         } else {
             bareImportsMap.delete(id);
         }

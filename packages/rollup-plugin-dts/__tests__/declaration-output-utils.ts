@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { OutputOptions, RollupOptions } from "rollup";
+import type { OutputOptions, Plugin, RollupOptions } from "rollup";
 import { rollup } from "rollup";
 import ts from "typescript";
 
@@ -14,6 +14,8 @@ interface BuildOptions {
     entries?: string[];
     external?: RollupOptions["external"];
     plugin?: Options;
+    /** Plugins that run before the declaration plugins. */
+    plugins?: Plugin[];
 }
 
 interface BuildResult {
@@ -95,6 +97,7 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
             warnings.push(warning.message);
         },
         plugins: [
+            ...(options.plugins ?? []),
             dts({
                 cwd: directory,
                 tsconfig: path.join(directory, "tsconfig.json"),

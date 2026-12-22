@@ -5,6 +5,7 @@ import { build, removeProjects } from "./declaration-output-utils";
 const RE_FOO_EXPORTED = /export \{[^}]*\bFoo\b/u;
 const RE_ITEM_EXPORTED = /export \{[^}]*\bItem\b/u;
 const RE_ONLY_TYPE_STAR = /^export type \* from ["']some-package["'];$/u;
+const RE_REAL_PACKAGE_IMPORT = /import ["']real-package["'];/u;
 const RE_HTTP_IMPORT = /import ["']node:http["'];/u;
 const RE_NODE_BUILTIN = /^node:/u;
 
@@ -243,5 +244,25 @@ describe("a star re-export of a file with implicit exports", () => {
         const chunks = await regenerate({ preserveModules: true });
 
         expect(chunks).toHaveLength(2);
+    });
+});
+
+describe("a written bare import that another plugin resolves to an external id of its own", () => {
+    it("stays", async () => {
+        expect.assertions(1);
+
+        const { code } = await build(
+            { "index.ts": "import 'alias-package';\nexport const a = 1;" },
+            {
+                plugins: [
+                    {
+                        name: "rename-external",
+                        resolveId: { handler: (source) => (source === "alias-package" ? { external: true, id: "real-package" } : undefined), order: "pre" },
+                    },
+                ],
+            },
+        );
+
+        expect(code).toMatch(RE_REAL_PACKAGE_IMPORT);
     });
 });
