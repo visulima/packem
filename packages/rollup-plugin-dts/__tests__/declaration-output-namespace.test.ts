@@ -362,3 +362,32 @@ describe("generating a bundle twice", () => {
         expect(again.join("\n")).toBe(code);
     });
 });
+
+describe("blocks of one namespace", () => {
+    // `export {}`, which tsc writes itself, keeps the unmarked members of a block to that block.
+    const PRIVATE =
+        "export declare namespace N { export {}; interface Options { hidden: 1 } export interface Shared { s: 1 } export interface A { o: Options } }";
+
+    it("see the exported members of each other, not the private ones", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "dep.d.ts": "export interface Options { outer: 1 }\nexport interface Shared { outer: 1 }",
+            "index.d.ts": [
+                "import type { Options, Shared } from './dep';",
+                PRIVATE,
+                "export declare namespace N { export interface B { o: Options; s: Shared } }",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import type { N } from './index';",
+                    "export const a: N.A = { o: { hidden: 1 } };",
+                    "export const b: N.B = { o: { outer: 1 }, s: { s: 1 } };",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});

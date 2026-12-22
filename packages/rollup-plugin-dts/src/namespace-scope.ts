@@ -82,12 +82,36 @@ const declare = (scope: Scope, name: string, meanings: Meaning[]): void => {
     scope.set(name, new Set([...(scope.get(name) ?? []), ...meanings]));
 };
 
-/** The scopes each namespace block opens (two or more for `namespace A.B`). */
+/**
+ * Splits what a block declares into all of it and what the other blocks of the namespace see. An export list or
+ * `export =` ends the implicit export of the unmarked members.
+ */
+const blockScopes = (block: t.TSModuleBlock, shared: Scope): Scope => {
+    const own: Scope = new Map();
+    const isPrivateByDefault = block.body.some(
+        (statement) => statement.type === "TSExportAssignment" || (statement.type === "ExportNamedDeclaration" && !statement.declaration),
+    );
+
+    for (const statement of block.body) {
+        for (const [name, meanings] of declaredNames(statement)) {
+            declare(own, name, meanings);
+
+            if (!isPrivateByDefault || statement.type === "ExportNamedDeclaration") declare(shared, name, meanings);
+        }
+    }
+
+    return own;
+};
+
+/**
+ * The scopes each namespace block opens: what the blocks of each namespace on its path share (two or more levels for
+ * `namespace A.B`), then what the block declares itself.
+ */
 const collectNamespaceScopes = (statements: t.ProgramStatement[]): Map<t.Node, Scope[]> => {
     const byPath = new Map<string, Scope>();
     const byBlock = new Map<t.Node, Scope[]>();
 
-    const scopeAt = (path: string): Scope => {
+    const sharedScope = (path: string): Scope => {
         let scope = byPath.get(path);
 
         if (!scope) {
@@ -110,24 +134,16 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): Map<t.Node, S
         for (const [index, segment] of segments.entries()) {
             path += `.${segment}`;
 
-            const scope = scopeAt(path);
+            const scope = sharedScope(path);
 
             if (index < segments.length - 1) declare(scope, segments[index + 1], ["namespace", "value"]);
 
             chain.push(scope);
         }
 
-        if (!isGlobal) byBlock.set(node.body, chain);
+        if (!isGlobal) byBlock.set(node.body, [...chain, blockScopes(node.body, sharedScope(path))]);
 
-        const innermost = scopeAt(path);
-
-        for (const statement of node.body.body) {
-            if (!isGlobal) {
-                for (const [name, meanings] of declaredNames(statement)) declare(innermost, name, meanings);
-            }
-
-            visit(unwrapExport(statement), path);
-        }
+        for (const statement of node.body.body) visit(unwrapExport(statement), path);
     };
 
     for (const statement of statements) visit(unwrapExport(statement), "");
