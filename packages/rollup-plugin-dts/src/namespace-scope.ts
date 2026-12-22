@@ -170,6 +170,14 @@ const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
     return node.type === "Identifier" ? node : undefined;
 };
 
+/**
+ * The meaning the root of a reference is looked up in, from the meaning of the place it is written in. The left of a
+ * qualified name is a namespace, or for `typeof a.b` a value. The bundler may shorten `a.b` to `b`, so this has to be
+ * asked about the name as written and again about the name as rendered.
+ */
+const lookupMeaning = (node: t.Node, meaning: Meaning | "any"): Meaning | "any" =>
+    node.type !== "MemberExpression" || meaning === "value" ? meaning : "namespace";
+
 /** The child of a node that refers to a binding, rather than declaring or naming a member. */
 const referringChild = (node: t.Node): t.Node | null | undefined => {
     switch (node.type) {
@@ -299,4 +307,4 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
 };
 
 export type { Scope };
-export { collectNamespaceScopes, createScopeTracker, isDeclaredIn, rewriteNamespaceAliases, rootIdentifier };
+export { collectNamespaceScopes, createScopeTracker, isDeclaredIn, lookupMeaning, rewriteNamespaceAliases, rootIdentifier };

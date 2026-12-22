@@ -29,7 +29,7 @@ import createDefaultExportRange from "./default-export-mapping";
 import { explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Scope } from "./namespace-scope";
-import { collectNamespaceScopes, createScopeTracker, rewriteNamespaceAliases, rootIdentifier } from "./namespace-scope";
+import { collectNamespaceScopes, createScopeTracker, lookupMeaning, rewriteNamespaceAliases, rootIdentifier } from "./namespace-scope";
 import { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
@@ -1257,9 +1257,8 @@ const createFakeJsPlugin = (
 
             return (dependencies.body as t.ArrayExpression).elements.flatMap((dependency, index) => {
                 const reference = deps[index] && outerReferences.get(deps[index]);
-                const name = dependency && rootIdentifier(dependency)?.name;
 
-                return reference && name ? [{ name, reference }] : [];
+                return reference && dependency ? [{ node: dependency, reference }] : [];
             });
         });
 
@@ -1468,7 +1467,7 @@ const createFakeJsPlugin = (
 
                             const reference = TSEntityNameToRuntime(node.moduleReference);
 
-                            addReference(reference, reference.type === "Identifier" ? "any" : "namespace");
+                            addReference(reference, "any");
 
                             break;
                         }
@@ -1538,12 +1537,10 @@ const createFakeJsPlugin = (
             if (isThisExpression(node)) return;
 
             const root = rootIdentifier(node);
-            // The left of a qualified name is a namespace, or for `typeof a.b` a value.
-            const wanted = node.type === "MemberExpression" && meaning === "type" ? "namespace" : meaning;
 
-            if (root && scopes.declares(root.name, wanted)) return;
+            if (root && scopes.declares(root.name, lookupMeaning(node, meaning))) return;
 
-            addDependency(node, wanted);
+            addDependency(node, meaning);
         }
     }
 

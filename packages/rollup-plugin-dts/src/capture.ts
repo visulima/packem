@@ -9,25 +9,30 @@ import type * as t from "yuku-parser";
 
 import type { Meaning } from "./declarations";
 import type { Scope } from "./namespace-scope";
-import { isDeclaredIn } from "./namespace-scope";
+import { isDeclaredIn, lookupMeaning, rootIdentifier } from "./namespace-scope";
 
-/** Where a reference to an outer binding sits, and how it is looked up. */
+/** Where a reference to an outer binding sits, and what the place means. */
 interface OuterReference {
     meaning: Meaning | "any";
     /** The scopes around the reference, none of which declares the name it was written with. */
     scopes: Scope[];
 }
 
-/** A new name for each chunk binding that is hidden at one of its references. */
-const chooseCaptureRenames = (references: { name: string; reference: OuterReference }[], bindings: Set<string>): Map<string, string> => {
+/** A new name for each chunk binding that is hidden at one of its references, as the bundler rendered them. */
+const chooseCaptureRenames = (rendered: { node: t.Node; reference: OuterReference }[], bindings: Set<string>): Map<string, string> => {
+    const references = rendered.flatMap(({ node, reference }) => {
+        const name = rootIdentifier(node)?.name;
+
+        return name === undefined ? [] : [{ meaning: lookupMeaning(node, reference.meaning), name, scopes: reference.scopes }];
+    });
     const captured = new Set(
-        references.filter(({ name, reference }) => bindings.has(name) && isDeclaredIn(reference.scopes, name, reference.meaning)).map(({ name }) => name),
+        references.filter(({ meaning, name, scopes }) => bindings.has(name) && isDeclaredIn(scopes, name, meaning)).map(({ name }) => name),
     );
     const renames = new Map<string, string>();
 
     if (captured.size === 0) return renames;
 
-    const taken = new Set([...bindings, ...references.flatMap(({ name, reference }) => [name, ...reference.scopes.flatMap((scope) => [...scope.keys()])])]);
+    const taken = new Set([...bindings, ...references.flatMap(({ name, scopes }) => [name, ...scopes.flatMap((scope) => [...scope.keys()])])]);
 
     for (const name of captured) {
         let index = 1;

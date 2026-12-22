@@ -1,0 +1,100 @@
+import { afterAll, describe, expect, it } from "vitest";
+
+import { build, removeProjects } from "./declaration-output-utils";
+
+afterAll(removeProjects);
+
+const FOO = "export interface Foo { outer: 1 }";
+
+describe("a qualified reference the bundler shortens to a bare name", () => {
+    // The bundler turns `o.Foo` into `Foo`, which every kind of name in scope can then hide.
+    it.each(["tsc", "oxc"] as const)("is not hidden by a member or type parameter of that name (%s)", async (generator) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(
+            {
+                "index.ts": [
+                    "import * as types from './types';",
+                    "export namespace Api { export interface Options { inner: 1 } export interface Req { raw: types.Options; own: Options } }",
+                    "export class Store<Options> { constructor(public o: Options, public t: types.Options) {} }",
+                ].join("\n"),
+                "types.ts": "export interface Options { outer: 1 }",
+            },
+            { plugin: { generator } },
+        );
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { Api, Store } from './index';",
+                    "export const req: Api.Req = { raw: { outer: 1 }, own: { inner: 1 } };",
+                    "export const store = new Store<2>(2, { outer: 1 });",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+
+    it.each([
+        ["an `infer` name", "export type R<T> = T extends { s: infer Foo } ? [Foo, o.Foo] : never;", "export const r: R<{ s: 2 }> = [2, { outer: 1 }];"],
+        ["a mapped type key", "export type R<T> = { [Foo in keyof T]: o.Foo };", "export const r: R<{ a: 2 }> = { a: { outer: 1 } };"],
+        ["an interface type parameter", "export interface R<Foo> { f: o.Foo; g: Foo }", "export const r: R<2> = { f: { outer: 1 }, g: 2 };"],
+        ["a method type parameter", "export interface R { m<Foo>(x: Foo): o.Foo }", "declare const m: R;\nexport const r: 1 = m.m(2).outer;"],
+        [
+            "a namespace member, in heritage",
+            "export declare namespace M { interface Foo { inner: 1 } interface R extends o.Foo {} class C implements o.Foo { outer: 1 } }",
+            "export const r: M.R = { outer: 1 };",
+        ],
+    ])("is not hidden by %s", async (_, declaration, use) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "index.d.ts": `import * as o from './o';\n${declaration}`, "o.d.ts": FOO });
+        const name = declaration.includes("namespace M") ? "M" : "R";
+
+        expect(typeCheck({ "consumer.ts": `import type { ${name} } from './index';\n${use}` })).toStrictEqual([]);
+    });
+
+    it.each([
+        [
+            "the file itself",
+            { "index.d.ts": "import * as o from './index.js';\nexport interface Foo { outer: 1 }\nexport interface R<Foo> { f: o.Foo; g: Foo }" },
+        ],
+        [
+            "a namespace re-export",
+            {
+                "barrel.d.ts": "export * as o from './o';",
+                "index.d.ts": "import { o } from './barrel';\nexport interface R<Foo> { f: o.Foo; g: Foo }",
+                "o.d.ts": FOO,
+            },
+        ],
+    ])("is not hidden when the namespace is %s", async (_, files) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(files);
+
+        expect(typeCheck({ "consumer.ts": "import type { R } from './index';\nexport const r: R<2> = { f: { outer: 1 }, g: 2 };" })).toStrictEqual([]);
+    });
+
+    it("is not hidden when the target sits in a shared chunk", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(
+            {
+                "a.d.ts": "import * as o from './o';\nexport interface A<Foo> { f: o.Foo; g: Foo }",
+                "b.d.ts": "import * as o from './o';\nexport interface B<Foo> { f: o.Foo; g: Foo }",
+                "o.d.ts": FOO,
+            },
+            { entries: ["a.d.ts", "b.d.ts"] },
+        );
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import type { A } from './a';",
+                    "import type { B } from './b';",
+                    "export const a: A<2> = { f: { outer: 1 }, g: 2 };",
+                    "export const b: B<2> = { f: { outer: 1 }, g: 2 };",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});
