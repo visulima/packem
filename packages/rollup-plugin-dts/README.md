@@ -249,12 +249,7 @@ with the same object still shares. The caches keep a bounded number of programs
 together and drop the least recently used one beyond that, so alternating among
 more configurations only costs a rebuild.
 
-The `invalidateContextFile` API can be used to clear invalidated files from the context:
-
-```ts
-import { globalContext, invalidateContextFile } from "@visulima/rollup-plugin-dts/tsc";
-invalidateContextFile(globalContext, "src/foo.ts");
-```
+In watch mode, a changed file is dropped from these caches automatically.
 
 #### `emitJs`
 
