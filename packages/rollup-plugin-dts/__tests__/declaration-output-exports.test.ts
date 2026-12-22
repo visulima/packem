@@ -1,3 +1,4 @@
+import type { Plugin } from "rollup";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { build, removeProjects } from "./declaration-output-utils";
@@ -8,6 +9,7 @@ const RE_ONLY_TYPE_STAR = /^export type \* from ["']some-package["'];$/u;
 const RE_REAL_PACKAGE_IMPORT = /import ["']real-package["'];/u;
 const RE_HTTP_IMPORT = /import ["']node:http["'];/u;
 const RE_NODE_BUILTIN = /^node:/u;
+const RE_HIDDEN_EXPORTED = /export \{[^}]*\bhidden\b/u;
 
 afterAll(removeProjects);
 
@@ -264,5 +266,47 @@ describe("a written bare import that another plugin resolves to an external id o
         );
 
         expect(code).toMatch(RE_REAL_PACKAGE_IMPORT);
+    });
+});
+
+describe("`export * from` a file whose text another plugin supplies", () => {
+    const INDEX = "export * from './a';";
+    const IMPLICIT_A = "declare const hidden: 1;\nexport declare const shown: 2;";
+    const supply = (hook: "load" | "transform", code: string): Plugin => {
+        const handler = (id: string): string | undefined => (id.endsWith("a.d.ts") && !id.startsWith("\0") ? code : undefined);
+
+        return hook === "load" ? { load: handler, name: "supply" } : { name: "supply", transform: (_, id) => handler(id) };
+    };
+
+    it.each(["load", "transform"] as const)("passes on the exports the supplied text marks (%s hook)", async (hook) => {
+        expect.assertions(2);
+
+        const { code, typeCheck } = await build(
+            { "a.d.ts": IMPLICIT_A, "index.d.ts": INDEX },
+            { plugins: [supply(hook, `${IMPLICIT_A}\nexport declare const added: 3;`)] },
+        );
+
+        expect(code).not.toMatch(RE_HIDDEN_EXPORTED);
+        expect(typeCheck({ "consumer.ts": "import { shown, added } from './index';\nexport const values: [2, 3] = [shown, added];" })).toStrictEqual([]);
+    });
+
+    it.each(["load", "transform"] as const)("goes by the supplied text for what is implicit (%s hook)", async (hook) => {
+        expect.assertions(1);
+
+        const { code } = await build({ "a.d.ts": "export declare const shown: 2;", "index.d.ts": INDEX }, { plugins: [supply(hook, IMPLICIT_A)] });
+
+        expect(code).not.toMatch(RE_HIDDEN_EXPORTED);
+    });
+
+    it("finishes when two such files re-export each other", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "a.d.ts": "declare const hiddenA: 1;\nexport declare const a: 2;\nexport * from './b';",
+            "b.d.ts": "declare const hiddenB: 1;\nexport declare const b: 3;\nexport * from './a';",
+            "index.d.ts": "export * from './a';\nexport * from './b';",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { a, b } from './index';\nexport const values: [2, 3] = [a, b];" })).toStrictEqual([]);
     });
 });

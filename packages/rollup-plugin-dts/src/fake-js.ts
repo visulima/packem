@@ -26,7 +26,7 @@ import { chooseCaptureRenames, renameChunkBindings } from "./capture";
 import type { DeclarationMeaning, Meaning } from "./declarations";
 import { declarationMeaning, declaredNames, getIdFromTSEntityName, typeParametersOf } from "./declarations";
 import createDefaultExportRange from "./default-export-mapping";
-import { explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
+import { createViewCheck, explicitExportsMeta, explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { NamespaceScopes } from "./namespace-scope";
 import {
@@ -38,7 +38,7 @@ import {
     rewriteNamespaceAliases,
     rootIdentifier,
 } from "./namespace-scope";
-import { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
+import { exportImplicitDeclarations, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, isModuleStatement, loadReferencedScript, REFERENCE_PATH_RE } from "./reference-directives";
@@ -235,6 +235,16 @@ const createFakeJsPlugin = (
     // the chunk, so it is computed once per render and shared across all chunks
     // (reset in `renderStart` to stay correct in watch mode).
     let resolvedExportsByModule: Map<string, Map<string, boolean>> | undefined;
+    const needsExplicitView = createViewCheck();
+
+    /** The view of a specifier's explicit exports, when it points at a local declaration file that has implicit ones. */
+    const explicitViewOf = async (context: TransformPluginContext, source: t.StringLiteral, importer: string): Promise<string | undefined> => {
+        const target = await context.resolve(source.value, importer);
+
+        if (!target || target.external || !RE_DTS.test(target.id)) return undefined;
+
+        return (await needsExplicitView(context, importer, target)) ? explicitViewId(target.id) : undefined;
+    };
 
     return {
         generateBundle(_options, bundle) {
@@ -317,7 +327,7 @@ const createFakeJsPlugin = (
         async load(id) {
             if (!isExplicitViewId(id)) return undefined;
 
-            const { code, file } = await loadExplicitView(id);
+            const { code, file } = await loadExplicitView(this, id);
 
             this.addWatchFile(file);
 
@@ -435,6 +445,8 @@ const createFakeJsPlugin = (
         const scriptDeclarations = program.body.some((node) => isModuleStatement(node))
             ? []
             : program.body.flatMap((node) => declaredNames(node).map(([name]) => name));
+
+        const meta = explicitExportsMeta(program);
 
         exportImplicitDeclarations(program);
         await redirectImplicitStarExports(program, async (source) => explicitViewOf(this, source, id));
@@ -848,6 +860,7 @@ const createFakeJsPlugin = (
         return {
             code: result.code,
             map: (result.map ?? null) as SourceMapInput | null,
+            meta,
             ...(hasAugmentation && { moduleSideEffects: true }),
         };
     }
@@ -1991,24 +2004,6 @@ const expandRenamedShorthands = (declaration: t.Declaration): void => {
 
 const isTypeOnlyExport = (node: t.ExportNamedDeclaration, specifier: t.ExportSpecifier): boolean =>
     node.exportKind === "type" || specifier.exportKind === "type";
-
-/** The view of a specifier's explicit exports, when it points at a local declaration file that has implicit ones. */
-const explicitViewOf = async (context: TransformPluginContext, source: t.StringLiteral, importer: string): Promise<string | undefined> => {
-    const file = await resolveExportSource(context, source, importer);
-
-    if (!file || !RE_DTS.test(file)) return undefined;
-
-    let program: t.Program;
-
-    try {
-        ({ program } = parse(await readFile(file, "utf8"), { lang: "dts", sourceType: "module" }));
-    } catch {
-        // Generated declarations exist only in memory, and they mark what stays private with `export {}`.
-        return undefined;
-    }
-
-    return hasImplicitExports(program) ? explicitViewId(file) : undefined;
-};
 
 const RE_EXPORT_ASSIGNMENT = /^[\t ]*export[\t ]*=/m;
 
