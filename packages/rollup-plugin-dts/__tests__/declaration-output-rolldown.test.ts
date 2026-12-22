@@ -199,3 +199,25 @@ describe("names a type binds itself, under rolldown", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("a star re-export of a file with implicit exports, under rolldown", () => {
+    it.each([
+        ["a local declaration", "export interface Foo { local: 1 }"],
+        ["a named re-export", "export { Foo } from './b';"],
+    ])("is shadowed by %s of the same name", async (_, own) => {
+        expect.assertions(2);
+
+        const { typeCheck, warnings } = await buildWithRolldown(
+            {
+                "a.d.ts": "type Priv = 1;\nexport type Foo = 'star';\nexport type A = Priv;",
+                "b.d.ts": "export interface Foo { local: 1 }",
+                "index.d.ts": `${own}\nexport * from './a';`,
+            },
+            {},
+            ["index.d.ts"],
+        );
+
+        expect(warnings).toStrictEqual([]);
+        expect(typeCheck({ "consumer.ts": "import type { A, Foo } from './index';\nexport const values: [Foo, A] = [{ local: 1 }, 1];" })).toStrictEqual([]);
+    });
+});

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { RollupOptions } from "rollup";
+import type { OutputOptions, RollupOptions } from "rollup";
 import { rollup } from "rollup";
 import ts from "typescript";
 
@@ -22,7 +22,7 @@ interface BuildResult {
     /** Every emitted declaration chunk, concatenated. */
     code: string;
     /** Generates from the same bundle again and returns the declaration chunks. */
-    regenerate: () => Promise<string[]>;
+    regenerate: (output?: OutputOptions) => Promise<string[]>;
 
     /**
      * Type-checks the emitted declarations, together with the given consumer files (paths relative to the
@@ -117,8 +117,8 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
     return {
         assets,
         code: Object.values(chunks).join("\n"),
-        regenerate: async () => {
-            const again = await bundle.generate({ dir: outputDirectory });
+        regenerate: async (overrides) => {
+            const again = await bundle.generate({ dir: outputDirectory, ...overrides });
 
             return again.output.flatMap((chunk) => (chunk.type === "chunk" ? [chunk.code] : []));
         },

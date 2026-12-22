@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { build, removeProjects } from "./declaration-output-utils";
 
+const RE_FOO_EXPORTED = /export \{[^}]*\bFoo\b/u;
 const RE_ITEM_EXPORTED = /export \{[^}]*\bItem\b/u;
 const RE_ONLY_TYPE_STAR = /^export type \* from ["']some-package["'];$/u;
 const RE_HTTP_IMPORT = /import ["']node:http["'];/u;
@@ -192,5 +193,55 @@ describe("imports of external modules", () => {
         );
 
         expect(code).toMatch(RE_HTTP_IMPORT);
+    });
+});
+
+describe("a star re-export of a file with implicit exports", () => {
+    const IMPLICIT = "type Priv = 1;\nexport type Foo = 'star';\nexport type A = Priv;";
+
+    it.each([
+        ["a local declaration", "export interface Foo { local: 1 }"],
+        ["a named re-export", "export { Foo } from './b';"],
+    ])("is shadowed by %s of the same name", async (_, own) => {
+        expect.assertions(2);
+
+        const { typeCheck, warnings } = await build({
+            "a.d.ts": IMPLICIT,
+            "b.d.ts": "export interface Foo { local: 1 }",
+            "index.d.ts": `${own}\nexport * from './a';`,
+        });
+
+        expect(warnings).toStrictEqual([]);
+        expect(typeCheck({ "consumer.ts": "import type { A, Foo } from './index';\nexport const values: [Foo, A] = [{ local: 1 }, 1];" })).toStrictEqual([]);
+    });
+
+    it("is ambiguous like any other when two files export the name", async () => {
+        expect.assertions(1);
+
+        const { code } = await build({
+            "a.d.ts": IMPLICIT,
+            "b.d.ts": "export interface Foo { local: 1 }",
+            "index.d.ts": "export * from './a';\nexport * from './b';",
+        });
+
+        expect(code).not.toMatch(RE_FOO_EXPORTED);
+    });
+
+    it("leaves no trace in declaration maps", async () => {
+        expect.assertions(2);
+
+        const { assets } = await build({ "a.d.ts": IMPLICIT, "index.d.ts": "export * from './a';" }, { plugin: { sourcemap: true } });
+
+        expect(Object.keys(assets)).toContain("index.d.ts.map");
+        expect(assets["index.d.ts.map"]).not.toContain("dts-explicit");
+    });
+
+    it("adds no chunk when modules are preserved", async () => {
+        expect.assertions(1);
+
+        const { regenerate } = await build({ "a.d.ts": IMPLICIT, "index.d.ts": "export * from './a';" });
+        const chunks = await regenerate({ preserveModules: true });
+
+        expect(chunks).toHaveLength(2);
     });
 });

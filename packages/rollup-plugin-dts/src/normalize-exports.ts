@@ -63,29 +63,17 @@ const exportImplicitDeclarations = (program: t.Program): void => {
     program.body = program.body.map((statement) => (implicit.has(statement) ? wrapInExport(statement) : statement));
 };
 
-/**
- * Implicit exports are there to be imported by name. Passed on by `export * from`, one could collide with a sibling
- * file's explicit export of that name, and the bundler would drop both. So a star of a file that has any lists its
- * explicit exports instead. `readModule` returns the parsed file, when the source is a declaration file on disk.
- */
-const narrowImplicitStarExports = async (program: t.Program, readModule: (source: string) => Promise<t.Program | undefined>): Promise<void> => {
-    program.body = await Promise.all(
+const hasImplicitExports = (program: t.Program): boolean => implicitExports(program).size > 0;
+
+/** Points each `export * from` of a file with implicit exports at the view of its explicit ones. */
+const redirectImplicitStarExports = async (program: t.Program, viewOf: (source: string) => Promise<string | undefined>): Promise<void> => {
+    await Promise.all(
         program.body.map(async (statement) => {
-            if (statement.type !== "ExportAllDeclaration" || statement.exported) return statement;
+            if (statement.type !== "ExportAllDeclaration" || statement.exported) return;
 
-            const target = await readModule(statement.source.value);
+            const view = await viewOf(statement.source.value);
 
-            if (!target || implicitExports(target).size === 0) return statement;
-
-            const names = new Set(target.body.flatMap((node) => (node.type === "ExportNamedDeclaration" ? declaredNames(node).map(([name]) => name) : [])));
-
-            return b.ExportNamedDeclaration({
-                attributes: [],
-                declaration: null,
-                exportKind: statement.exportKind,
-                source: statement.source,
-                specifiers: Array.from(names, (name) => b.ExportSpecifier({ exported: b.Identifier({ name }), local: b.Identifier({ name }) })),
-            });
+            if (view !== undefined) statement.source = { ...statement.source, raw: JSON.stringify(view), value: view };
         }),
     );
 };
@@ -144,4 +132,4 @@ const mergeAliasedValueExports = (program: t.Program): void => {
     program.body.push(...aliases);
 };
 
-export { exportImplicitDeclarations, mergeAliasedValueExports, narrowImplicitStarExports };
+export { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports };

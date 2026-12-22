@@ -25,10 +25,11 @@ import { parse } from "yuku-parser";
 
 import type { OuterReference } from "./capture";
 import { chooseCaptureRenames, renameChunkBindings } from "./capture";
+import { explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
 import { collectNamespaceScopes, createScopeTracker, declaredNames, rewriteNamespaceAliases, rootIdentifier } from "./namespace-scope";
-import { exportImplicitDeclarations, mergeAliasedValueExports, narrowImplicitStarExports } from "./normalize-exports";
+import { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, isModuleStatement, loadReferencedScript } from "./reference-directives";
@@ -306,6 +307,16 @@ const createFakeJsPlugin = (
             }
         },
 
+        async load(id) {
+            if (!isExplicitViewId(id)) return undefined;
+
+            const { code, file } = await loadExplicitView(id);
+
+            this.addWatchFile(file);
+
+            return { code, map: { mappings: "" } };
+        },
+
         name: "rollup-plugin-dts:fake-js",
 
         outputOptions(options) {
@@ -356,6 +367,10 @@ const createFakeJsPlugin = (
             resolvedExportsByModule = undefined;
             scriptPlacements = undefined;
             emittedScriptFiles.clear();
+        },
+
+        resolveId(source) {
+            return isExplicitViewId(source) ? { id: source } : undefined;
         },
 
         async transform(code: string, id: string) {
@@ -421,7 +436,7 @@ const createFakeJsPlugin = (
         }
 
         exportImplicitDeclarations(program);
-        await narrowImplicitStarExports(program, async (source) => readDeclarationModule(this, source, id));
+        await redirectImplicitStarExports(program, async (source) => explicitViewOf(this, source, id));
         mergeAliasedValueExports(program);
 
         // Collect export metadata up-front (before the loop below rewrites
@@ -2024,18 +2039,22 @@ const collectDeclarationNames = (node: t.Node): string[] => {
 const isTypeOnlyExport = (node: t.ExportNamedDeclaration, specifier: t.ExportSpecifier): boolean =>
     node.exportKind === "type" || specifier.exportKind === "type";
 
-/** The parsed file a specifier points at, when that is a local declaration file on disk. */
-const readDeclarationModule = async (context: TransformPluginContext, source: string, importer: string): Promise<t.Program | undefined> => {
+/** The view of a specifier's explicit exports, when it points at a local declaration file that has implicit ones. */
+const explicitViewOf = async (context: TransformPluginContext, source: string, importer: string): Promise<string | undefined> => {
     const resolved = await context.resolve(source, importer);
 
     if (!resolved || resolved.external || !RE_DTS.test(resolved.id)) return undefined;
 
+    let program: t.Program;
+
     try {
-        return parse(await readFile(resolved.id, "utf8"), { lang: "dts", sourceType: "module" }).program;
+        ({ program } = parse(await readFile(resolved.id, "utf8"), { lang: "dts", sourceType: "module" }));
     } catch {
         // Generated declarations exist only in memory, and they mark what stays private with `export {}`.
         return undefined;
     }
+
+    return hasImplicitExports(program) ? explicitViewId(resolved.id) : undefined;
 };
 
 const RE_EXPORT_ASSIGNMENT = /^[\t ]*export[\t ]*=/m;

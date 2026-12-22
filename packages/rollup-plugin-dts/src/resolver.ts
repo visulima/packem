@@ -5,6 +5,7 @@ import path from "node:path";
 import { ResolverFactory } from "oxc-resolver";
 import type { Plugin, ResolvedId } from "rollup";
 
+import { isExplicitViewId } from "./explicit-view";
 import { filenameJsToDts, filenameToDts, RE_CSS, RE_DTS, RE_JS, RE_JSON, RE_NODE_MODULES, RE_TS, RE_VUE } from "./filename";
 import type { OptionsResolved } from "./options";
 
@@ -79,8 +80,8 @@ const createDtsResolvePlugin = ({
 
         resolveId: {
             async handler(id, importer, options) {
-                // Guard: Only operate on imports inside .d.ts files
-                if (!importer || !RE_DTS.test(importer)) {
+                // Guard: Only operate on imports inside .d.ts files. A view of explicit exports is the plugin's own.
+                if (!importer || !RE_DTS.test(importer) || isExplicitViewId(id)) {
                     return;
                 }
 
