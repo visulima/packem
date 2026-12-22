@@ -1345,7 +1345,8 @@ const createFakeJsPlugin = (
     function restoreGlobalTypeofName(original: Dependency, transformed: t.Node): boolean {
         const operand = typeofOperands.get(original);
 
-        if (!operand || transformed.type !== "Identifier" || transformed.name === operand.name) return false;
+        // Even where the bundler kept the name: the capture renames come after this, and must leave a global alone.
+        if (!operand || transformed.type !== "Identifier") return false;
 
         const imported = moduleExportsMap.get(operand.moduleId)?.imports.get(operand.name);
         const isGlobal = Boolean(imported?.source && resolveExportMeaning(moduleExportsMap, imported.source, imported.imported, new Set()) === "type");

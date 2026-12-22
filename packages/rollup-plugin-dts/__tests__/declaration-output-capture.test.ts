@@ -457,3 +457,23 @@ describe("a renamed type and value of one name", () => {
         expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
     });
 });
+
+describe("`typeof` of a global next to an imported type of its name", () => {
+    const TYPES = "export interface console { mine: 1 }";
+    const HIDING = "export declare namespace N { interface console { inner: 1 } interface R { a: types.console } }";
+    const CONSUMER = "import { a, N } from './index';\nexport const log: (message: string) => void = a.log;\nexport const r: N.R = { a: { mine: 1 } };";
+
+    it.each([
+        ["a constant", "export declare const a: typeof console;"],
+        ["a merged declaration", "export interface a { extra?: 1 }\nexport declare const a: typeof console;"],
+    ])("keeps naming the global when the import is renamed (%s)", async (_, declaration) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": `import type { console } from './types';\nimport * as types from './types';\n${declaration}\nexport declare const b: console;\n${HIDING}`,
+            "types.d.ts": TYPES,
+        });
+
+        expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+    });
+});
