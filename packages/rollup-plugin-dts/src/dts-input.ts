@@ -1,6 +1,6 @@
 import type { Plugin } from "rollup";
 
-import { RE_DTS, replaceTemplateName, resolveTemplateFunction } from "./filename";
+import { dtsEntryFileName, RE_DTS, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { OptionsResolved } from "./options";
 
 const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "entry" | "sideEffects">): Plugin => {
@@ -40,14 +40,19 @@ const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "ent
 
                     if (entryFileNames) {
                         const nameTemplate = resolveTemplateFunction(entryFileNames, chunk);
+                        // The chunk of `index.d.ts` is named `index.d`, so drop that `.d` before filling in a template
+                        // that brings its own declaration extension.
+                        const name = chunk.name.endsWith(".d") ? chunk.name.slice(0, -2) : chunk.name;
 
-                        const renderedName = replaceTemplateName(nameTemplate, chunk.name);
+                        // `[name]` is filled in first: left to rollup, it would put `index.d` back into a JavaScript template.
+                        const dtsName = dtsEntryFileName(replaceTemplateName(nameTemplate, name), name, false);
 
-                        if (RE_DTS.test(renderedName)) {
-                            return nameTemplate;
+                        if (dtsName !== undefined) {
+                            return dtsName;
                         }
 
-                        const renderedNameWithD = replaceTemplateName(nameTemplate, `${chunk.name}.d`);
+                        // `[name].ts` and `[name].mts` only lack the `.d` in front of their extension.
+                        const renderedNameWithD = replaceTemplateName(nameTemplate, `${name}.d`);
 
                         if (RE_DTS.test(renderedNameWithD)) {
                             return renderedNameWithD;

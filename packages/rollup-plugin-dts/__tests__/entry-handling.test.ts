@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Options } from "../src/index.js";
 import { dts } from "../src/index.js";
 
+const RE_HASHED_DECLARATION = /^index-[\w-]+\.d\.mts$/u;
+
 const temporaryDirectories: string[] = [];
 
 const createProject = async (files: Record<string, string>): Promise<string> => {
@@ -145,6 +147,34 @@ describe("entry handling", () => {
 
             expect([...chunks.keys()].toSorted((left, right) => left.localeCompare(right))).toStrictEqual(["index.d.ts", "other.d.ts"]);
             expect(chunks.get("index.d.ts")?.code).toContain("declare function make(): string;");
+        });
+    });
+
+    describe("entryFileNames for declaration inputs", () => {
+        it.each([
+            ["[name].d.ts", "index.d.ts"],
+            ["[name].d.mts", "index.d.mts"],
+            ["types/[name].d.cts", "types/index.d.cts"],
+            ["[name].ts", "index.d.ts"],
+            ["[name].mts", "index.d.mts"],
+            ["[name].mjs", "index.d.mts"],
+            ["[name].cjs", "index.d.cts"],
+        ])("writes %s as %s", async (entryFileNames, expected) => {
+            expect.assertions(1);
+
+            const directory = await createProject({ "index.d.ts": "export declare const a: number" });
+            const chunks = await buildChunks(directory, ["index.d.ts"], { dtsInput: true }, {}, { entryFileNames });
+
+            expect([...chunks.keys()]).toStrictEqual([expected]);
+        });
+
+        it("writes a hashed JavaScript template as a declaration file without a doubled .d", async () => {
+            expect.assertions(1);
+
+            const directory = await createProject({ "index.d.ts": "export declare const a: number" });
+            const chunks = await buildChunks(directory, ["index.d.ts"], { dtsInput: true }, {}, { entryFileNames: "[name]-[hash].mjs" });
+
+            expect([...chunks.keys()]).toStrictEqual([expect.stringMatching(RE_HASHED_DECLARATION)]);
         });
     });
 });
