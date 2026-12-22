@@ -98,3 +98,62 @@ describe("a qualified reference the bundler shortens to a bare name", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("a use of an alias declared in a namespace", () => {
+    const INNER = "namespace Inner { interface Foo { inner: 1 } interface U { a: Alias; b: Foo } }";
+
+    it.each([
+        [
+            "a type parameter",
+            "export declare namespace N { export import Alias = o.Foo; interface Box<Foo> { a: Alias; b: Foo } }",
+            "import type { N } from './index';\nexport const b: N.Box<2> = { a: { outer: 1 }, b: 2 };",
+        ],
+        [
+            "a type parameter in another block",
+            "export declare namespace N { export import Alias = o.Foo; }\nexport declare namespace N { interface Box<Foo> { a: Alias; b: Foo } }",
+            "import type { N } from './index';\nexport const b: N.Box<2> = { a: { outer: 1 }, b: 2 };",
+        ],
+        [
+            "a member",
+            "export declare namespace N { export import Alias = o.Foo; interface Foo { inner: 1 } interface U { a: Alias; b: Foo } }",
+            "import type { N } from './index';\nexport const u: N.U = { a: { outer: 1 }, b: { inner: 1 } };\nexport const a: N.Alias = { outer: 1 };",
+        ],
+        [
+            "a member of a nested namespace",
+            `export declare namespace N { export import Alias = o.Foo; ${INNER} }`,
+            "import type { N } from './index';\nexport const u: N.Inner.U = { a: { outer: 1 }, b: { inner: 1 } };\nexport const a: N.Alias = { outer: 1 };",
+        ],
+        [
+            "a type parameter, through a chain of private aliases",
+            "export declare namespace N { import First = o.Foo; import Second = First; export interface Box<Foo> { a: Second; b: Foo } }",
+            "import type { N } from './index';\nexport const b: N.Box<2> = { a: { outer: 1 }, b: 2 };",
+        ],
+        [
+            "a type parameter, with the alias qualified further",
+            "export declare namespace N { import D = o.Deep; export interface Box<Deep> { a: D.Inner; b: Deep } }",
+            "import type { N } from './index';\nexport const b: N.Box<2> = { a: { deep: 1 }, b: 2 };",
+        ],
+    ])("is not hidden by %s", async (_, declaration, consumer) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": `import * as o from './o';\n${declaration}`,
+            "o.d.ts": `${FOO}\nexport declare namespace Deep { interface Inner { deep: 1 } }`,
+        });
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+});
+
+describe("a private alias that an export list names", () => {
+    it("is exported as what it stands for", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "import * as o from './o';\nexport declare namespace N { import w = o.value; export { w as listed }; }",
+            "o.d.ts": "export declare const value: 2;",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const listed: 2 = N.listed;" })).toStrictEqual([]);
+    });
+});

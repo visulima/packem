@@ -28,8 +28,8 @@ import { declarationMeaning, declaredNames, getIdFromTSEntityName, typeParameter
 import createDefaultExportRange from "./default-export-mapping";
 import { explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
-import type { Scope } from "./namespace-scope";
-import { collectNamespaceScopes, createScopeTracker, lookupMeaning, rewriteNamespaceAliases, rootIdentifier } from "./namespace-scope";
+import type { NamespaceScopes } from "./namespace-scope";
+import { collectNamespaceScopes, createScopeTracker, lookupMeaning, removePrivateAliases, rewriteNamespaceAliases, rootIdentifier } from "./namespace-scope";
 import { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
@@ -524,6 +524,8 @@ const createFakeJsPlugin = (
         }
 
         const namespaces = collectNamespaceScopes(program.body);
+
+        removePrivateAliases(namespaces);
 
         const defaultExportRange = sourcemap ? createDefaultExportRange(program.body, code, () => this.getCombinedSourcemap().mappings) : undefined;
 
@@ -1377,7 +1379,7 @@ const createFakeJsPlugin = (
         // Module-scoped cache (keyed by import specifier, shared across all declarations of the
         // same module/importer) so `context.resolve` for `import("x").T` runs once per specifier.
         preserveImportTypeCache: Map<string, boolean>,
-        namespaces: Map<t.Node, Scope[]>,
+        namespaces: NamespaceScopes,
     ): Promise<Dependency[]> {
         const dependencies = new Set<Dependency>();
         const seen = new Set<t.Node>();
@@ -1416,7 +1418,8 @@ const createFakeJsPlugin = (
 
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
-                        if (specifier.type !== "ExportSpecifier") continue;
+                        // A name declared around the export list is exported as it is, an alias too.
+                        if (specifier.type !== "ExportSpecifier" || scopes.declares(nameOf(specifier.local), "any")) continue;
 
                         // Renaming the local reference must not rename the export, and the two can be one node.
                         if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
@@ -1537,10 +1540,36 @@ const createFakeJsPlugin = (
             if (isThisExpression(node)) return;
 
             const root = rootIdentifier(node);
+            const wanted = lookupMeaning(node, meaning);
+            const target = root && scopes.outwardAlias(root.name, wanted);
 
-            if (root && scopes.declares(root.name, lookupMeaning(node, meaning))) return;
+            if (target) addAliasUse(node, target, meaning);
+            else if (!root || !scopes.declares(root.name, wanted)) addDependency(node, meaning);
+        }
 
-            addDependency(node, meaning);
+        // A use of an alias is a reference to what it stands for, so it is linked, renamed and checked like any other.
+        function addAliasUse(node: Dependency, [first, ...properties]: string[], meaning: Meaning | "any") {
+            // What follows the alias in `alias.more` stays.
+            const reference = structuredClone(node);
+            const root = rootIdentifier(reference)!;
+            const { end, start } = root;
+            let entity: t.Expression = b.Identifier({ end, name: first, start });
+
+            for (const property of properties) {
+                entity = b.MemberExpression({
+                    computed: false,
+                    end,
+                    object: entity,
+                    optional: false,
+                    property: b.Identifier({ end, name: property, start }),
+                    start,
+                });
+            }
+
+            overwriteNode(root, entity);
+
+            reference.replace = (rendered) => overwriteNode(node, rendered);
+            addDependency(reference, meaning);
         }
     }
 
