@@ -242,9 +242,63 @@ const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
     return node.type === "Identifier" ? node : undefined;
 };
 
+/** The child of a node that refers to a binding, rather than declaring or naming a member. */
+const referringChild = (node: t.Node): t.Node | null | undefined => {
+    switch (node.type) {
+        case "ClassDeclaration": {
+            return node.superClass;
+        }
+        case "MemberExpression": {
+            return node.object;
+        }
+        case "TSClassImplements":
+        case "TSInterfaceHeritage": {
+            return node.expression;
+        }
+        case "TSImportEqualsDeclaration": {
+            return node.moduleReference;
+        }
+        case "TSQualifiedName": {
+            return node.left;
+        }
+        case "TSTypeQuery": {
+            return node.exprName;
+        }
+        case "TSTypeReference": {
+            return node.typeName;
+        }
+        case "VariableDeclarator": {
+            return node.init;
+        }
+        default: {
+            return undefined;
+        }
+    }
+};
+
+/** Points the references of a block at what each alias stands for, unless something nested declares the name. */
+const replaceAliasReferences = (block: t.TSModuleBlock, aliases: Map<string, string>, namespaceScopes: Map<t.Node, Scope[]>): void => {
+    for (const statement of block.body) {
+        const scopes = createScopeTracker(namespaceScopes);
+
+        walk(statement, {
+            enter(node, context) {
+                scopes.enter(node, context.parent);
+            },
+            leave(node, context) {
+                if (node.type === "Identifier" && context.parent && referringChild(context.parent) === node && !scopes.declares(node.name, "any")) {
+                    node.name = aliases.get(node.name) ?? node.name;
+                }
+
+                scopes.leave(node);
+            },
+        });
+    }
+};
+
 /**
- * `export import x = y` needs `y` to be a namespace or an import. Bundling can turn it into a plain local
- * declaration, so those aliases become `export { y as x }`, which re-exports whatever `y` is.
+ * `import x = y` needs `y` to be a namespace or an import. Bundling can turn it into a plain local declaration, so
+ * such an alias is dropped, its references name `y`, and an exported one becomes `export { y as x }`.
  */
 const rewriteNamespaceAliases = (program: t.Program): void => {
     const meanings: Scope = new Map();
@@ -253,35 +307,67 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
         for (const [name, spaces] of declaredNames(statement)) declare(meanings, name, spaces);
     }
 
+    const namespaceScopes = collectNamespaceScopes(program.body);
+    // Exported aliases are seen by every block of the namespace, which share a scope; the others by their block.
+    const aliasesByScope = new Map<Scope, Map<string, string>>();
+    const blocks: { block: t.TSModuleBlock; chain: Scope[] }[] = [];
+
+    const addAlias = (scope: Scope, alias: t.TSImportEqualsDeclaration, target: string): void => {
+        aliasesByScope.set(scope, (aliasesByScope.get(scope) ?? new Map<string, string>()).set(alias.id.name, target));
+    };
+
     walk(program, {
         TSModuleBlock(block) {
-            const body = block.body.map((statement): (typeof block.body)[number] => {
-                const alias = statement.type === "ExportNamedDeclaration" ? statement.declaration : undefined;
+            const chain = namespaceScopes.get(block);
 
-                if (alias?.type !== "TSImportEqualsDeclaration" || alias.moduleReference.type !== "Identifier") return statement;
+            if (!chain) return;
 
-                const target = meanings.get(alias.moduleReference.name);
+            blocks.push({ block, chain });
 
-                if (!target || target.has("namespace")) return statement;
+            const body = block.body.flatMap((statement): typeof block.body => {
+                const isExported = statement.type === "ExportNamedDeclaration";
+                const alias = isExported ? statement.declaration : statement;
 
-                return b.ExportNamedDeclaration({
-                    attributes: [],
-                    declaration: null,
-                    source: null,
-                    specifiers: [b.ExportSpecifier({ exported: alias.id, local: alias.moduleReference })],
-                });
+                if (alias?.type !== "TSImportEqualsDeclaration" || alias.moduleReference.type !== "Identifier") return [statement];
+
+                const target = alias.moduleReference.name;
+
+                if (meanings.get(target)?.has("namespace") !== false) return [statement];
+
+                const scope = chain.at(isExported ? -2 : -1);
+
+                if (scope) addAlias(scope, alias, target);
+
+                if (!isExported) return [];
+
+                return [
+                    b.ExportNamedDeclaration({
+                        attributes: [],
+                        declaration: null,
+                        source: null,
+                        specifiers: [b.ExportSpecifier({ exported: alias.id, local: alias.moduleReference })],
+                    }),
+                ];
             });
 
-            if (body.every((statement, index) => statement === block.body[index])) return;
-
             // An export statement ends the implicit export of the other members, so they need the modifier.
-            block.body = body.map((statement) =>
-                statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
-                    ? statement
-                    : b.ExportNamedDeclaration({ attributes: [], declaration: statement as t.Declaration, source: null, specifiers: [] }),
-            );
+            const hasNewExportList = block.body.some((statement) => statement.type === "ExportNamedDeclaration" && !body.includes(statement));
+
+            block.body = hasNewExportList
+                ? body.map((statement) =>
+                      statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
+                          ? statement
+                          : b.ExportNamedDeclaration({ attributes: [], declaration: statement as t.Declaration, source: null, specifiers: [] }),
+                  )
+                : body;
         },
     });
+
+    for (const { block, chain } of blocks) {
+        const aliases = new Map(chain.flatMap((scope) => [...(aliasesByScope.get(scope) ?? [])]));
+
+        if (aliases.size > 0) replaceAliasReferences(block, aliases, namespaceScopes);
+    }
 };
 
 export type { Meaning, Scope };

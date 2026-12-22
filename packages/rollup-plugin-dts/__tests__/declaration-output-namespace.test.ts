@@ -391,3 +391,28 @@ describe("blocks of one namespace", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("an alias of a declaration inside a namespace", () => {
+    const consumer = [
+        "import { N } from './index';",
+        "export const y: N.Y = { y: { a: 1 }, z: 1 };",
+        "export const later: [N.Later, 1, 1] = [{ a: 1 }, N.z, N.K2];",
+    ].join("\n");
+
+    it("stays usable by name in every block that sees it", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "import type { K } from './k';",
+                "import { value } from './k';",
+                "import * as O from './k';",
+                "export declare namespace N { export import T = K; export import K2 = value; export interface Y { y: T; z: typeof K2 } }",
+                "export declare namespace N { export type Later = T; import Private = O.value; export const z: typeof Private; }",
+            ].join("\n"),
+            "k.d.ts": "export interface K { a: 1 }\nexport declare const value: 1;",
+        });
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+});
