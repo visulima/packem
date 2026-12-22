@@ -9,7 +9,7 @@ import ts from "typescript";
 import { dts } from "../src/index.js";
 import type { Options } from "../src/options.js";
 
-export interface BuildOptions {
+interface BuildOptions {
     /** Entry files, relative to the project. Defaults to `index.ts`, else `index.d.ts`. */
     entries?: string[];
     external?: RollupOptions["external"];
@@ -17,13 +17,14 @@ export interface BuildOptions {
     treeshake?: RollupOptions["treeshake"];
 }
 
-export interface BuildResult {
+interface BuildResult {
     /** Emitted assets (declaration maps), keyed by output file name. */
     assets: Record<string, string>;
     /** Emitted chunks, keyed by output file name. */
     chunks: Record<string, string>;
     /** Every emitted declaration chunk, concatenated. */
     code: string;
+
     /**
      * Type-checks the emitted declarations, together with the given consumer files (paths relative to the
      * output directory), and returns the diagnostics.
@@ -38,8 +39,10 @@ const TSCONFIG = JSON.stringify({
 
 const directories: string[] = [];
 
-export const removeProjects = (): void => {
-    for (const directory of directories.splice(0)) rmSync(directory, { force: true, recursive: true });
+const removeProjects = (): void => {
+    for (const directory of directories) rmSync(directory, { force: true, recursive: true });
+
+    directories.length = 0;
 };
 
 const writeFiles = (root: string, files: Record<string, string>): string[] =>
@@ -52,7 +55,7 @@ const writeFiles = (root: string, files: Record<string, string>): string[] =>
         return target;
     });
 
-export const createProject = (files: Record<string, string>): string => {
+const createProject = (files: Record<string, string>): string => {
     const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "dts-output-")));
 
     directories.push(directory);
@@ -73,14 +76,14 @@ const typeCheckFiles = (roots: string[]): string[] => {
 
     return ts
         .getPreEmitDiagnostics(program)
-        .map((diagnostic) => `TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`);
+        .map((diagnostic) => `TS${String(diagnostic.code)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`);
 };
 
 /** Writes the chunks and the consumer files under `outputDirectory` and type-checks them together. */
-export const typeCheckOutput = (outputDirectory: string, chunks: Record<string, string>, consumers: Record<string, string> = {}): string[] =>
+const typeCheckOutput = (outputDirectory: string, chunks: Record<string, string>, consumers: Record<string, string> = {}): string[] =>
     typeCheckFiles([...writeFiles(outputDirectory, chunks), ...writeFiles(outputDirectory, consumers)]);
 
-export const build = async (files: Record<string, string>, options: BuildOptions = {}): Promise<BuildResult> => {
+const build = async (files: Record<string, string>, options: BuildOptions = {}): Promise<BuildResult> => {
     const directory = createProject(files);
     const entries = options.entries ?? ["index.ts" in files ? "index.ts" : "index.d.ts"];
     const dtsInput = entries.every((entry) => entry.endsWith(".d.ts"));
@@ -89,7 +92,9 @@ export const build = async (files: Record<string, string>, options: BuildOptions
     const bundle = await rollup({
         external: options.external,
         input: entries.map((entry) => path.join(directory, entry)),
-        onwarn: (warning) => warnings.push(warning.message),
+        onwarn: (warning) => {
+            warnings.push(warning.message);
+        },
         plugins: [
             dts({
                 cwd: directory,
@@ -119,3 +124,6 @@ export const build = async (files: Record<string, string>, options: BuildOptions
         warnings,
     };
 };
+
+export type { BuildOptions, BuildResult };
+export { build, createProject, removeProjects, typeCheckOutput };

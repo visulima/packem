@@ -8,6 +8,7 @@ import { dts } from "../src/index.js";
 import { createProject, removeProjects, typeCheckOutput } from "./declaration-output-utils";
 
 const RE_DECLARATION = /\.d\.ts$/u;
+const RE_HELPER = /__(?:exportAll|name|reExport)\b/u;
 const RE_RUNTIME = /rolldown[-/_]runtime|_rolldown\/runtime/u;
 
 afterAll(removeProjects);
@@ -24,13 +25,13 @@ const buildWithRolldown = async (files: Record<string, string>, output: OutputOp
 
     return {
         declarations: chunks.filter((chunk) => RE_DECLARATION.test(chunk.fileName)),
+        fileNames: result.output.map((entry) => entry.fileName),
         typeCheck: (consumers: Record<string, string>) =>
             typeCheckOutput(
                 path.join(directory, "out"),
                 Object.fromEntries(chunks.filter((chunk) => RE_DECLARATION.test(chunk.fileName)).map((chunk) => [chunk.fileName, chunk.code])),
                 consumers,
             ),
-        fileNames: result.output.map((entry) => entry.fileName),
     };
 };
 
@@ -56,7 +57,7 @@ describe("rolldown runtime helpers", () => {
 
         for (const chunk of declarations) {
             expect(chunk.code).not.toMatch(RE_RUNTIME);
-            expect(chunk.code).not.toMatch(/__(?:exportAll|name|reExport)\b/u);
+            expect(chunk.code).not.toMatch(RE_HELPER);
             expect(chunk.imports.filter((fileName) => RE_RUNTIME.test(fileName))).toStrictEqual([]);
         }
     });

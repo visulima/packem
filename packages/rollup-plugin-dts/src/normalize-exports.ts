@@ -1,8 +1,11 @@
+/* eslint-disable no-param-reassign, unicorn/no-null, no-secrets/no-secrets -- this rewrites the parsed input in place, ESTree spells absence `null`, and node type names look like secrets */
+
 /**
  * Export forms that are valid in a declaration file but have no JavaScript equivalent. They are rewritten on the
  * parsed input, before anything reads its exports.
  */
 import { b, is, nameOf, walk } from "yuku-ast";
+// eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
 import type * as t from "yuku-parser";
 import { parse } from "yuku-parser";
 
@@ -25,7 +28,7 @@ const wrapInExport = (declaration: t.ProgramStatement): t.ProgramStatement => {
  * A declaration file module without an export statement (`export {}`, `export { a }`, `export * from`,
  * `export default a`) exports every declaration, `export` or not.
  */
-export const exportImplicitDeclarations = (program: t.Program): void => {
+const exportImplicitDeclarations = (program: t.Program): void => {
     let isModule = false;
 
     for (const statement of program.body) {
@@ -68,7 +71,7 @@ const aliasDeclaration = (name: string, local: string, specifier: t.ExportSpecif
  * `export interface Thing` next to `export { impl as Thing }` puts a type and a value under one name. The bundler
  * allows one binding per export, so the value gets a declaration of that name, which merges with the type.
  */
-export const mergeAliasedValueExports = (program: t.Program): void => {
+const mergeAliasedValueExports = (program: t.Program): void => {
     const exportedTypes = new Set<string>();
     const values = new Set<string>();
 
@@ -103,3 +106,5 @@ export const mergeAliasedValueExports = (program: t.Program): void => {
 
     program.body.push(...aliases);
 };
+
+export { exportImplicitDeclarations, mergeAliasedValueExports };

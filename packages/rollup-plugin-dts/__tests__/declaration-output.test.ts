@@ -1,3 +1,4 @@
+import type { EncodedSourceMap } from "@jridgewell/source-map";
 import { SourceMapConsumer } from "@jridgewell/source-map";
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -208,8 +209,8 @@ describe("declaration maps", () => {
 
         const lines = code.split("\n");
         const line = lines.findIndex((text) => text.startsWith("declare const _default"));
-        const consumer = new SourceMapConsumer(JSON.parse(assets["index.d.ts.map"]!));
+        const consumer = new SourceMapConsumer(JSON.parse(assets["index.d.ts.map"]) as EncodedSourceMap);
 
-        expect(consumer.originalPositionFor({ column: lines[line]!.indexOf("_default"), line: line + 1 }).line).toBe(4);
+        expect(consumer.originalPositionFor({ column: lines[line].indexOf("_default"), line: line + 1 }).line).toBe(4);
     });
 });

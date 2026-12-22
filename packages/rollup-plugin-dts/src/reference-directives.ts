@@ -35,7 +35,7 @@ const isScriptStatement = (node: ProgramStatement): boolean => {
     return !(node.type === "TSModuleDeclaration" && node.id.type === "Literal");
 };
 
-export const isModuleStatement = (node: ProgramStatement): boolean => MODULE_STATEMENT_RE.test(node.type);
+const isModuleStatement = (node: ProgramStatement): boolean => MODULE_STATEMENT_RE.test(node.type);
 
 const containsImportType = (program: Program): boolean => {
     let found = false;
@@ -143,3 +143,5 @@ export const appendInlinedScripts = (program: Program, scripts: InlinableScript[
 
     program.body.push(...appended);
 };
+
+export { isModuleStatement };

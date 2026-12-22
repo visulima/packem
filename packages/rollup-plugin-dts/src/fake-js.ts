@@ -167,8 +167,6 @@ interface DeclarationInfo {
     deps: Dependency[];
     overloads?: OverloadInfo[];
     params: TypeParams;
-    /** The runtime array literal itself. */
-    runtimeNode?: t.ArrayExpression;
     /** Number of children belonging to the primary declaration (before merging overloads) */
     primaryChildrenCount?: number;
     /** Number of deps belonging to the primary declaration (before merging overloads) */
@@ -176,6 +174,8 @@ interface DeclarationInfo {
     /** Number of params belonging to the primary declaration (before merging overloads) */
     primaryParamsCount?: number;
     resolvedModuleId?: string;
+    /** The runtime array literal itself. */
+    runtimeNode?: t.ArrayExpression;
 }
 
 /** What a top-level declaration introduces: a type, a value, or both (class, enum, merged). */
@@ -551,10 +551,12 @@ const createFakeJsPlugin = (
         }
 
         const namespaces = collectNamespaceScopes(program.body);
-        const moduleScope: ModuleScope = {
-            namespaces,
-            renames: await renameHiddenBindings(program, namespaces, async (source) => (await this.resolve(source, id))?.id === id),
+        const isSelfImport = async (source: string): Promise<boolean> => {
+            const resolved = await this.resolve(source, id);
+
+            return resolved?.id === id;
         };
+        const moduleScope: ModuleScope = { namespaces, renames: await renameHiddenBindings(program, namespaces, isSelfImport) };
 
         // Generators map different lines of `export default <expression>`: oxc maps the declaration, tsc and tsgo only
         // `export default _default`, which does not survive. A binding on an unmapped line takes that position.
@@ -652,7 +654,7 @@ const createFakeJsPlugin = (
 
             if (declaration.type === "VariableDeclaration") {
                 // A binding pattern (`const [a, b]`, `const { c, d: e }`) binds each of its identifiers.
-                bindings.push(...declaration.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id as t.BindingPattern)));
+                bindings.push(...declaration.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id)));
             } else if ("id" in declaration && declaration.id) {
                 let binding: t.Node = declaration.id;
 
@@ -699,10 +701,16 @@ const createFakeJsPlugin = (
                 declaration.comments = statement.comments;
             }
 
-            const exportedNames = isDefaultExport ? defaultExports : statement.type === "ExportNamedDeclaration" ? namedExports : undefined;
+            let exportedNames: Set<string> | undefined;
+
+            if (isDefaultExport) exportedNames = defaultExports;
+            else if (statement.type === "ExportNamedDeclaration") exportedNames = namedExports;
+
             const isAlreadyExported = bindings.length === 1 && exportedNames?.has(bindings[0].name);
 
-            for (const { name } of exportedNames ? bindings : []) exportedNames!.add(name);
+            if (exportedNames) {
+                for (const { name } of bindings) exportedNames.add(name);
+            }
 
             // Handle TypeScript declaration merging: a later declaration with the
             // same bound name (function overloads, function+namespace, class+namespace,
@@ -1004,7 +1012,7 @@ const createFakeJsPlugin = (
 
         // The bundler leaves a bare import behind when it drops everything imported from an external module.
         const writtenBareImports = new Set(
-            Array.from(bareImportsMap.values())
+            [...bareImportsMap.values()]
                 .flat()
                 // Rolldown leaves `paths` out of the options when it is not set.
                 .flatMap((source) => [source, typeof options.paths === "function" ? options.paths(source) : (options.paths?.[source] ?? source)]),
@@ -1542,12 +1550,14 @@ const createFakeJsPlugin = (
 
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
-                        if (specifier.type === "ExportSpecifier") {
-                            // Renaming the local reference must not rename the export, and the two can be one node.
-                            if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
-
-                            addDependency(specifier.local, "any");
+                        if (specifier.type !== "ExportSpecifier") {
+                        	continue;
                         }
+
+                        // Renaming the local reference must not rename the export, and the two can be one node.
+                        if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
+
+                        addDependency(specifier.local, "any");
                     }
                 } else if (node.type === "TSInterfaceDeclaration" && node.extends) {
                     for (const heritage of node.extends || []) {
@@ -1582,6 +1592,16 @@ const createFakeJsPlugin = (
                     }
                 } else {
                     switch (node.type) {
+                        case "TSImportEqualsDeclaration": {
+                            // `import x = a.b` inside a namespace; the top-level ones became type aliases.
+                            if (node.moduleReference.type === "TSExternalModuleReference") break;
+
+                            const reference = TSEntityNameToRuntime(node.moduleReference);
+
+                            addDependency(reference, reference.type === "Identifier" ? "any" : "namespace");
+
+                            break;
+                        }
                         case "TSImportType": {
                             seen.add(node);
 
@@ -1604,16 +1624,6 @@ const createFakeJsPlugin = (
                             }
 
                             addDependency(operand, "value");
-
-                            break;
-                        }
-                        case "TSImportEqualsDeclaration": {
-                            // `import x = a.b` inside a namespace; the top-level ones became type aliases.
-                            if (node.moduleReference.type === "TSExternalModuleReference") break;
-
-                            const reference = TSEntityNameToRuntime(node.moduleReference);
-
-                            addDependency(reference, reference.type === "Identifier" ? "any" : "namespace");
 
                             break;
                         }
@@ -1658,7 +1668,7 @@ const createFakeJsPlugin = (
                 const isDeclaredInside = namespaceStack.some((scope) => {
                     const meanings = scope.get(root.name);
 
-                    return meanings !== undefined && (wanted === "any" || meanings.has(wanted!));
+                    return meanings !== undefined && (wanted === "any" || meanings.has(wanted));
                 });
 
                 if (isDeclaredInside) return;
@@ -1766,7 +1776,9 @@ const isColumnMapped = (lineMappings: string | undefined, column: number): boole
     // The first field of the first segment is the column, as a base64 VLQ with the sign in the lowest bit.
     let value = 0;
 
-    for (const [index, character] of [...lineMappings].entries()) {
+    // Mappings are base64 and separators, so one UTF-16 unit is one character.
+    for (let index = 0; index < lineMappings.length; index += 1) {
+        const character = lineMappings.charAt(index);
         const digit = BASE64_DIGITS.indexOf(character);
 
         value += (digit % 32) * 32 ** index;
@@ -2049,7 +2061,7 @@ const findDefaultExportReference = (nodes: t.ProgramStatement[]): t.IdentifierRe
         if (node.type === "ExportDefaultDeclaration") reference = node.declaration;
         else if (node.type === "TSExportAssignment") reference = node.expression;
 
-        if (reference) return reference.type === "Identifier" ? (reference as t.IdentifierReference) : undefined;
+        if (reference) return reference.type === "Identifier" ? (reference) : undefined;
     }
 
     return undefined;
@@ -2086,7 +2098,7 @@ const expandRenamedShorthands = (declaration: t.Declaration): void => {
 
 const collectDeclarationNames = (node: t.Node): string[] => {
     if (node.type === "VariableDeclaration") {
-        return node.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id as t.BindingPattern).map(({ name }) => name));
+        return node.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id).map(({ name }) => name));
     }
 
     if ("id" in node && node.id) {
@@ -2472,7 +2484,7 @@ const collectTypeOnlyExportAllSources = (roots: string[], moduleExportsMap: Map<
 
     for (const root of roots) visit(root, false);
 
-    return new Set(Array.from(typeOnlyBySource).flatMap(([source, typeOnly]) => (typeOnly ? [source] : [])));
+    return new Set([...typeOnlyBySource].flatMap(([source, typeOnly]) => (typeOnly ? [source] : [])));
 };
 
 const collectChunkExportInfo = (
@@ -2598,7 +2610,7 @@ type RuntimeBindingArrayElementsBase = [declarationId: t.NumericLiteral, deps: t
 /**
  * An array that represents the elements in {@link RuntimeBindingArrayExpression}
  */
-type RuntimeBindingArrayElements = [...RuntimeBindingArrayElementsBase, ...bundlerOnly: t.Expression[]];
+type RuntimeBindingArrayElements = [...base: RuntimeBindingArrayElementsBase, ...bundlerOnly: t.Expression[]];
 
 /**
  * Check if the given array is a {@link RuntimeBindingArrayElements}

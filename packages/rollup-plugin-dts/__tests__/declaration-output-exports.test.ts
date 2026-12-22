@@ -2,6 +2,11 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { build, removeProjects } from "./declaration-output-utils";
 
+const RE_ITEM_EXPORTED = /export \{[^}]*\bItem\b/u;
+const RE_ONLY_TYPE_STAR = /^export type \* from ["']some-package["'];$/u;
+const RE_HTTP_IMPORT = /import ["']node:http["'];/u;
+const RE_NODE_BUILTIN = /^node:/u;
+
 afterAll(removeProjects);
 
 const THING_CONSUMER = [
@@ -80,7 +85,7 @@ describe("declarations a .d.ts exports without saying so", () => {
             "index.d.ts": `type Item = { id: string };\nexport type Box = { value: Item };\n${statement}`,
         });
 
-        expect(code).not.toMatch(/export \{[^}]*\bItem\b/u);
+        expect(code).not.toMatch(RE_ITEM_EXPORTED);
     });
 });
 
@@ -95,7 +100,7 @@ describe("type-only star re-exports of an external module", () => {
 
         const { code } = await build({ "index.d.ts": index, "types.d.ts": types }, { external });
 
-        expect(code.trim()).toMatch(/^export type \* from ["']some-package["'];$/u);
+        expect(code.trim()).toMatch(RE_ONLY_TYPE_STAR);
     });
 
     it("export values when one path to the module does", async () => {
@@ -134,7 +139,7 @@ describe("script-style declaration entries", () => {
 });
 
 describe("imports of external modules", () => {
-    const external = [/^node:/u, "some-package"];
+    const external = [RE_NODE_BUILTIN, "some-package"];
 
     it("are removed with the declarations that used them", async () => {
         expect.assertions(2);
@@ -159,6 +164,6 @@ describe("imports of external modules", () => {
             { external },
         );
 
-        expect(code).toMatch(/import ["']node:http["'];/u);
+        expect(code).toMatch(RE_HTTP_IMPORT);
     });
 });
