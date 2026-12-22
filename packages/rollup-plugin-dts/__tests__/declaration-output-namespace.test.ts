@@ -108,3 +108,88 @@ describe("names declared inside a namespace", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("self imports inside a namespace", () => {
+    it("reach the top-level declaration a member of the same name hides", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "declare class Dispatcher { dispatch(): 1 }",
+                "declare class Details { readonly value: number }",
+                "declare function make<T>(value: T): T;",
+                "declare namespace Undici { const Dispatcher: typeof import('./index').Dispatcher; }",
+                "declare function deserialize(): unknown;",
+                "declare namespace deserialize { var Details: typeof import('./index').Details; }",
+                "declare namespace api { const Factory: typeof import('./index').Details; }",
+                "declare namespace api { const Details: string; }",
+                "declare namespace generic { type Concrete = typeof import('./index').make<string>; function make<T>(value: T): unknown; }",
+                "export { api, deserialize, Details, Dispatcher, generic, make, Undici };",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { api, deserialize, Details, Dispatcher, generic, Undici } from './index';",
+                    EQUAL,
+                    "export const dispatched: 1 = new Undici.Dispatcher().dispatch();",
+                    "export const checks: [",
+                    "    Equal<typeof Undici.Dispatcher, typeof Dispatcher>,",
+                    "    Equal<typeof deserialize.Details, typeof Details>,",
+                    "    Equal<typeof api.Factory, typeof Details>,",
+                    "    Equal<ReturnType<generic.Concrete>, string>,",
+                    "] = [true, true, true, true];",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+
+    it("reach an imported declaration a member of the same name hides", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "dep.d.ts": "export declare class Dispatcher { dispatch(): 1 }",
+            "index.d.ts": [
+                "import { Dispatcher } from './dep';",
+                "declare namespace Undici { const Dispatcher: typeof import('./dep').Dispatcher; }",
+                "export { Dispatcher, Undici };",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { Dispatcher, Undici } from './index';",
+                    EQUAL,
+                    "export const check: Equal<typeof Undici.Dispatcher, typeof Dispatcher> = true;",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});
+
+describe("self imports of inline exports", () => {
+    it("keeps the exported name when the declaration has to be renamed", async () => {
+        expect.assertions(2);
+
+        const { code, typeCheck } = await build({
+            "index.d.ts": [
+                "/** Sends things. */",
+                "export declare class Dispatcher { dispatch(): 1 }",
+                "export declare namespace Undici { const Dispatcher: typeof import('./index').Dispatcher; }",
+            ].join("\n"),
+        });
+
+        expect(code).toContain("/** Sends things. */");
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { Dispatcher, Undici } from './index';",
+                    "export const dispatched: 1 = new Undici.Dispatcher().dispatch();",
+                    "export const same: typeof Dispatcher = Undici.Dispatcher;",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});

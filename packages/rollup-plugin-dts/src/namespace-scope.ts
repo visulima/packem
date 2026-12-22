@@ -164,12 +164,74 @@ const collectInnerNames = (statement: t.Node, namespaceScopes: Map<t.Node, Scope
 };
 
 /**
- * A namespace member name is reserved by referencing it as a global (see the plugin's transform). An import
- * alias of the same name would catch that reference, so it is renamed here. Exports keep their names.
- *
- * Rewrites the imports and export statements, and returns the renames for the references.
+ * The names a `import("./self").name` inside a statement reaches for while a namespace member or type parameter
+ * of that name is in scope.
  */
-export const renameHiddenImports = (program: t.Program, namespaceScopes: Map<t.Node, Scope[]>): Map<string, string> => {
+const collectHiddenSelfImports = async (
+    statement: t.Node,
+    namespaceScopes: Map<t.Node, Scope[]>,
+    isSelf: (source: string) => Promise<boolean>,
+): Promise<string[]> => {
+    const inner = collectInnerNames(statement, namespaceScopes);
+    const candidates: { name: string; source: string }[] = [];
+
+    walk(statement, {
+        TSImportType(node) {
+            let qualifier: t.Node | null | undefined = node.qualifier;
+
+            while (qualifier?.type === "TSQualifiedName") qualifier = qualifier.left;
+
+            if (qualifier?.type === "Identifier" && inner.has(qualifier.name)) candidates.push({ name: qualifier.name, source: node.source.value });
+        },
+    });
+
+    const names: string[] = [];
+
+    for (const { name, source } of candidates) {
+        if (await isSelf(source)) names.push(name);
+    }
+
+    return names;
+};
+
+/** Renames what a top-level statement declares; reports whether anything changed. */
+const renameDeclaration = (node: t.Node, renames: Map<string, string>): boolean => {
+    let identifiers: t.Node[] = [];
+
+    if (node.type === "VariableDeclaration") {
+        identifiers = node.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id as t.BindingPattern));
+    } else if ("id" in node && node.id) {
+        identifiers = [node.id as t.Node];
+    }
+
+    let isRenamed = false;
+
+    for (const identifier of identifiers) {
+        if (identifier.type !== "Identifier") continue;
+
+        const next = renames.get(identifier.name);
+
+        if (next) {
+            identifier.name = next;
+            isRenamed = true;
+        }
+    }
+
+    return isRenamed;
+};
+
+/**
+ * A namespace member name is reserved by referencing it as a global (see the plugin's transform). A binding of
+ * the same name in this module would catch that reference, so it is renamed here: import aliases always, and
+ * declarations when a self-import has to reach them past a member. Exports keep their names.
+ *
+ * Rewrites the declarations, imports and export statements, and returns the renames for the references.
+ */
+export const renameHiddenBindings = async (
+    program: t.Program,
+    namespaceScopes: Map<t.Node, Scope[]>,
+    isSelf: (source: string) => Promise<boolean>,
+): Promise<Map<string, string>> => {
     const renames = new Map<string, string>();
     const inner = new Set<string>();
 
@@ -193,22 +255,44 @@ export const renameHiddenImports = (program: t.Program, namespaceScopes: Map<t.N
         renames.set(name, next);
     };
 
-    for (const statement of program.body) {
-        if (statement.type !== "ImportDeclaration") continue;
+    const declarations = new Set<string>();
 
-        for (const specifier of statement.specifiers) {
-            if (inner.has(specifier.local.name)) rename(specifier.local.name);
+    for (const statement of program.body) {
+        if (statement.type === "ImportDeclaration") {
+            for (const specifier of statement.specifiers) {
+                if (inner.has(specifier.local.name)) rename(specifier.local.name);
+            }
+        } else {
+            for (const [name] of declaredNames(statement)) declarations.add(name);
+        }
+    }
+
+    for (const statement of program.body) {
+        for (const name of await collectHiddenSelfImports(statement, namespaceScopes, isSelf)) {
+            if (declarations.has(name)) rename(name);
         }
     }
 
     if (renames.size === 0) return renames;
 
     const renamed = (name: string): t.IdentifierReference => b.Identifier({ name: renames.get(name) ?? name }) as t.IdentifierReference;
-    for (const statement of program.body) {
+    const exportedInline = new Set<string>();
+
+    for (const [index, statement] of program.body.entries()) {
         if (statement.type === "ImportDeclaration") {
             for (const specifier of statement.specifiers) {
                 // The local may be the very node that names the imported binding, so it is replaced, not edited.
                 if (renames.has(specifier.local.name)) specifier.local = renamed(specifier.local.name) as unknown as t.BindingIdentifier;
+            }
+        } else if (statement.type === "ExportNamedDeclaration" && statement.declaration) {
+            const names = declaredNames(statement.declaration as t.ProgramStatement).map(([name]) => name);
+
+            if (renameDeclaration(statement.declaration, renames)) {
+                // `export declare const x` would export the new name, so the export moves to a specifier.
+                for (const name of names) exportedInline.add(name);
+
+                statement.declaration.comments = statement.comments;
+                program.body[index] = statement.declaration as t.ProgramStatement;
             }
         } else if (statement.type === "ExportNamedDeclaration" && !statement.source) {
             for (const specifier of statement.specifiers) {
@@ -218,9 +302,26 @@ export const renameHiddenImports = (program: t.Program, namespaceScopes: Map<t.N
             }
         } else if (statement.type === "ExportDefaultDeclaration" && statement.declaration.type === "Identifier") {
             if (renames.has(statement.declaration.name)) statement.declaration = renamed(statement.declaration.name);
+        } else if (statement.type === "ExportDefaultDeclaration") {
+            renameDeclaration(statement.declaration, renames);
         } else if (statement.type === "TSExportAssignment" && statement.expression.type === "Identifier") {
             if (renames.has(statement.expression.name)) statement.expression = renamed(statement.expression.name);
+        } else {
+            renameDeclaration(statement, renames);
         }
+    }
+
+    if (exportedInline.size > 0) {
+        program.body.push(
+            b.ExportNamedDeclaration({
+                attributes: [],
+                declaration: null,
+                source: null,
+                specifiers: Array.from(exportedInline, (name) =>
+                    b.ExportSpecifier({ exported: b.Identifier({ name }) as t.IdentifierReference, local: renamed(name) }),
+                ),
+            }),
+        );
     }
 
     return renames;

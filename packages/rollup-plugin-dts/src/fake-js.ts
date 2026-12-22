@@ -25,7 +25,7 @@ import { parse } from "yuku-parser";
 
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
-import { collectNamespaceScopes, renameHiddenImports, rootIdentifier, typeParameterNames } from "./namespace-scope";
+import { collectNamespaceScopes, renameHiddenBindings, rootIdentifier, typeParameterNames } from "./namespace-scope";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, loadReferencedScript } from "./reference-directives";
@@ -515,7 +515,7 @@ const createFakeJsPlugin = (
         const namespaces = collectNamespaceScopes(program.body);
         const moduleScope: ModuleScope = {
             namespaces,
-            renames: renameHiddenImports(program, namespaces),
+            renames: await renameHiddenBindings(program, namespaces, async (source) => (await this.resolve(source, id))?.id === id),
         };
 
         for (const [i, statement] of program.body.entries()) {

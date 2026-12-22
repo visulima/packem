@@ -82,7 +82,7 @@ describe("rolldown runtime helpers", () => {
 });
 
 describe("names declared inside a namespace, under rolldown", () => {
-    it("do not capture outer bindings", async () => {
+    it("do not capture outer bindings or self imports", async () => {
         expect.assertions(1);
 
         const { typeCheck } = await buildWithRolldown({
