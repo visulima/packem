@@ -242,3 +242,38 @@ describe("import aliases inside a namespace", () => {
         expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const local: N.Alias = N.Alias.Local;" })).toStrictEqual([]);
     });
 });
+
+// Mapped keys, `infer` names and parameters belong to the type that binds them, whatever the bundler renames around it.
+const BINDERS = [
+    "type Key = 1;",
+    "declare const options: 1;",
+    "export type Copy<T> = { [Key in keyof T]: T[Key] };",
+    "export type Wrapped<T> = T extends infer Key ? Array<Key> : never;",
+    "export declare function read(options: boolean): typeof options;",
+    "export declare const keep: [Key, typeof options];",
+    "export {};",
+].join("\n");
+
+const OTHER = "export type Key = 'other';\nexport declare const options: 'other';";
+
+const BINDER_CONSUMER = [
+    "import type { Copy, Wrapped } from './index';",
+    "import { keep, read } from './index';",
+    "export const copy: Copy<{ a: 1 }> = { a: 1 };",
+    "export const wrapped: Wrapped<2> = [2];",
+    "export const flag: boolean = read(true);",
+    "export const kept: [1, 1] = keep;",
+].join("\n");
+
+describe("names a type binds itself", () => {
+    it.each([
+        ["first", "export * from './binders';\nexport * from './other';"],
+        ["last", "export * from './other';\nexport * from './binders';"],
+    ])("are not renamed with an outer declaration of the same name, bundled %s", async (_, index) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "binders.d.ts": BINDERS, "index.d.ts": `${index}\nexport { keep } from './binders';`, "other.d.ts": OTHER });
+
+        expect(typeCheck({ "consumer.ts": BINDER_CONSUMER })).toStrictEqual([]);
+    });
+});

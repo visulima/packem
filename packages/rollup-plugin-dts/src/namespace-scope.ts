@@ -142,6 +142,73 @@ const typeParameterNames = (node: t.Node): string[] | undefined => {
     return declaration?.type === "TSTypeParameterDeclaration" ? declaration.params.map(({ name }) => name.name) : undefined;
 };
 
+const scopeOf = (names: string[], meaning: Meaning): Scope => new Map(names.map((name) => [name, new Set([meaning])]));
+
+const inferredNames = (node: t.Node): string[] => {
+    const names: string[] = [];
+
+    walk(node, {
+        TSInferType(inferType) {
+            names.push(inferType.typeParameter.name.name);
+        },
+    });
+
+    return names;
+};
+
+const parameterNames = (node: t.Node): string[] => {
+    if (!("params" in node) || !Array.isArray(node.params)) return [];
+
+    return (node.params as t.Node[]).flatMap((parameter) =>
+        bindingIdentifiers((parameter.type === "TSParameterProperty" ? parameter.parameter : parameter) as t.BindingPattern).map(({ name }) => name),
+    );
+};
+
+/**
+ * Follows a walk and tells which names are bound around the current node: by namespaces, type parameter lists,
+ * mapped type keys, `infer` types and signature parameters. A reference to one of them is not a reference to an
+ * outer declaration.
+ */
+const createScopeTracker = (
+    namespaceScopes: Map<t.Node, Scope[]>,
+): {
+    declares: (name: string, meaning: Meaning | "any") => boolean;
+    enter: (node: t.Node, parent: t.Node | null | undefined) => void;
+    isTypeParameter: (name: string) => boolean;
+    leave: (node: t.Node) => void;
+} => {
+    const stack: { isTypeParameterList: boolean; node: t.Node; scope: Scope }[] = [];
+
+    const open = (node: t.Node, scope: Scope, isTypeParameterList = false): void => {
+        if (scope.size > 0) stack.push({ isTypeParameterList, node, scope });
+    };
+
+    return {
+        declares: (name, meaning) =>
+            stack.some(({ scope }) => {
+                const meanings = scope.get(name);
+
+                return meanings !== undefined && (meaning === "any" || meanings.has(meaning));
+            }),
+        enter(node, parent) {
+            for (const scope of namespaceScopes.get(node) ?? []) open(node, scope);
+
+            open(node, scopeOf(typeParameterNames(node) ?? [], "type"), true);
+
+            if (node.type === "TSMappedType") open(node, scopeOf([node.key.name], "type"));
+
+            // The names an `extends` clause infers are bound in the true branch only.
+            if (parent?.type === "TSConditionalType" && parent.trueType === node) open(node, scopeOf(inferredNames(parent.extendsType), "type"));
+
+            open(node, scopeOf(parameterNames(node), "value"));
+        },
+        isTypeParameter: (name) => stack.findLast(({ scope }) => scope.get(name)?.has("type"))?.isTypeParameterList ?? false,
+        leave(node) {
+            while (stack.at(-1)?.node === node) stack.pop();
+        },
+    };
+};
+
 /** The identifier a reference starts from: `a` in `a.b.c`. */
 const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
     if (node.type === "MemberExpression") return rootIdentifier(node.object);
@@ -377,4 +444,4 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
 };
 
 export type { Meaning, Scope };
-export { collectNamespaceScopes, declaredNames, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames };
+export { collectNamespaceScopes, createScopeTracker, declaredNames, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames };

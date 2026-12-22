@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-use-before-define, no-param-reassign, @typescript-eslint/no-shadow, func-style, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-non-null-assertion, unicorn/no-null, sonarjs/cognitive-complexity, jsdoc/match-description, @typescript-eslint/prefer-nullish-coalescing, no-plusplus, @typescript-eslint/restrict-template-expressions, sonarjs/function-return-type, sonarjs/different-types-comparison, no-return-assign, consistent-return, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-dynamic-delete, sonarjs/no-nested-assignment, sonarjs/no-empty-collection, no-secrets/no-secrets, no-await-in-loop, default-case -- this file implements a yuku-based AST transform; helper functions are hoisted as expressions to match the data flow, params are mutated for in-place rewriting, and several SonarJS / TS-strict rules clash with the in-place ESTree node rewriting this transform relies on */
+/* eslint-disable @typescript-eslint/no-use-before-define, no-param-reassign, @typescript-eslint/no-shadow, func-style, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-non-null-assertion, unicorn/no-null, sonarjs/cognitive-complexity, jsdoc/match-description, @typescript-eslint/prefer-nullish-coalescing, no-plusplus, @typescript-eslint/restrict-template-expressions, sonarjs/function-return-type, sonarjs/different-types-comparison, no-return-assign, consistent-return, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-dynamic-delete, sonarjs/no-empty-collection, no-secrets/no-secrets, no-await-in-loop, default-case -- this file implements a yuku-based AST transform; helper functions are hoisted as expressions to match the data flow, params are mutated for in-place rewriting, and several SonarJS / TS-strict rules clash with the in-place ESTree node rewriting this transform relies on */
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -25,7 +25,15 @@ import { parse } from "yuku-parser";
 
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
-import { collectNamespaceScopes, declaredNames, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames } from "./namespace-scope";
+import {
+    collectNamespaceScopes,
+    createScopeTracker,
+    declaredNames,
+    renameHiddenBindings,
+    rewriteNamespaceAliases,
+    rootIdentifier,
+    typeParameterNames,
+} from "./namespace-scope";
 import { exportImplicitDeclarations, mergeAliasedValueExports, narrowImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
@@ -1434,20 +1442,6 @@ const createFakeJsPlugin = (
         });
     }
 
-    function collectInferredNames(node: t.Node): string[] {
-        const inferred: string[] = [];
-
-        walk(node, {
-            enter(node) {
-                if (node.type === "TSInferType" && node.typeParameter) {
-                    inferred.push(node.typeParameter.name.name);
-                }
-            },
-        });
-
-        return inferred;
-    }
-
     async function collectDependencies(
         context: TransformPluginContext,
         node: t.Node,
@@ -1486,60 +1480,21 @@ const createFakeJsPlugin = (
             );
         }
 
-        // The namespaces and type parameter lists around the node being walked, innermost last.
-        const namespaceStack: Scope[] = [];
-        const typeParamStack: string[][] = [];
+        const scopes = createScopeTracker(moduleScope.namespaces);
         const innerNames = new Set<string>();
-        const isTypeParamName = (name: string): boolean => typeParamStack.some((names) => names.includes(name));
-        const inferredStack: string[][] = [];
-        let currentInferred = new Set<string>();
-
-        function isInferred(node: t.Node): boolean {
-            return node.type === "Identifier" && currentInferred.has(node.name);
-        }
 
         walk(node, {
-            enter(node) {
-                for (const scope of moduleScope.namespaces.get(node) ?? []) {
-                    namespaceStack.push(scope);
+            enter(node, context) {
+                scopes.enter(node, context.parent);
 
+                for (const scope of moduleScope.namespaces.get(node) ?? []) {
                     for (const name of scope.keys()) innerNames.add(name);
                 }
 
-                const typeParams = typeParameterNames(node);
-
-                if (typeParams) {
-                    typeParamStack.push(typeParams);
-
-                    for (const name of typeParams) innerNames.add(name);
-                }
-
-                if (node.type !== "TSConditionalType") {
-                    return;
-                }
-
-                const inferred = collectInferredNames(node.extendsType);
-
-                inferredStack.push(inferred);
+                for (const name of typeParameterNames(node) ?? []) innerNames.add(name);
             },
             leave(node, context) {
                 const { parent } = context;
-
-                // Popped before the node's own dependencies are added: only heritage names are added here, and neither
-                // its type parameters nor a block of its own can shadow those.
-                namespaceStack.length -= moduleScope.namespaces.get(node)?.length ?? 0;
-
-                if (typeParameterNames(node)) typeParamStack.pop();
-
-                if (node.type === "TSConditionalType") {
-                    inferredStack.pop();
-                } else if (parent?.type === "TSConditionalType") {
-                    const isTrueBranch = parent.trueType === node;
-
-                    currentInferred = new Set<string>((isTrueBranch ? inferredStack : inferredStack.slice(0, -1)).flat());
-                } else {
-                    currentInferred = new Set<string>();
-                }
 
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
@@ -1548,18 +1503,18 @@ const createFakeJsPlugin = (
                         // Renaming the local reference must not rename the export, and the two can be one node.
                         if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
 
-                        addDependency(specifier.local, "any");
+                        addReference(specifier.local, "any");
                     }
                 } else if (node.type === "TSInterfaceDeclaration" && node.extends) {
                     for (const heritage of node.extends || []) {
-                        addDependency(heritage.expression, "type");
+                        addReference(heritage.expression, "type");
                     }
                 } else if (node.type === "ClassDeclaration") {
-                    if (node.superClass) addDependency(node.superClass, "value");
+                    if (node.superClass) addReference(node.superClass, "value");
 
                     if (node.implements) {
                         for (const implement of node.implements) {
-                            addDependency(implement.expression, "type");
+                            addReference(implement.expression, "type");
                         }
                     }
                 } else if (
@@ -1574,12 +1529,12 @@ const createFakeJsPlugin = (
                     ])
                 ) {
                     if (node.computed && isReferenceId(node.key)) {
-                        addDependency(node.key, "value");
+                        addReference(node.key, "value");
                     }
 
                     // In a binding pattern the value is the name being declared, not a reference.
                     if ("value" in node && parent?.type !== "ObjectPattern" && isReferenceId(node.value)) {
-                        addDependency(node.value, "value");
+                        addReference(node.value, "value");
                     }
                 } else {
                     switch (node.type) {
@@ -1589,7 +1544,7 @@ const createFakeJsPlugin = (
 
                             const reference = TSEntityNameToRuntime(node.moduleReference);
 
-                            addDependency(reference, reference.type === "Identifier" ? "any" : "namespace");
+                            addReference(reference, reference.type === "Identifier" ? "any" : "namespace");
 
                             break;
                         }
@@ -1604,17 +1559,15 @@ const createFakeJsPlugin = (
                             break;
                         }
                         case "TSTypeQuery": {
-                            if (seen.has(node.exprName)) return;
-
-                            if (node.exprName.type === "TSImportType") break;
+                            if (seen.has(node.exprName) || node.exprName.type === "TSImportType") break;
 
                             const operand = TSEntityNameToRuntime(node.exprName);
 
-                            if (operand.type === "Identifier" && !isTypeParamName(operand.name)) {
+                            if (operand.type === "Identifier" && !scopes.declares(operand.name, "value")) {
                                 typeofOperands.set(operand, { moduleId: importer, name: operand.name });
                             }
 
-                            addDependency(operand, "value");
+                            addReference(operand, "value");
 
                             break;
                         }
@@ -1623,13 +1576,12 @@ const createFakeJsPlugin = (
 
                             // Only a bare identifier reference can name a type parameter; as the left
                             // of a qualified name, a `typeof` operand or an import type it resolves
-                            // in the namespace/value meaning instead. `isInferred` compares by name,
-                            // so it has to run before the rename.
-                            if (reference.type === "Identifier" && !isInferred(reference) && isTypeParamName(reference.name)) {
+                            // in the namespace/value meaning instead.
+                            if (reference.type === "Identifier" && scopes.isTypeParameter(reference.name)) {
                                 reference.name = `${TYPE_PARAM_PREFIX}${reference.name}`;
                             }
 
-                            addDependency(reference, "type");
+                            addReference(reference, "type");
 
                             break;
                         }
@@ -1639,6 +1591,9 @@ const createFakeJsPlugin = (
                 if (parent && !dependencies.has(node as Dependency) && isChildSymbol(node, parent)) {
                     children.add(node);
                 }
+
+                // Last, as the node's own references are looked up in what it binds.
+                scopes.leave(node);
             },
         });
 
@@ -1647,22 +1602,19 @@ const createFakeJsPlugin = (
 
         return { dependencies: [...dependencies], reservedNames: refersOutwards ? [...innerNames] : [] };
 
-        // Without a `meaning` the reference is to an outer binding, whatever is declared around it.
-        function addDependency(node: Dependency, meaning?: Meaning | "any") {
-            if (isThisExpression(node) || isInferred(node)) return;
+        // For a reference to the outer module whatever is declared around it, such as an import type.
+        function addDependency(node: Dependency) {
+            if (!isThisExpression(node)) dependencies.add(node);
+        }
 
-            const root = meaning && rootIdentifier(node);
+        function addReference(node: Dependency, meaning: Meaning | "any") {
+            if (isThisExpression(node)) return;
+
+            const root = rootIdentifier(node);
 
             if (root) {
                 // The left of a qualified name is a namespace, or for `typeof a.b` a value.
-                const wanted = node.type === "MemberExpression" && meaning === "type" ? "namespace" : meaning;
-                const isDeclaredInside = namespaceStack.some((scope) => {
-                    const meanings = scope.get(root.name);
-
-                    return meanings !== undefined && (wanted === "any" || meanings.has(wanted));
-                });
-
-                if (isDeclaredInside) return;
+                if (scopes.declares(root.name, node.type === "MemberExpression" && meaning === "type" ? "namespace" : meaning)) return;
 
                 root.name = moduleScope.renames.get(root.name) ?? root.name;
             }

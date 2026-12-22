@@ -163,3 +163,39 @@ describe("implicit exports next to a sibling's export, under rolldown", () => {
         expect(typeCheck({ "consumer.ts": "import type { Options } from './index';\nexport const options: Options = { a: 1 };" })).toStrictEqual([]);
     });
 });
+
+describe("names a type binds itself, under rolldown", () => {
+    it("are not renamed with an outer declaration of the same name", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await buildWithRolldown(
+            {
+                "binders.d.ts": [
+                    "type Key = 1;",
+                    "declare const options: 1;",
+                    "export type Copy<T> = { [Key in keyof T]: T[Key] };",
+                    "export type Wrapped<T> = T extends infer Key ? Array<Key> : never;",
+                    "export declare function read(options: boolean): typeof options;",
+                    "export declare const keep: [Key, typeof options];",
+                    "export {};",
+                ].join("\n"),
+                "index.d.ts": "export * from './other';\nexport * from './binders';",
+                "other.d.ts": "export type Key = 'other';\nexport declare const options: 'other';",
+            },
+            {},
+            ["index.d.ts"],
+        );
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import type { Copy, Wrapped } from './index';",
+                    "import { read } from './index';",
+                    "export const copy: Copy<{ a: 1 }> = { a: 1 };",
+                    "export const wrapped: Wrapped<2> = [2];",
+                    "export const flag: boolean = read(true);",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});
