@@ -121,8 +121,10 @@ const inferredNames = (node: t.Node): string[] => {
     const names: string[] = [];
 
     walk(node, {
-        TSInferType(inferType) {
-            names.push(inferType.typeParameter.name.name);
+        enter(child, context) {
+            // The `extends` clause of a conditional type nested in this one infers for its own true branch.
+            if (context.parent?.type === "TSConditionalType" && context.parent.extendsType === child) context.skip();
+            else if (child.type === "TSInferType") names.push(child.typeParameter.name.name);
         },
     });
 

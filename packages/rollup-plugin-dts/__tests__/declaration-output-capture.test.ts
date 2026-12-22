@@ -234,3 +234,16 @@ describe("an exported alias whose target ends up imported", () => {
         expect(typeCheck({ "consumer.ts": "import { N } from './a';\nexport const values: [1, 1] = [N.x, N.Alias];" })).toStrictEqual([]);
     });
 });
+
+describe("`infer` in a conditional type nested in an `extends` clause", () => {
+    it("does not bind the name in the outer true branch", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "import type { U } from './o';\nexport type R<T> = T extends (T extends infer U ? U : never) ? U : never;",
+            "o.d.ts": "export interface U { outer: 1 }",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import type { R } from './index';\nexport const value: R<2> = { outer: 1 };" })).toStrictEqual([]);
+    });
+});
