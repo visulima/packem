@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const LOCATED_DIAGNOSTIC_RE = /index\.ts\(1,\d+\): error TS\d+/u;
 const temporaryDirectories: string[] = [];
 
 const createTemporaryDirectory = (): string => {
@@ -72,5 +73,58 @@ describe("getTsgoPathFromNodeModules", () => {
         const root = installFakeTypescript("7.0.0", `export default function getExePath() { return "/fake/tsc"; }`);
 
         await expect(resolveFrom(root)).resolves.toBe("/fake/tsc");
+    });
+});
+
+// Runs the real compiler from the workspace's `@typescript/native-preview`, without type-checking.
+describe("runTsgo output", () => {
+    const logger = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
+    const outputDirectories: string[] = [];
+
+    beforeEach(() => {
+        // Drop the binary path the tests above memoized.
+        vi.resetModules();
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+
+        for (const directory of [...temporaryDirectories, ...outputDirectories]) {
+            rmSync(directory, { force: true, recursive: true });
+        }
+
+        temporaryDirectories.length = 0;
+        outputDirectories.length = 0;
+    });
+
+    const createProject = (source: string, compilerOptions: { listFiles?: boolean } = {}): { root: string; tsconfig: string } => {
+        const root = createTemporaryDirectory();
+        const tsconfig = join(root, "tsconfig.json");
+
+        writeFileSync(tsconfig, JSON.stringify({ compilerOptions, files: ["index.ts"] }));
+        writeFileSync(join(root, "index.ts"), source);
+
+        return { root, tsconfig };
+    };
+
+    it("puts the diagnostics in the thrown error when type-checking is off", async () => {
+        expect.assertions(1);
+
+        const { root, tsconfig } = createProject("export const broken = (;\n");
+        const { runTsgo } = await import("../src/tsgo.js");
+
+        await expect(runTsgo(root, tsconfig, false, undefined, undefined, logger)).rejects.toThrow(LOCATED_DIAGNOSTIC_RE);
+    });
+
+    it("still prints what the compiler writes during a successful run", async () => {
+        expect.assertions(1);
+
+        const { root, tsconfig } = createProject("export const value: number = 1;\n", { listFiles: true });
+        const { runTsgo } = await import("../src/tsgo.js");
+        const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+
+        outputDirectories.push(await runTsgo(root, tsconfig, false, undefined, undefined, logger));
+
+        expect(write.mock.calls.map(([chunk]) => String(chunk)).join("")).toContain(join(root, "index.ts"));
     });
 });

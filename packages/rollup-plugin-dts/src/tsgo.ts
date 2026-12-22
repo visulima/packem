@@ -1,4 +1,3 @@
-import type { StdioOptions } from "node:child_process";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -70,8 +69,9 @@ export const isTS70Installed = (): boolean => {
     }
 };
 
-export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<void> => {
-    await new Promise<void>((resolve, reject) => {
+/** Resolves with whatever the process wrote to its piped streams, or `undefined` when it wrote nothing. */
+export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<string | undefined> =>
+    await new Promise((resolve, reject) => {
         const child = spawn(...args);
 
         // Capture stdout and stderr when they aren't inherited so a non-zero exit can surface the
@@ -88,7 +88,7 @@ export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<voi
 
         child.on("close", (code, signal) => {
             if (code === 0) {
-                resolve();
+                resolve(output || undefined);
 
                 return;
             }
@@ -102,7 +102,6 @@ export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<voi
             reject(error);
         });
     });
-};
 
 export const getTsgoPathFromNodeModules = (logger: Logger = console): string => {
     if (tsgoPathCache) {
@@ -225,12 +224,15 @@ export const runTsgo = async (
 
     debug("[tsgo] args %o", args);
 
-    // With `check`, stdio is piped so the diagnostics tsgo prints can be folded into the build
-    // error. Without it, stdio stays inherited, as before.
-    const stdio: StdioOptions = check ? ["ignore", "pipe", "pipe"] : "inherit";
-
     try {
-        await spawnAsync(tsgo, args, { stdio });
+        // Piped so the diagnostics tsgo prints end up in the build error. Config and syntax errors
+        // are reported even with `--noCheck`.
+        const output = await spawnAsync(tsgo, args, { stdio: ["ignore", "pipe", "pipe"] });
+
+        // What a successful run prints (`listFiles`, `traceResolution`, …) still belongs on the terminal.
+        if (output) {
+            process.stdout.write(output);
+        }
     } catch (error) {
         // the caller never receives the directory on failure, so nothing else would remove it
         await rm(tsgoDist, { force: true, recursive: true }).catch(() => {});
