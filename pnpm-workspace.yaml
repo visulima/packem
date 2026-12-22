@@ -204,7 +204,7 @@ catalogs:
     "@tailwindcss/forms": 0.5.11
     "@tailwindcss/node": 4.3.5
     "@tailwindcss/oxide": 4.3.5
-    "@tailwindcss/postcss": 4.3.4
+    "@tailwindcss/postcss": 4.3.5
     "@tailwindcss/typography": ^0.5.20
     "@visulima/css-style-inject": 1.1.1
     clean-css: ^5.3.3
