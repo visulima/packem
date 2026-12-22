@@ -195,6 +195,8 @@ describe("entry handling", () => {
             ["[name].mts", "index.d.mts"],
             ["[name].mjs", "index.d.mts"],
             ["[name].cjs", "index.d.cts"],
+            ["[name].d.mjs", "index.d.mts"],
+            ["[name].d.cjs", "index.d.cts"],
         ])("writes %s as %s", async (entryFileNames, expected) => {
             expect.assertions(1);
 

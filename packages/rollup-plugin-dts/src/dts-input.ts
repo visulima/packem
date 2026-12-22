@@ -3,6 +3,8 @@ import type { Plugin } from "rollup";
 import { dtsEntryFileName, RE_DTS, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { OptionsResolved } from "./options";
 
+const RE_D_BEFORE_JS = /\.d(?=\.[cm]?jsx?$)/;
+
 const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "entry" | "sideEffects">): Plugin => {
     return {
         buildStart() {
@@ -45,7 +47,8 @@ const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "ent
                         const name = chunk.name.endsWith(".d") ? chunk.name.slice(0, -2) : chunk.name;
 
                         // `[name]` is filled in first: left to rollup, it would put `index.d` back into a JavaScript template.
-                        const dtsName = dtsEntryFileName(replaceTemplateName(nameTemplate, name), name, false);
+                        // The template may spell the `.d` itself in front of a JavaScript extension (`[name].d.mjs`).
+                        const dtsName = dtsEntryFileName(replaceTemplateName(nameTemplate, name).replace(RE_D_BEFORE_JS, ""), name, false);
 
                         if (dtsName !== undefined) {
                             return dtsName;
