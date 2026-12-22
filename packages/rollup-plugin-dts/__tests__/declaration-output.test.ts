@@ -36,3 +36,32 @@ describe("destructured declarations", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("reference lib directives", () => {
+    it.each([
+        ["an entry that only re-exports", ""],
+        ["an entry that also declares something", "export interface B {}"],
+    ])("hoists the directive of %s", async (_, declaration) => {
+        expect.assertions(2);
+
+        const { code } = await build({
+            "a.d.ts": "export interface A {}",
+            "index.d.ts": `/// <reference lib="dom" />\nexport * from './a';\n${declaration}`,
+        });
+
+        expect(code.startsWith('/// <reference lib="dom" />\n')).toBe(true);
+        expect(code.match(/<reference lib="dom"/gu)).toHaveLength(1);
+    });
+
+    it("hoists a directive whose attribute follows another one, once per library", async () => {
+        expect.assertions(2);
+
+        const { code, typeCheck } = await build({
+            "a.d.ts": '/// <reference preserve="true" lib="dom" />\nexport interface A { element: HTMLElement }',
+            "index.d.ts": "export * from './a';",
+        });
+
+        expect(code.startsWith('/// <reference preserve="true" lib="dom" />\n')).toBe(true);
+        expect(typeCheck()).toStrictEqual([]);
+    });
+});

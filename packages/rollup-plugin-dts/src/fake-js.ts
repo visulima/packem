@@ -1508,7 +1508,8 @@ function isChildSymbol(node: t.Node, parent: t.Node): boolean {
     return false;
 }
 
-const REFERENCE_RE = /\/\s*<reference\s+(?:path|types)=/;
+// Directives that are hoisted to the top of the chunk. The attribute may follow others, such as `preserve`.
+const REFERENCE_RE = /^\/\s*<reference\s(?:[^>]*\s)?(?:path|types|lib)\s*=/;
 
 const collectReferenceDirectives = (comment: t.Comment[], negative = false) => comment.filter((c) => REFERENCE_RE.test(c.value) !== negative);
 
@@ -1519,7 +1520,7 @@ const SOURCE_MAP_PRAGMA_RE = /^#\s*source(?:Mapping)?URL=/;
 const isSourceMapPragma = (comment: { value: string }): boolean => SOURCE_MAP_PRAGMA_RE.test(comment.value);
 
 // Matches the `path="..."` (or single-quoted) attribute of a triple-slash reference directive.
-const REFERENCE_PATH_RE = /(\/\s*<reference\s+path=)(["'])(.+?)\2/;
+const REFERENCE_PATH_RE = /(\/\s*<reference\s(?:[^>]*\s)?path=)(["'])(.+?)\2/;
 
 // Directory of the output that holds the scripts no chunk could take. The name starts with an underscore so it reads as
 // generated, and is stable per build.
