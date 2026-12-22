@@ -43,8 +43,8 @@ const loadExplicitView = async (context: PluginContext, id: string): Promise<{ c
 
 /**
  * Tells the transform of a module whether a module it stars needs a view. That takes the other module transformed, so
- * files starring each other would wait for each other forever: the one closing such a circle does not wait, and takes
- * a view, which finds out when it is loaded.
+ * files starring each other would wait for each other forever. A module that is waiting has an `export * from` of its
+ * own, and so no implicit exports: the one closing such a circle needs no answer from it.
  */
 const createViewCheck = (): ((context: PluginContext, importer: string, target: ResolvedId) => Promise<boolean>) => {
     const waiting = new Map<string, Set<string>>();
@@ -52,7 +52,7 @@ const createViewCheck = (): ((context: PluginContext, importer: string, target: 
         from === to || [...(waiting.get(from) ?? [])].some((next) => !seen.has(next) && waitsFor(next, to, seen.add(next)));
 
     return async (context, importer, target) => {
-        if (waitsFor(target.id, importer, new Set())) return true;
+        if (waitsFor(target.id, importer, new Set())) return false;
 
         const targets = waiting.get(importer) ?? new Set<string>();
 

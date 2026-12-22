@@ -345,15 +345,17 @@ describe("`export * from` a file whose text another plugin supplies", () => {
         expect(code).not.toMatch(RE_HIDDEN_EXPORTED);
     });
 
-    it("finishes when two such files re-export each other", async () => {
-        expect.assertions(1);
+    it("finishes, without a view, when two files star each other", async () => {
+        expect.assertions(2);
 
-        const { typeCheck } = await build({
+        const { typeCheck, warnings } = await build({
             "a.d.ts": "declare const hiddenA: 1;\nexport declare const a: 2;\nexport * from './b';",
             "b.d.ts": "declare const hiddenB: 1;\nexport declare const b: 3;\nexport * from './a';",
             "index.d.ts": "export * from './a';\nexport * from './b';",
         });
 
         expect(typeCheck({ "consumer.ts": "import { a, b } from './index';\nexport const values: [2, 3] = [a, b];" })).toStrictEqual([]);
+        // The bundler names the modules of the circle it warns about.
+        expect(warnings.join("\n")).not.toContain("dts-explicit");
     });
 });
