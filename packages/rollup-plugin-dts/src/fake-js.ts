@@ -2065,7 +2065,8 @@ const collectExportInfo = async (context: TransformPluginContext, node: t.Progra
     }
 
     if (node.type === "ExportDefaultDeclaration") {
-        info.exports.set("default", false);
+        // `export default X` of a type-only import exports the type only, like `export { X }` does.
+        info.exports.set("default", node.declaration.type === "Identifier" && info.typeOnlyLocals.has(node.declaration.name));
 
         return;
     }

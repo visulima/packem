@@ -7,6 +7,7 @@ const RE_FOO_EXPORTED = /export \{[^}]*\bFoo\b/u;
 const RE_ITEM_EXPORTED = /export \{[^}]*\bItem\b/u;
 const RE_ONLY_TYPE_STAR = /^export type \* from ["']some-package["'];$/u;
 const RE_REAL_PACKAGE_IMPORT = /import ["']real-package["'];/u;
+const RE_TYPE_ONLY_VALUE_USE = /^TS136[12] /u;
 const RE_HTTP_IMPORT = /import ["']node:http["'];/u;
 const RE_NODE_BUILTIN = /^node:/u;
 const RE_HIDDEN_EXPORTED = /export \{[^}]*\bhidden\b/u;
@@ -71,6 +72,24 @@ describe("two files that each declare an interface and a const of one name", () 
                 ].join("\n"),
             }),
         ).toStrictEqual([]);
+    });
+});
+
+describe("a default export of a type-only import", () => {
+    it.each([
+        ["a local class", "import type { Shape } from './shape';"],
+        ["a local class imported with an inline `type`", "import { type Shape } from './shape';"],
+    ])("stays type-only for %s", async (_, statement) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": `${statement}\nexport default Shape;`,
+            "shape.d.ts": "export declare class Shape {}",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import Shape from './index';\nexport const shape = new Shape();" })).toStrictEqual([
+            expect.stringMatching(RE_TYPE_ONLY_VALUE_USE),
+        ]);
     });
 });
 
