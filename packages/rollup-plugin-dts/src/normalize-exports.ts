@@ -1,28 +1,15 @@
-/* eslint-disable no-param-reassign, unicorn/no-null, no-secrets/no-secrets -- this rewrites the parsed input in place, ESTree spells absence `null`, and node type names look like secrets */
+/* eslint-disable no-param-reassign, no-secrets/no-secrets -- this rewrites the parsed input in place, and node type names look like secrets */
 
 /**
  * Export forms that are valid in a declaration file but have no JavaScript equivalent. They are rewritten on the
  * parsed input, before anything reads its exports.
  */
-import { b, is, nameOf, walk } from "yuku-ast";
+import { is, nameOf, walk } from "yuku-ast";
 // eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
 import type * as t from "yuku-parser";
 import { parse } from "yuku-parser";
 
-import { declaredNames } from "./namespace-scope";
-
-const wrapInExport = (declaration: t.ProgramStatement): t.ProgramStatement => {
-    const wrapper = b.ExportNamedDeclaration({
-        attributes: [],
-        declaration: declaration as t.Declaration,
-        source: null,
-        specifiers: [],
-    }) as t.ProgramStatement;
-
-    wrapper.comments = declaration.comments;
-
-    return wrapper;
-};
+import { declaredNames, wrapInExport } from "./declarations";
 
 /**
  * The declarations a file exports without saying so: a declaration file module without an export statement
@@ -66,12 +53,12 @@ const exportImplicitDeclarations = (program: t.Program): void => {
 const hasImplicitExports = (program: t.Program): boolean => implicitExports(program).size > 0;
 
 /** Points each `export * from` of a file with implicit exports at the view of its explicit ones. */
-const redirectImplicitStarExports = async (program: t.Program, viewOf: (source: string) => Promise<string | undefined>): Promise<void> => {
+const redirectImplicitStarExports = async (program: t.Program, viewOf: (source: t.StringLiteral) => Promise<string | undefined>): Promise<void> => {
     await Promise.all(
         program.body.map(async (statement) => {
             if (statement.type !== "ExportAllDeclaration" || statement.exported) return;
 
-            const view = await viewOf(statement.source.value);
+            const view = await viewOf(statement.source);
 
             if (view !== undefined) statement.source = { ...statement.source, raw: JSON.stringify(view), value: view };
         }),

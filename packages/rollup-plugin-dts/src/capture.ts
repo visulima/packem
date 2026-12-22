@@ -7,7 +7,8 @@ import { b, nameOf } from "yuku-ast";
 // eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
 import type * as t from "yuku-parser";
 
-import type { Meaning, Scope } from "./namespace-scope";
+import type { Meaning } from "./declarations";
+import type { Scope } from "./namespace-scope";
 import { isDeclaredIn } from "./namespace-scope";
 
 /** Where a reference to an outer binding sits, and how it is looked up. */

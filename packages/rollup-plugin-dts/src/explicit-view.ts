@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 
 import { parse } from "yuku-parser";
 
-import { declaredNames } from "./namespace-scope";
+import { declaredNames } from "./declarations";
 
 const PREFIX = "\0dts-explicit:";
 

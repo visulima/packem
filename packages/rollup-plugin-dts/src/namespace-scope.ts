@@ -9,74 +9,11 @@ import { b, bindingIdentifiers, walk } from "yuku-ast";
 // eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
 import type * as t from "yuku-parser";
 
-/** The declaration space a name lives in, or a reference looks in. */
-type Meaning = "namespace" | "type" | "value";
+import type { Meaning } from "./declarations";
+import { declaredNames, idSegments, typeParametersOf, unwrapExport, wrapInExport } from "./declarations";
 
 /** The names one namespace declares, with their meanings. Every block of the same namespace shares it. */
 type Scope = Map<string, Set<Meaning>>;
-
-const ALL_MEANINGS: Meaning[] = ["namespace", "type", "value"];
-
-const unwrapExport = (node: t.ProgramStatement): t.Node => (node.type === "ExportNamedDeclaration" && node.declaration ? node.declaration : node);
-
-/** `A.B.C` as `["A", "B", "C"]`; a string id (`declare module "x"`) is a single segment. */
-const idSegments = (id: t.Node): string[] => {
-    if (id.type === "TSQualifiedName") return [...idSegments(id.left), ...idSegments(id.right)];
-
-    if (id.type === "Identifier") return [id.name];
-
-    return id.type === "Literal" ? [JSON.stringify(id.value)] : [];
-};
-
-/** Whether a namespace also exists as a value, which one holding only types does not. */
-const isInstantiated = (node: t.TSModuleDeclaration): boolean =>
-    node.body?.type === "TSModuleBlock"
-    && node.body.body.some((statement) => {
-        const declaration = unwrapExport(statement);
-
-        if (declaration.type === "TSModuleDeclaration") return isInstantiated(declaration);
-
-        return declaration.type !== "TSInterfaceDeclaration" && declaration.type !== "TSTypeAliasDeclaration";
-    });
-
-/** The names a statement declares, each with the declaration spaces it occupies. */
-const declaredNames = (statement: t.ProgramStatement): [string, Meaning[]][] => {
-    const node = unwrapExport(statement);
-
-    switch (node.type) {
-        case "ClassDeclaration": {
-            return node.id ? [[node.id.name, ["type", "value"]]] : [];
-        }
-        case "FunctionDeclaration":
-        case "TSDeclareFunction": {
-            return node.id ? [[node.id.name, ["value"]]] : [];
-        }
-        case "ImportDeclaration": {
-            return node.specifiers.map((specifier) => [specifier.local.name, ALL_MEANINGS]);
-        }
-        case "TSEnumDeclaration": {
-            return [[node.id.name, ALL_MEANINGS]];
-        }
-        case "TSImportEqualsDeclaration": {
-            return [[node.id.name, ALL_MEANINGS]];
-        }
-        case "TSInterfaceDeclaration":
-        case "TSTypeAliasDeclaration": {
-            return [[node.id.name, ["type"]]];
-        }
-        case "TSModuleDeclaration": {
-            if (node.kind === "global" || node.id.type === "Literal") return [];
-
-            return [[idSegments(node.id)[0], isInstantiated(node) ? ["namespace", "value"] : ["namespace"]]];
-        }
-        case "VariableDeclaration": {
-            return node.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id).map(({ name }): [string, Meaning[]] => [name, ["value"]]));
-        }
-        default: {
-            return [];
-        }
-    }
-};
 
 const declare = (scope: Scope, name: string, meanings: Meaning[]): void => {
     scope.set(name, new Set([...(scope.get(name) ?? []), ...meanings]));
@@ -151,13 +88,6 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): Map<t.Node, S
     return byBlock;
 };
 
-/** The type parameters a node introduces, if any. */
-const typeParameterNames = (node: t.Node): string[] | undefined => {
-    const declaration = "typeParameters" in node ? node.typeParameters : undefined;
-
-    return declaration?.type === "TSTypeParameterDeclaration" ? declaration.params.map(({ name }) => name.name) : undefined;
-};
-
 const scopeOf = (names: string[], meaning: Meaning): Scope => new Map(names.map((name) => [name, new Set([meaning])]));
 
 const inferredNames = (node: t.Node): string[] => {
@@ -219,7 +149,14 @@ const createScopeTracker = (
         enter(node, parent) {
             for (const scope of namespaceScopes.get(node) ?? []) open(node, scope);
 
-            open(node, scopeOf(typeParameterNames(node) ?? [], "type"), true);
+            open(
+                node,
+                scopeOf(
+                    (typeParametersOf(node) ?? []).map(({ name }) => name.name),
+                    "type",
+                ),
+                true,
+            );
 
             if (node.type === "TSMappedType") open(node, scopeOf([node.key.name], "type"));
 
@@ -296,16 +233,6 @@ const replaceAliasReferences = (block: t.TSModuleBlock, aliases: Map<string, str
     }
 };
 
-/** `export <member>`, with the member's comments moved in front of the `export`. */
-const exportMember = (declaration: t.Declaration): t.ExportNamedDeclaration => {
-    const wrapper = b.ExportNamedDeclaration({ attributes: [], declaration, source: null, specifiers: [] });
-
-    wrapper.comments = declaration.comments;
-    declaration.comments = undefined;
-
-    return wrapper;
-};
-
 /**
  * `import x = y` needs `y` to be a namespace or an import. Bundling can turn it into a plain local declaration, so
  * such an alias is dropped, its references name `y`, and an exported one becomes `export { y as x }`.
@@ -367,7 +294,7 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
                 ? body.map((statement) =>
                       statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
                           ? statement
-                          : exportMember(statement as t.Declaration),
+                          : wrapInExport(statement),
                   )
                 : body;
         },
@@ -380,5 +307,5 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
     }
 };
 
-export type { Meaning, Scope };
-export { collectNamespaceScopes, createScopeTracker, declaredNames, isDeclaredIn, rewriteNamespaceAliases, rootIdentifier };
+export type { Scope };
+export { collectNamespaceScopes, createScopeTracker, isDeclaredIn, rewriteNamespaceAliases, rootIdentifier };
