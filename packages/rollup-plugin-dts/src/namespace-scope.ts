@@ -19,6 +19,7 @@ type Scope = Map<string, Set<Meaning>>;
 interface Alias {
     /** The scopes around it, its own block's last. */
     chain: Scope[];
+    statement: t.TSImportEqualsDeclaration;
     /** The names of the entity it stands for, as written. */
     target: string[];
 }
@@ -26,7 +27,7 @@ interface Alias {
 interface NamespaceScopes {
     /** The aliases each scope declares, by name. */
     aliases: Map<Scope, Map<string, Alias>>;
-    /** The scopes each namespace block or enum opens. */
+    /** The scopes around the inside of each namespace block or enum, those of the enclosing ones first. */
     blocks: Map<t.Node, Scope[]>;
 }
 
@@ -38,8 +39,12 @@ const declare = (scope: Scope, name: string, meanings: Meaning[]): void => {
 const hasExportStatement = (block: t.TSModuleBlock): boolean =>
     block.body.some((statement) => statement.type === "TSExportAssignment" || (statement.type === "ExportNamedDeclaration" && !statement.declaration));
 
+const declareAlias = ({ aliases }: NamespaceScopes, scope: Scope, name: string, alias: Alias): void => {
+    aliases.set(scope, (aliases.get(scope) ?? new Map<string, Alias>()).set(name, alias));
+};
+
 /** Declares what a block binds in its own scope, and in the shared one what the namespace's other blocks see. */
-const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, { aliases }: NamespaceScopes): Scope => {
+const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, scopes: NamespaceScopes): Scope => {
     const own: Scope = new Map();
     const chain = [...outer, own];
     const isPrivateByDefault = hasExportStatement(block);
@@ -55,11 +60,11 @@ const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, { al
         }
 
         if (declaration.type === "TSImportEqualsDeclaration" && declaration.moduleReference.type !== "TSExternalModuleReference") {
-            const alias = { chain, target: idSegments(declaration.moduleReference) };
+            const alias = { chain, statement: declaration, target: idSegments(declaration.moduleReference) };
 
-            for (const scope of isShared ? [own, shared] : [own]) {
-                aliases.set(scope, (aliases.get(scope) ?? new Map<string, Alias>()).set(declaration.id.name, alias));
-            }
+            declareAlias(scopes, own, declaration.id.name, alias);
+
+            if (isShared) declareAlias(scopes, shared, declaration.id.name, alias);
         }
     }
 
@@ -67,8 +72,8 @@ const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, { al
 };
 
 /**
- * The scopes each namespace block opens: what the blocks of each namespace on its path share (two or more levels for
- * `namespace A.B`), then what the block declares itself.
+ * The scopes of each namespace block: for every level around it, what the blocks of that namespace share and what
+ * the block declares itself.
  */
 const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScopes => {
     const byPath = new Map<string, Scope>();
@@ -85,7 +90,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
         return scope;
     };
 
-    const visit = (node: t.Node, parentPath: string): void => {
+    const visit = (node: t.Node, parentPath: string, outer: Scope[]): void => {
         // Members are in scope in the initializers, across merged declarations and a namespace of the same name.
         if (node.type === "TSEnumDeclaration") {
             const members = sharedScope(`${parentPath}.${node.id.name}`);
@@ -94,7 +99,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
                 if (id.type !== "TemplateLiteral") declare(members, nameOf(id), ["value"]);
             }
 
-            scopes.blocks.set(node, [members]);
+            scopes.blocks.set(node, [...outer, members]);
         }
 
         if (node.type !== "TSModuleDeclaration" || node.body?.type !== "TSModuleBlock") return;
@@ -102,7 +107,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
         // The members of `declare global` hide outer names inside its blocks, like those of a namespace.
         const isGlobal = node.kind === "global";
         const segments = isGlobal ? ["global"] : idSegments(node.id);
-        const chain: Scope[] = [];
+        const chain = [...outer];
         let path = parentPath;
 
         for (const [index, segment] of segments.entries()) {
@@ -115,12 +120,14 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
             chain.push(scope);
         }
 
-        scopes.blocks.set(node.body, [...chain, blockScopes(node.body, chain, sharedScope(path), scopes)]);
+        const inside = [...chain, blockScopes(node.body, chain, sharedScope(path), scopes)];
 
-        for (const statement of node.body.body) visit(unwrapExport(statement), path);
+        scopes.blocks.set(node.body, inside);
+
+        for (const statement of node.body.body) visit(unwrapExport(statement), path, inside);
     };
 
-    for (const statement of statements) visit(unwrapExport(statement), "");
+    for (const statement of statements) visit(unwrapExport(statement), "", []);
 
     return scopes;
 };
@@ -168,47 +175,22 @@ const declaredScope = (statements: t.ProgramStatement[]): Scope => {
 };
 
 /**
- * The entity outside every namespace that an alias stands for, following aliases of aliases. `undefined` when it
- * stands for something declared inside one, which the bundler neither links nor renames.
+ * The alias naming an outer entity that `alias` stands for, following aliases of aliases. `undefined` when it stands
+ * for something declared inside a namespace, which the bundler neither links nor renames.
  */
-const outwardTarget = (alias: Alias, scopes: NamespaceScopes, seen = new Set<Alias>()): string[] | undefined => {
+const outwardAlias = (alias: Alias, scopes: NamespaceScopes, seen = new Set<Alias>()): Alias | undefined => {
     if (seen.has(alias)) return undefined;
 
     seen.add(alias);
 
-    const [root, ...rest] = alias.target;
-    const scope = alias.chain.findLast((candidate) => isDeclaredIn([candidate], root, rest.length > 0 ? "namespace" : "any"));
+    const [root] = alias.target;
+    const scope = alias.chain.findLast((candidate) => isDeclaredIn([candidate], root, alias.target.length > 1 ? "namespace" : "any"));
 
-    if (!scope) return alias.target;
+    if (!scope) return alias;
 
     const next = scopes.aliases.get(scope)?.get(root);
-    const target = next && outwardTarget(next, scopes, seen);
 
-    return target && [...target, ...rest];
-};
-
-/**
- * Removes the private aliases of outer entities: each use of one is linked as a reference to the entity itself. Those
- * an export list names stay.
- */
-const removePrivateAliases = (scopes: NamespaceScopes): void => {
-    for (const [block, chain] of scopes.blocks) {
-        if (block.type !== "TSModuleBlock") continue;
-
-        const listed = new Set(
-            block.body.flatMap((statement) =>
-                statement.type === "ExportNamedDeclaration" && !statement.declaration ? statement.specifiers.map((specifier) => nameOf(specifier.local)) : [],
-            ),
-        );
-        const innermost = chain.at(-1);
-        const own = innermost && scopes.aliases.get(innermost);
-
-        block.body = block.body.filter((statement) => {
-            const alias = statement.type === "TSImportEqualsDeclaration" && !listed.has(statement.id.name) ? own?.get(statement.id.name) : undefined;
-
-            return !alias || !outwardTarget(alias, scopes);
-        });
-    }
+    return next && outwardAlias(next, scopes, seen);
 };
 
 /**
@@ -219,14 +201,14 @@ const removePrivateAliases = (scopes: NamespaceScopes): void => {
 const createScopeTracker = (
     namespaceScopes: NamespaceScopes,
 ): {
+    /** The alias `name` refers to here, when the declaration it finds is one. */
+    aliasFor: (name: string, meaning: Meaning | "any") => Alias | undefined;
     /** The scopes around the current node. */
     around: () => Scope[];
     declares: (name: string, meaning: Meaning | "any") => boolean;
     enter: (node: t.Node, parent: t.Node | null | undefined) => void;
     isTypeParameter: (name: string) => boolean;
     leave: (node: t.Node) => void;
-    /** The outer entity `name` stands for here, when the declaration it finds is an alias of one. */
-    outwardAlias: (name: string, meaning: Meaning | "any") => string[] | undefined;
 } => {
     const stack: { isTypeParameterList: boolean; node: t.Node; scope: Scope }[] = [];
 
@@ -236,6 +218,11 @@ const createScopeTracker = (
     const around = (): Scope[] => stack.map(({ scope }) => scope);
 
     return {
+        aliasFor(name, meaning) {
+            const scope = around().findLast((candidate) => isDeclaredIn([candidate], name, meaning));
+
+            return scope && namespaceScopes.aliases.get(scope)?.get(name);
+        },
         around,
         declares: (name, meaning) => isDeclaredIn(around(), name, meaning),
         enter(node, parent) {
@@ -256,12 +243,6 @@ const createScopeTracker = (
         leave(node) {
             while (stack.at(-1)?.node === node) stack.pop();
         },
-        outwardAlias(name, meaning) {
-            const scope = around().findLast((candidate) => isDeclaredIn([candidate], name, meaning));
-            const alias = scope && namespaceScopes.aliases.get(scope)?.get(name);
-
-            return alias && outwardTarget(alias, namespaceScopes);
-        },
     };
 };
 
@@ -280,39 +261,59 @@ const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
 const lookupMeaning = (node: t.Node, meaning: Meaning | "any"): Meaning | "any" =>
     node.type !== "MemberExpression" || meaning === "value" ? meaning : "namespace";
 
-interface UnbindableAlias {
-    exported: boolean;
-    name: t.BindingIdentifier;
-    target: t.IdentifierReference;
-}
-
-/** The aliases of a block whose target is a plain declaration or an import, which `import x = y` may not express. */
-const unbindableAliases = (block: t.TSModuleBlock, meanings: Scope): Map<t.Node, UnbindableAlias> => {
-    const aliases = new Map<t.Node, UnbindableAlias>();
-
-    for (const statement of block.body) {
-        const declaration = unwrapExport(statement);
-
-        if (declaration.type !== "TSImportEqualsDeclaration" || declaration.moduleReference.type !== "Identifier") continue;
-
-        if (meanings.get(declaration.moduleReference.name)?.has("namespace") !== false) continue;
-
-        aliases.set(statement, {
-            exported: statement.type === "ExportNamedDeclaration",
-            name: declaration.id,
-            target: declaration.moduleReference,
-        });
+/** The children of a node where an identifier refers to a binding, rather than declaring or naming a member. */
+const referringChildren = (node: t.Node): unknown[] => {
+    switch (node.type) {
+        case "BinaryExpression":
+        case "LogicalExpression": {
+            return [node.left, node.right];
+        }
+        case "ClassDeclaration": {
+            return [node.superClass];
+        }
+        case "MemberExpression": {
+            return node.computed ? [node.object, node.property] : [node.object];
+        }
+        case "ParenthesizedExpression":
+        case "TSClassImplements":
+        case "TSInterfaceHeritage": {
+            return [node.expression];
+        }
+        case "TemplateLiteral": {
+            return node.expressions;
+        }
+        case "TSEnumMember": {
+            return [node.initializer];
+        }
+        case "TSImportEqualsDeclaration": {
+            return [node.moduleReference];
+        }
+        case "TSQualifiedName": {
+            return [node.left];
+        }
+        case "TSTypeQuery": {
+            return [node.exprName];
+        }
+        case "TSTypeReference": {
+            return [node.typeName];
+        }
+        case "UnaryExpression": {
+            return [node.argument];
+        }
+        case "VariableDeclarator": {
+            return [node.init];
+        }
+        default: {
+            return "computed" in node && node.computed && "key" in node ? [node.key] : [];
+        }
     }
-
-    return aliases;
 };
 
 /**
- * `import x = y` needs `y` to be a namespace. Bundling can turn the target into a plain declaration or an import: an
- * exported alias of one becomes `export { y as x }`, and a private one, which only an export list still names,
- * gives way to `y` there.
+ * The plain declaration or import each alias ends up naming, through other aliases, which `import x = y` may not
+ * express.
  */
-const rewriteNamespaceAliases = (program: t.Program): void => {
+const unbindableTargets = (program: t.Program, scopes: NamespaceScopes): Map<Alias, t.IdentifierReference> => {
     const meanings: Scope = new Map();
 
     for (const statement of program.body) {
@@ -320,38 +321,99 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
         for (const [name, spaces] of declaredNames(statement)) declare(meanings, name, statement.type === "ImportDeclaration" ? [] : spaces);
     }
 
+    const targetOf = (alias: Alias, seen: Set<Alias>): t.IdentifierReference | undefined => {
+        const reference = alias.statement.moduleReference;
+
+        if (reference.type !== "Identifier" || seen.has(alias)) return undefined;
+
+        seen.add(alias);
+
+        const scope = alias.chain.findLast((candidate) => candidate.has(reference.name));
+
+        if (!scope) return meanings.get(reference.name)?.has("namespace") === false ? reference : undefined;
+
+        const next = scopes.aliases.get(scope)?.get(reference.name);
+
+        return next && targetOf(next, seen);
+    };
+    const targets = new Map<Alias, t.IdentifierReference>();
+
+    for (const declared of scopes.aliases.values()) {
+        for (const alias of declared.values()) {
+            const target = targetOf(alias, new Set());
+
+            if (target) targets.set(alias, target);
+        }
+    }
+
+    return targets;
+};
+
+/**
+ * `import x = y` needs `y` to be a namespace. Bundling can turn the target into a plain declaration or an import:
+ * references to such an alias then name the target, an exported one becomes `export { y as x }`, and a private one
+ * is removed.
+ */
+const rewriteNamespaceAliases = (program: t.Program): void => {
     // The declarations are kept for the next generation, where the names may differ, so copies are rewritten.
     program.body = program.body.map((statement) => (statement.type === "TSModuleDeclaration" ? structuredClone(statement) : statement));
 
+    const scopes = collectNamespaceScopes(program.body);
+    const targets = unbindableTargets(program, scopes);
+
+    if (targets.size === 0) return;
+
+    const byStatement = new Map<t.Node, t.IdentifierReference>(Array.from(targets, ([alias, target]) => [alias.statement, target]));
+    const tracker = createScopeTracker(scopes);
+
+    walk(program, {
+        enter(node, context) {
+            tracker.enter(node, context.parent);
+        },
+        leave(node, context) {
+            if (node.type === "Identifier" && context.parent && referringChildren(context.parent).includes(node)) {
+                const alias = tracker.aliasFor(node.name, "any");
+
+                node.name = (alias && targets.get(alias)?.name) ?? node.name;
+            } else if (node.type === "ExportNamedDeclaration" && !node.declaration && !node.source) {
+                // A list naming a private alias, which is going away, names its target instead.
+                for (const specifier of node.specifiers) {
+                    const alias = tracker.aliasFor(nameOf(specifier.local), "any");
+                    const target = alias && targets.get(alias);
+
+                    if (target) specifier.local = b.Identifier({ name: target.name });
+                }
+            }
+
+            tracker.leave(node);
+        },
+    });
+
     walk(program, {
         TSModuleBlock(block) {
-            const aliases = unbindableAliases(block, meanings);
-
-            if (aliases.size === 0) return;
-
             // A block that gets its first export list has to spell out the exports it had implicitly.
-            const isFirstExportList = !hasExportStatement(block) && [...aliases.values()].some(({ exported }) => exported);
-
-            const privateTargets = new Map([...aliases.values()].flatMap(({ exported, name, target }) => (exported ? [] : [[name.name, target] as const])));
+            const isFirstExportList =
+                !hasExportStatement(block)
+                && block.body.some(
+                    (statement) => statement.type === "ExportNamedDeclaration" && statement.declaration !== null && byStatement.has(statement.declaration),
+                );
             const body = block.body.flatMap((statement): typeof block.body => {
-                const alias = aliases.get(statement);
+                const isExported = statement.type === "ExportNamedDeclaration";
+                const alias = isExported ? statement.declaration : statement;
+                const target = alias && byStatement.get(alias);
 
-                if (alias?.exported) {
-                    return [
-                        b.ExportNamedDeclaration({
-                            attributes: [],
-                            declaration: null,
-                            source: null,
-                            specifiers: [b.ExportSpecifier({ exported: alias.name, local: alias.target })],
-                        }),
-                    ];
-                }
+                if (!target || alias.type !== "TSImportEqualsDeclaration") return [statement];
 
-                if (statement.type === "ExportNamedDeclaration" && !statement.declaration) {
-                    for (const specifier of statement.specifiers) specifier.local = privateTargets.get(nameOf(specifier.local)) ?? specifier.local;
-                }
+                if (!isExported) return [];
 
-                return alias ? [] : [statement];
+                return [
+                    b.ExportNamedDeclaration({
+                        attributes: [],
+                        declaration: null,
+                        source: null,
+                        specifiers: [b.ExportSpecifier({ exported: alias.id, local: b.Identifier({ name: target.name }) })],
+                    }),
+                ];
             });
 
             block.body = isFirstExportList
@@ -366,13 +428,4 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
 };
 
 export type { NamespaceScopes, Scope };
-export {
-    collectNamespaceScopes,
-    createScopeTracker,
-    declaredScope,
-    isDeclaredIn,
-    lookupMeaning,
-    removePrivateAliases,
-    rewriteNamespaceAliases,
-    rootIdentifier,
-};
+export { collectNamespaceScopes, createScopeTracker, declaredScope, isDeclaredIn, lookupMeaning, outwardAlias, rewriteNamespaceAliases, rootIdentifier };

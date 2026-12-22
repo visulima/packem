@@ -12,10 +12,16 @@ import type { Scope } from "./namespace-scope";
 import { isDeclaredIn, lookupMeaning, rootIdentifier } from "./namespace-scope";
 
 /** Where a reference to an outer binding sits, and what the place means. */
-interface OuterReference {
+interface ReferenceSite {
     meaning: Meaning | "any";
-    /** The scopes around the reference, none of which declares the name it was written with. */
+    /** The scopes around the site, none of which declares the name it was written with. */
     scopes: Scope[];
+}
+
+/** A reference to an outer binding, where it is written. */
+interface OuterReference extends ReferenceSite {
+    /** For the target of a namespace alias: the places that use the alias, where the target may be written too. */
+    aliasUses?: ReferenceSite[];
 }
 
 /** A new name for each chunk binding that is hidden at one of its references, as the bundler rendered them. */
@@ -23,7 +29,14 @@ const chooseCaptureRenames = (rendered: { node: t.Node; reference: OuterReferenc
     const references = rendered.flatMap(({ node, reference }) => {
         const name = rootIdentifier(node)?.name;
 
-        return name === undefined ? [] : [{ meaning: lookupMeaning(node, reference.meaning), name, scopes: reference.scopes }];
+        if (name === undefined) return [];
+
+        // Only a target the bundler shortened to a bare name can replace the alias at its uses.
+        const sites = node.type === "Identifier" ? [reference, ...(reference.aliasUses ?? [])] : [reference];
+
+        return sites.map(({ meaning, scopes }) => {
+            return { meaning: lookupMeaning(node, meaning), name, scopes };
+        });
     });
     const captured = new Set(
         references.filter(({ meaning, name, scopes }) => bindings.has(name) && isDeclaredIn(scopes, name, meaning)).map(({ name }) => name),
@@ -85,5 +98,5 @@ const renameChunkBindings = (statements: t.ProgramStatement[], renames: Map<stri
     }
 };
 
-export type { OuterReference };
+export type { OuterReference, ReferenceSite };
 export { chooseCaptureRenames, renameChunkBindings };

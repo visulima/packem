@@ -321,3 +321,51 @@ describe("private members of a namespace with a rewritten alias", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("an alias whose target is declared by an enclosing namespace", () => {
+    const INNER = "namespace Models { interface User { inner: 1 } }";
+
+    it.each([
+        ["private", "import User = Models.User;"],
+        ["exported", "export import User = Models.User;"],
+    ])("keeps meaning that one, not the outer of the same name (%s)", async (_, alias) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "export declare namespace Models { interface User { outer: 1 } }",
+                `export declare namespace Api { ${INNER} namespace Routes { ${alias} interface R { u: User } } }`,
+            ].join("\n"),
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { Api } from './index';\nexport const r: Api.Routes.R = { u: { inner: 1 } };" })).toStrictEqual([]);
+    });
+
+    it("can be reached through an alias of the enclosing namespace", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "export declare namespace L { namespace Ns { interface Foo { ns: 1 } } }",
+                "export declare namespace N { import A = L.Ns; namespace In { import B = A.Foo; interface U { a: B } } }",
+            ].join("\n"),
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const u: N.In.U = { a: { ns: 1 } };" })).toStrictEqual([]);
+    });
+});
+
+describe("an alias of a global", () => {
+    it("is not expanded where a namespace of that name hides the global", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts":
+                "export declare namespace N { import F = Intl.NumberFormat; namespace In { namespace Intl { type NumberFormat = 0 } interface A { a: F } } }",
+        });
+
+        expect(
+            typeCheck({ "consumer.ts": "import { N } from './index';\ndeclare const a: N.In.A;\nexport const text: string = a.a.format(1);" }),
+        ).toStrictEqual([]);
+    });
+});

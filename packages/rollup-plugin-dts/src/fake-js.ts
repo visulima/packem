@@ -21,7 +21,7 @@ import type * as t from "yuku-parser";
 import type { ParseResult } from "yuku-parser";
 import { parse } from "yuku-parser";
 
-import type { OuterReference } from "./capture";
+import type { OuterReference, ReferenceSite } from "./capture";
 import { chooseCaptureRenames, renameChunkBindings } from "./capture";
 import type { DeclarationMeaning, Meaning } from "./declarations";
 import { declarationMeaning, declaredNames, getIdFromTSEntityName, typeParametersOf } from "./declarations";
@@ -34,7 +34,7 @@ import {
     createScopeTracker,
     declaredScope,
     lookupMeaning,
-    removePrivateAliases,
+    outwardAlias,
     rewriteNamespaceAliases,
     rootIdentifier,
 } from "./namespace-scope";
@@ -120,6 +120,12 @@ type TypeParams = {
     name: string;
     typeParams: t.Identifier[];
 }[];
+
+/** A use of a namespace alias that stands for an outer entity. */
+interface AliasUse {
+    alias: t.TSImportEqualsDeclaration;
+    site: ReferenceSite;
+}
 
 interface OverloadInfo {
     children: t.Node[];
@@ -533,7 +539,8 @@ const createFakeJsPlugin = (
 
         const namespaces = collectNamespaceScopes(program.body);
 
-        removePrivateAliases(namespaces);
+        // Where aliases of outer entities are used.
+        const aliasUses: AliasUse[] = [];
 
         const defaultExportRange = sourcemap ? createDefaultExportRange(program.body, code, () => this.getCombinedSourcemap().mappings) : undefined;
 
@@ -658,6 +665,7 @@ const createFakeJsPlugin = (
                 identifierMap,
                 preserveImportTypeCache,
                 namespaces,
+                aliasUses,
             );
             const children = [...childrenSet].filter((child) => bindings.every((b) => child !== b));
 
@@ -802,6 +810,16 @@ const createFakeJsPlugin = (
                 // replace declaration, keep `export`
                 setDeclaration(runtimeAssignment);
             }
+        }
+
+        // The bundler may write an alias's target where the alias is used, so it must not be hidden there either.
+        for (const { alias, site } of aliasUses) {
+            const target = outerReferences.get(alias.moduleReference as unknown as Dependency);
+
+            if (!target) continue;
+
+            target.aliasUses ??= [];
+            target.aliasUses.push(site);
         }
 
         if (sideEffects) {
@@ -1398,6 +1416,7 @@ const createFakeJsPlugin = (
         // same module/importer) so `context.resolve` for `import("x").T` runs once per specifier.
         preserveImportTypeCache: Map<string, boolean>,
         namespaces: NamespaceScopes,
+        aliasUses: AliasUse[],
     ): Promise<Dependency[]> {
         const dependencies = new Set<Dependency>();
         const seen = new Set<t.Node>();
@@ -1436,8 +1455,7 @@ const createFakeJsPlugin = (
 
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
-                        // A name declared around the export list is exported as it is, an alias too.
-                        if (specifier.type !== "ExportSpecifier" || scopes.declares(nameOf(specifier.local), "any")) continue;
+                        if (specifier.type !== "ExportSpecifier") continue;
 
                         // Renaming the local reference must not rename the export, and the two can be one node.
                         if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
@@ -1569,35 +1587,17 @@ const createFakeJsPlugin = (
 
             const root = rootIdentifier(node);
             const wanted = lookupMeaning(node, meaning);
-            const target = root && scopes.outwardAlias(root.name, wanted);
 
-            if (target) addAliasUse(node, target, meaning);
-            else if (!root || !scopes.declares(root.name, wanted)) addDependency(node, meaning);
-        }
+            if (!root || !scopes.declares(root.name, wanted)) {
+                addDependency(node, meaning);
 
-        // A use of an alias is a reference to what it stands for, so it is linked, renamed and checked like any other.
-        function addAliasUse(node: Dependency, [first, ...properties]: string[], meaning: Meaning | "any") {
-            // What follows the alias in `alias.more` stays.
-            const reference = structuredClone(node);
-            const root = rootIdentifier(reference)!;
-            const { end, start } = root;
-            let entity: t.Expression = b.Identifier({ end, name: first, start });
-
-            for (const property of properties) {
-                entity = b.MemberExpression({
-                    computed: false,
-                    end,
-                    object: entity,
-                    optional: false,
-                    property: b.Identifier({ end, name: property, start }),
-                    start,
-                });
+                return;
             }
 
-            overwriteNode(root, entity);
+            const used = scopes.aliasFor(root.name, wanted);
+            const alias = used && outwardAlias(used, namespaces);
 
-            reference.replace = (rendered) => overwriteNode(node, rendered);
-            addDependency(reference, meaning);
+            if (alias) aliasUses.push({ alias: alias.statement, site: { meaning, scopes: scopes.around() } });
         }
     }
 
