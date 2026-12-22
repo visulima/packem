@@ -109,3 +109,26 @@ describe("type-only star re-exports of an external module", () => {
         expect(code).not.toContain("export type *");
     });
 });
+
+describe("script-style declaration entries", () => {
+    it("warns that the declarations of an entry without imports or exports are lost", async () => {
+        expect.assertions(2);
+
+        const { warnings } = await build({ "index.d.ts": "declare const __VERSION__: string;\ninterface Glob { a: 1 }" });
+
+        expect(warnings).toContainEqual(expect.stringContaining("index.d.ts has no import or export"));
+        expect(warnings).toContainEqual(expect.stringContaining("__VERSION__, Glob"));
+    });
+
+    it.each([
+        ["a module entry", { "index.d.ts": "declare const hidden: 1;\nexport {};" }],
+        ["a script that is not an entry", { "globals.d.ts": "declare const __VERSION__: string;", "index.ts": "import './globals';\nexport const version: string = __VERSION__;" }],
+        ["a script entry that only declares modules", { "index.d.ts": "declare module '*.css' { const css: string; export default css; }" }],
+    ])("does not warn about %s", async (_, files) => {
+        expect.assertions(1);
+
+        const { warnings } = await build(files);
+
+        expect(warnings.filter((warning) => warning.includes("has no import or export"))).toStrictEqual([]);
+    });
+});

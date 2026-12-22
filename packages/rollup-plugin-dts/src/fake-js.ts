@@ -25,11 +25,18 @@ import { parse } from "yuku-parser";
 
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
-import { collectNamespaceScopes, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames } from "./namespace-scope";
+import {
+    collectNamespaceScopes,
+    declaredNames,
+    renameHiddenBindings,
+    rewriteNamespaceAliases,
+    rootIdentifier,
+    typeParameterNames,
+} from "./namespace-scope";
 import { exportImplicitDeclarations, mergeAliasedValueExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
-import { appendInlinedScripts, loadReferencedScript } from "./reference-directives";
+import { appendInlinedScripts, isModuleStatement, loadReferencedScript } from "./reference-directives";
 
 // input:
 // export declare function x(xx: X): void
@@ -239,6 +246,8 @@ const createFakeJsPlugin = (
     const fileCommentsMap = new Map<string /* filename */, t.AttachedComment[]>();
     const moduleExportsMap = new Map<string /* filename */, ModuleExports>();
     const warnedCjsDtsInputs = new Set<string>();
+    // What script-style modules (no import or export) declare, to warn when one of them is an entry.
+    const scriptDeclarationsMap = new Map<string /* filename */, string[]>();
     // `typeof X` operands (plain identifiers) with the name they were written with. Rollup links
     // them to whatever `X` is bound to in the module, which for an import that is the imported
     // declaration — but if that declaration is only a type, `typeof X` can only have meant a
@@ -416,6 +425,17 @@ const createFakeJsPlugin = (
                     ? `${id} uses CommonJS dts syntax. CommonJS dts modules cannot be reliably bundled by @visulima/rollup-plugin-dts. Please mark this module as external in your Rollup config.`
                     : `${id} uses CommonJS dts syntax. @visulima/rollup-plugin-dts does not support reliably bundling CommonJS dts input.`,
             );
+        }
+
+        // `declare global` and `declare module "…"` are kept, so only named declarations count.
+        const scriptDeclarations = program.body.some((node) => isModuleStatement(node))
+            ? []
+            : program.body.flatMap((node) => declaredNames(node).map(([name]) => name));
+
+        if (scriptDeclarations.length > 0) {
+            scriptDeclarationsMap.set(id, scriptDeclarations);
+        } else {
+            scriptDeclarationsMap.delete(id);
         }
 
         exportImplicitDeclarations(program);
@@ -921,6 +941,16 @@ const createFakeJsPlugin = (
         }
 
         resolvedExportsByModule ??= resolveAllModuleExports(moduleExportsMap);
+
+        const scriptDeclarations = chunk.isEntry && chunk.facadeModuleId ? scriptDeclarationsMap.get(chunk.facadeModuleId) : undefined;
+
+        if (scriptDeclarations) {
+            this.warn(
+                `${chunk.facadeModuleId!} has no import or export, so it declares globals that a bundled entry cannot carry. `
+                    + `These are missing from ${chunk.fileName}: ${scriptDeclarations.join(", ")}. `
+                    + "Export what should be public, or reference the file with `/// <reference path>` from a module entry.",
+            );
+        }
 
         const exportInfo = collectChunkExportInfo(chunk, moduleExportsMap, resolvedExportsByModule);
 

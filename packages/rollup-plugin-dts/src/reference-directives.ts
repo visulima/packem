@@ -35,7 +35,7 @@ const isScriptStatement = (node: ProgramStatement): boolean => {
     return !(node.type === "TSModuleDeclaration" && node.id.type === "Literal");
 };
 
-const isModuleStatement = (node: ProgramStatement): boolean => MODULE_STATEMENT_RE.test(node.type);
+export const isModuleStatement = (node: ProgramStatement): boolean => MODULE_STATEMENT_RE.test(node.type);
 
 const containsImportType = (program: Program): boolean => {
     let found = false;
