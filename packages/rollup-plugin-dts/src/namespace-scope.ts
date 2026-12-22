@@ -1,9 +1,9 @@
 /* eslint-disable no-param-reassign, unicorn/no-null, no-secrets/no-secrets -- like the transform it serves, this rewrites ESTree nodes in place, ESTree spells absence `null`, and node type names look like secrets */
 
 /**
- * Namespaces and type parameters declare names of their own, which the bundler cannot see: their bodies never
- * reach the code it links. This module tells references to those names apart from references to outer bindings,
- * and keeps the bundler from giving an outer binding a name that one of them would hide.
+ * Namespaces and types bind names of their own, which the bundler cannot see: their bodies never reach the code it
+ * links. This module tracks those names, to tell references to them apart from references to outer bindings, and
+ * rewrites the aliases declared inside namespaces.
  */
 import { b, bindingIdentifiers, walk } from "yuku-ast";
 // eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
@@ -12,7 +12,7 @@ import type * as t from "yuku-parser";
 import type { Meaning } from "./declarations";
 import { declaredNames, idSegments, typeParametersOf, unwrapExport, wrapInExport } from "./declarations";
 
-/** The names one namespace declares, with their meanings. Every block of the same namespace shares it. */
+/** Names bound at one level, by a namespace or a type, with their meanings. */
 type Scope = Map<string, Set<Meaning>>;
 
 const declare = (scope: Scope, name: string, meanings: Meaning[]): void => {
@@ -137,26 +137,17 @@ const createScopeTracker = (
     const open = (node: t.Node, scope: Scope, isTypeParameterList = false): void => {
         if (scope.size > 0) stack.push({ isTypeParameterList, node, scope });
     };
+    const around = (): Scope[] => stack.map(({ scope }) => scope);
 
     return {
-        around: () => stack.map(({ scope }) => scope),
-        declares: (name, meaning) =>
-            isDeclaredIn(
-                stack.map(({ scope }) => scope),
-                name,
-                meaning,
-            ),
+        around,
+        declares: (name, meaning) => isDeclaredIn(around(), name, meaning),
         enter(node, parent) {
             for (const scope of namespaceScopes.get(node) ?? []) open(node, scope);
 
-            open(
-                node,
-                scopeOf(
-                    (typeParametersOf(node) ?? []).map(({ name }) => name.name),
-                    "type",
-                ),
-                true,
-            );
+            const typeParameters = (typeParametersOf(node) ?? []).map(({ name }) => name.name);
+
+            open(node, scopeOf(typeParameters, "type"), true);
 
             if (node.type === "TSMappedType") open(node, scopeOf([node.key.name], "type"));
 

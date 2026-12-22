@@ -34,8 +34,10 @@ const chooseCaptureRenames = (references: { name: string; reference: OuterRefere
 
         while (taken.has(`${name}$${String(index)}`)) index += 1;
 
-        taken.add(`${name}$${String(index)}`);
-        renames.set(name, `${name}$${String(index)}`);
+        const next = `${name}$${String(index)}`;
+
+        taken.add(next);
+        renames.set(name, next);
     }
 
     return renames;

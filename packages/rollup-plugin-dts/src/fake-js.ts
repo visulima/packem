@@ -1017,9 +1017,10 @@ const createFakeJsPlugin = (
                 // The bindings now live as elements of the declarator's array pattern (see the
                 // `runtimeAssignment` construction above), which is what rolldown has renamed.
                 for (const [i, id] of runtimeDeclarator.id.elements.entries()) {
+                    const { name } = id as t.Identifier;
                     const transformedBinding = {
                         ...id,
-                        name: renames.get((id as t.Identifier).name) ?? (id as t.Identifier).name,
+                        name: renames.get(name) ?? name,
                         typeAnnotation: declaration.bindings[i].typeAnnotation,
                     };
 
@@ -1283,7 +1284,8 @@ const createFakeJsPlugin = (
             restoreTypeParamName(dependency);
         }
 
-        const root = !restoreGlobalTypeofName(original, dependency) && outerReferences.has(original) ? rootIdentifier(dependency) : undefined;
+        const isGlobal = restoreGlobalTypeofName(original, dependency);
+        const root = !isGlobal && outerReferences.has(original) ? rootIdentifier(dependency) : undefined;
 
         if (root) root.name = renames.get(root.name) ?? root.name;
 
@@ -1521,7 +1523,8 @@ const createFakeJsPlugin = (
 
         return [...dependencies];
 
-        // For a reference to the outer module whatever is declared around it, such as an import type.
+        // Adds a reference to an outer binding. Called directly for one that means the outer module whatever is
+        // declared around it, such as an import type.
         function addDependency(node: Dependency, meaning: Meaning | "any") {
             if (isThisExpression(node)) return;
 
