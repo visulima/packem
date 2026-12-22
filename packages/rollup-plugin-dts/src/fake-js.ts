@@ -1536,6 +1536,11 @@ const createFakeJsPlugin = (
                     if ("value" in node && parent?.type !== "ObjectPattern" && isReferenceId(node.value)) {
                         addReference(node.value, "value");
                     }
+                } else if (node.type === "VariableDeclarator" || node.type === "TSEnumMember") {
+                    // An ambient initializer such as `Color.Red` is a use of the enum.
+                    const initializer = node.type === "VariableDeclarator" ? node.init : node.initializer;
+
+                    if (initializer?.type === "MemberExpression") addReference(initializer, "value");
                 } else {
                     switch (node.type) {
                         case "TSImportEqualsDeclaration": {

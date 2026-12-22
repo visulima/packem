@@ -277,3 +277,33 @@ describe("names a type binds itself", () => {
         expect(typeCheck({ "consumer.ts": BINDER_CONSUMER })).toStrictEqual([]);
     });
 });
+
+describe("values referenced by an initializer", () => {
+    const consumer = "import { DEFAULT, Flags } from './index';\nexport const values: [0, 0] = [DEFAULT, Flags.A];";
+    const source = [
+        "declare enum Color { Red = 0 }",
+        "export declare const DEFAULT = Color.Red;",
+        "export declare enum Flags { A = Color.Red }",
+        "export {};",
+    ].join("\n");
+
+    it("are kept", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "a.d.ts": source, "index.d.ts": "export { DEFAULT, Flags } from './a';" });
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+
+    it("follow the rename of what they refer to", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "a.d.ts": source,
+            "b.d.ts": "export declare enum Color { Blue = 1 }",
+            "index.d.ts": "export { DEFAULT, Flags } from './a';\nexport { Color } from './b';",
+        });
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+});
