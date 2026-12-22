@@ -25,7 +25,7 @@ import { parse } from "yuku-parser";
 
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
 import type { Meaning, Scope } from "./namespace-scope";
-import { collectNamespaceScopes, renameHiddenBindings, rootIdentifier, typeParameterNames } from "./namespace-scope";
+import { collectNamespaceScopes, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames } from "./namespace-scope";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, loadReferencedScript } from "./reference-directives";
@@ -1247,6 +1247,7 @@ const createFakeJsPlugin = (
             );
         }
 
+        rewriteNamespaceAliases(program);
         appendInlinedScripts(program, [...inlinedScripts.values()], sourcemap);
 
         const result = generate(program, {
@@ -1527,6 +1528,16 @@ const createFakeJsPlugin = (
                             }
 
                             addDependency(operand, "value");
+
+                            break;
+                        }
+                        case "TSImportEqualsDeclaration": {
+                            // `import x = a.b` inside a namespace; the top-level ones became type aliases.
+                            if (node.moduleReference.type === "TSExternalModuleReference") break;
+
+                            const reference = TSEntityNameToRuntime(node.moduleReference);
+
+                            addDependency(reference, reference.type === "Identifier" ? "any" : "namespace");
 
                             break;
                         }

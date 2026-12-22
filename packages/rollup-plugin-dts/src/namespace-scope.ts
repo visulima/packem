@@ -326,3 +326,53 @@ export const renameHiddenBindings = async (
 
     return renames;
 };
+
+/**
+ * `export import x = y` needs `y` to be a namespace or an import. Bundling can turn it into a plain local
+ * declaration, so those aliases become `export { y as x }`, which re-exports whatever `y` is.
+ */
+export const rewriteNamespaceAliases = (program: t.Program): void => {
+    const meanings: Scope = new Map();
+
+    for (const statement of program.body) {
+        for (const [name, spaces] of declaredNames(statement)) declare(meanings, name, spaces);
+    }
+
+    walk(program, {
+        TSModuleBlock(block) {
+            let isRewritten = false;
+            const body = block.body.map((statement): t.ProgramStatement => {
+                const alias = statement.type === "ExportNamedDeclaration" ? statement.declaration : undefined;
+
+                if (alias?.type !== "TSImportEqualsDeclaration" || alias.moduleReference.type !== "Identifier") return statement;
+
+                const target = meanings.get(alias.moduleReference.name);
+
+                if (!target || target.has("namespace")) return statement;
+
+                isRewritten = true;
+
+                return b.ExportNamedDeclaration({
+                    attributes: [],
+                    declaration: null,
+                    source: null,
+                    specifiers: [b.ExportSpecifier({ exported: alias.id as unknown as t.IdentifierReference, local: alias.moduleReference })],
+                });
+            });
+
+            if (!isRewritten) return;
+
+            // An export statement ends the implicit export of the other members, so they need the modifier.
+            block.body = body.map((statement) =>
+                statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
+                    ? statement
+                    : (b.ExportNamedDeclaration({
+                          attributes: [],
+                          declaration: statement as t.Declaration,
+                          source: null,
+                          specifiers: [],
+                      }) as t.ProgramStatement),
+            ) as typeof block.body;
+        },
+    });
+};

@@ -82,16 +82,17 @@ describe("rolldown runtime helpers", () => {
 });
 
 describe("names declared inside a namespace, under rolldown", () => {
-    it("do not capture outer bindings or self imports", async () => {
+    it("do not capture outer bindings, self imports or aliases", async () => {
         expect.assertions(1);
 
         const { typeCheck } = await buildWithRolldown({
             "dep.ts": "export interface Reply { code: number }\nexport const value = 1;\nexport class Dispatcher { kind: 'outer' = 'outer' }",
             "index.ts": [
                 "import type { Reply as ReplyData } from './dep';",
-                "import { Dispatcher } from './dep';",
+                "import { Dispatcher, value } from './dep';",
                 "export declare namespace CreateOne { interface Reply { data: ReplyData } }",
                 "export declare namespace Undici { const Dispatcher: typeof import('./dep').Dispatcher; }",
+                "export declare namespace N { export import copy = value; const y: typeof value; }",
                 "export { Dispatcher };",
             ].join("\n"),
         });
@@ -99,9 +100,10 @@ describe("names declared inside a namespace, under rolldown", () => {
         expect(
             typeCheck({
                 "consumer.ts": [
-                    "import { CreateOne, Dispatcher, Undici } from './index';",
+                    "import { CreateOne, Dispatcher, N, Undici } from './index';",
                     "export const reply: CreateOne.Reply = { data: { code: 1 } };",
                     "export const same: typeof Dispatcher = Undici.Dispatcher;",
+                    "export const values: [1, 1] = [N.copy, N.y];",
                 ].join("\n"),
             }),
         ).toStrictEqual([]);

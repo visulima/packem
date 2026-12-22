@@ -193,3 +193,53 @@ describe("self imports of inline exports", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("import aliases inside a namespace", () => {
+    it("keeps the declaration a qualified alias points at", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "dep.d.ts": "export declare namespace Deep { interface X { a: 1 } }",
+            "index.d.ts": "import { Deep } from './dep';\nexport declare namespace N { import X = Deep.X; export const x: X; }",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const a: 1 = N.x.a;" })).toStrictEqual([]);
+    });
+
+    it("keeps the import behind an exported alias", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "dep.d.ts": "export declare const value: 1;\nexport declare const Refs: { Item: 2 };",
+            "index.d.ts": [
+                "import { value } from './dep';",
+                "import * as dep from './dep';",
+                "export declare namespace N { export import value2 = value; const y: typeof value; }",
+                "export declare namespace M { namespace Internal { export import Refs_ = dep; } }",
+                "export declare namespace O { export import Item = dep.Refs; }",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { M, N, O } from './index';",
+                    "export const values: [1, 1, 1, 2] = [N.value2, N.y, M.Internal.Refs_.value, O.Item.Item];",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+
+    it("resolves an alias to the member of the namespace before the outer declaration", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "export declare enum Refs { Object = 0 }",
+                "export declare namespace N { enum Refs { Local = 2 } export import Alias = Refs; }",
+            ].join("\n"),
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const local: N.Alias = N.Alias.Local;" })).toStrictEqual([]);
+    });
+});
