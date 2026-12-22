@@ -1109,11 +1109,20 @@ const createFakeJsPlugin = (
                         }
 
                         // Use the transformed binding name from the primary declaration
-                        if ("id" in overload.decl && overload.decl.id) {
+                        if (overload.decl.type === "VariableDeclaration") {
+                            // A constant's name is in its declarator, and keeps the type annotation written on it.
+                            for (const name of overload.decl.declarations.flatMap(({ id }) => bindingIdentifiers(id))) {
+                                name.name = declaration.bindings[0].name;
+                            }
+                        } else if ("id" in overload.decl && overload.decl.id) {
                             const { id } = overload.decl;
 
-                            // Only the first name of a dotted id (`namespace A.B`) is the binding.
-                            overwriteNode(id.type === "TSQualifiedName" ? getIdFromTSEntityName(id) : id, { ...declaration.bindings[0] });
+                            // Only the first name of a dotted id (`namespace A.B`) is the binding. The annotation a
+                            // constant of this name has stays with the constant.
+                            overwriteNode(id.type === "TSQualifiedName" ? getIdFromTSEntityName(id) : id, {
+                                ...declaration.bindings[0],
+                                typeAnnotation: null,
+                            });
                         }
 
                         // Patch overload children locations from the merged children array

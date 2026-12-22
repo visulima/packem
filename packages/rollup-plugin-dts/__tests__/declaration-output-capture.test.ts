@@ -439,3 +439,21 @@ describe("a use of a member through an alias of an outer namespace", () => {
         expect(typeCheck({ "consumer.ts": `import { N } from './index';\n${check}` })).toStrictEqual([]);
     });
 });
+
+describe("a renamed type and value of one name", () => {
+    const HIDING = "export declare namespace N { interface Foo { inner: 1 } interface R { a: import('./index').Foo } }";
+    const CONSUMER =
+        "import { Foo, N } from './index';\nexport const t: Foo = { outer: 1 };\nexport const v: 7 = Foo;\nexport const r: N.R = { a: { outer: 1 } };";
+
+    it.each([
+        ["a constant after the interface", "export interface Foo { outer: 1 }\nexport declare const Foo: 7;"],
+        ["a constant before the interface", "export declare const Foo: 7;\nexport interface Foo { outer: 1 }"],
+        ["a value exported under the type's name", "export interface Foo { outer: 1 }\ndeclare const impl: 7;\nexport { impl as Foo };"],
+    ])("keeps both (%s)", async (_, declarations) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "index.d.ts": `${declarations}\n${HIDING}` });
+
+        expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+    });
+});
