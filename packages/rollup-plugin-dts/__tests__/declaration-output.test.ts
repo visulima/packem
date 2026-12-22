@@ -86,3 +86,73 @@ describe("namespace helper calls", () => {
         expect(code).toContain("declare namespace lib_exports");
     });
 });
+
+describe("global augmentations", () => {
+    const consumer = "import './index';\nexport const values: [1, 2] = [window.first, window.second];";
+
+    it.each(["tsc", "oxc"] as const)("keeps `declare global` from several modules intact (%s)", async (generator) => {
+        expect.assertions(2);
+
+        const { code, typeCheck } = await build(
+            {
+                "a.ts": "export interface A { a: 1 }\ndeclare global { interface Window { first: 1 } }",
+                "index.ts": "export * from './a';\nexport interface B { b: 1 }\ndeclare global { interface Window { second: 2 } }",
+            },
+            { plugin: { generator } },
+        );
+
+        expect(code.match(/declare global \{/gu)).toHaveLength(2);
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+
+    it("keeps the output a module when it holds nothing but global augmentations", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "a.d.ts": "export {};\ndeclare global { interface Window { first: 1 } }",
+            "index.d.ts": "export * from './a';\ndeclare global { interface Window { second: 2 } }",
+        });
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+
+    it("keeps several `declare global` blocks of one file apart", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "export {};\ndeclare global { interface Window { first: 1 } }\ndeclare global { interface Window { second: 2 } }",
+        });
+
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+
+    it("keeps `declare global` and `declare module` of one file apart", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(
+            {
+                "index.d.ts": 'export {};\ndeclare global { interface Window { first: 1 } }\ndeclare module "vue" { interface Props { second: 2 } }',
+                "node_modules/vue/index.d.ts": "export interface Props { base: 1 }",
+                "node_modules/vue/package.json": '{ "name": "vue", "types": "index.d.ts" }',
+            },
+            { external: ["vue"] },
+        );
+
+        expect(
+            typeCheck({
+                "consumer.ts":
+                    "import './index';\nimport type { Props } from 'vue';\ndeclare const props: Props;\nexport const values: [1, 2] = [window.first, props.second];",
+            }),
+        ).toStrictEqual([]);
+    });
+
+    it("keeps the name of every `declare module` block of one file", async () => {
+        expect.assertions(1);
+
+        const { code } = await build({
+            "index.d.ts": 'export {};\ndeclare module "first" { export const a: 1 }\ndeclare module "second" { export const b: 2 }',
+        });
+
+        expect(code.match(/declare module "[a-z]+"/gu)).toStrictEqual(['declare module "first"', 'declare module "second"']);
+    });
+});

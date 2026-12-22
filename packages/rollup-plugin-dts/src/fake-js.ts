@@ -567,12 +567,12 @@ const createFakeJsPlugin = (
                     binding = getIdFromTSEntityName(binding);
                 }
 
-                // Only rename when the original id can't be used as a JS identifier
-                // (e.g. `declare module './foo'` — a string literal). `declare global { }`
-                // and `declare module Foo { }` already have valid Identifier ids and
-                // must keep their names so renderChunk emits the correct keyword.
-                if (isSideEffect && binding.type !== "Identifier") {
-                    binding = b.Identifier({ name: `_${getIdentifierIndex(identifierMap, "")}` });
+                // Augmentations get a binding of their own when the id can't be used as one: `declare module './foo'`
+                // has a string literal id, and `global` is a keyword, so bundling several `declare global` blocks
+                // must not rename it (`declare global$1`). `declare module Foo { }` keeps its name.
+                if (isSideEffect && (binding.type !== "Identifier" || (declaration.type === "TSModuleDeclaration" && declaration.kind === "global"))) {
+                    // Never printed, but it must not merge with a declaration of the file.
+                    binding = b.Identifier({ name: `_$augmentation${getIdentifierIndex(identifierMap, "")}` });
                 }
 
                 if (binding.type !== "Identifier") {
@@ -1068,15 +1068,20 @@ const createFakeJsPlugin = (
             return { code: "export { };", map: null };
         }
 
-        // Ensure files with `declare module '...'` augmentations retain an `export {}`
-        // so TypeScript treats them as modules. Without it, module augmentations are ignored.
-        // `declare global` does NOT require this — it works in both scripts and modules.
-        const hasExport = program.body.some(
-            (node) => node.type === "ExportNamedDeclaration" || node.type === "ExportDefaultDeclaration" || node.type === "ExportAllDeclaration",
+        // Ensure files with augmentations retain an `export {}` so TypeScript treats them as modules. Without
+        // it `declare module '...'` declares a module instead of augmenting one, and `declare global` is an error.
+        const hasModuleStatement = program.body.some(
+            (node) =>
+                node.type === "ImportDeclaration"
+                || node.type === "ExportNamedDeclaration"
+                || node.type === "ExportDefaultDeclaration"
+                || node.type === "ExportAllDeclaration",
         );
-        const hasModuleAugmentation = program.body.some((node) => node.type === "TSModuleDeclaration" && is.StringLiteral(node.id));
+        const hasAugmentation = program.body.some(
+            (node) => node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)),
+        );
 
-        if (!hasExport && hasModuleAugmentation) {
+        if (!hasModuleStatement && hasAugmentation) {
             program.body.push(exportNamedDeclaration([]));
         }
 
@@ -1228,11 +1233,11 @@ const createFakeJsPlugin = (
     }
 
     function getIdentifierIndex(identifierMap: Record<string, number>, name: string) {
-        if (name in identifierMap) {
-            return identifierMap[name]++;
-        }
+        const index = identifierMap[name] ?? 0;
 
-        return (identifierMap[name] = 0);
+        identifierMap[name] = index + 1;
+
+        return index;
     }
 
     function registerDeclaration(info: DeclarationInfo) {
