@@ -20,18 +20,12 @@ const __cjs_getBuiltinModule = (module) => {
 const { join, resolve } = __cjs_getBuiltinModule("node:path");
 const process$1 = __cjs_getProcess;
 const { createRequire } = __cjs_getBuiltinModule("node:module");
-//#region src/path-utils.ts
 const joinPaths = (...args) => join(...args);
 const resolvePath = (p) => resolve(p);
-//#endregion
-//#region src/external-packem-build-lib.ts
 const { writeFileSync, readFileSync } = __cjs_getBuiltinModule("node:fs");
-//#endregion
-//#region src/process-utils.ts
 console.log(writeFileSync, readFileSync);
 const getEnv = (key) => process$1.env[key];
 const getCwd = () => process$1.cwd();
-//#endregion
 export { resolvePath as i, getEnv as n, joinPaths as r, getCwd as t };
 "
 `;
@@ -57,7 +51,6 @@ const fs = __cjs_getBuiltinModule("fs");
 const { readFileSync } = fs;
 const path = __cjs_getBuiltinModule("path");
 const { join } = path;
-//#region src/index.ts
 const readContent = (filePath) => {
 	return readFileSync(path.join(process.cwd(), filePath), "utf8");
 };
@@ -67,7 +60,6 @@ const testFs = () => {
 const testPath = (p) => {
 	return join(p, "test");
 };
-//#endregion
 export { readContent, testFs, testPath };
 "
 `;

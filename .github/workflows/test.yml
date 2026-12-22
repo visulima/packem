@@ -36,7 +36,7 @@ jobs:
             codecov: "${{ steps.changes.outputs.codecov }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
@@ -65,7 +65,7 @@ jobs:
             matrix:
                 os:
                     - "ubuntu-latest"
-                node_version: ["22", "24", "25"]
+                node_version: ["22.24.0", "24.24.0", "26.15.1"]
                 # Run both bundler backends across the node matrix. rollup is the
                 # primary backend (carries coverage); rolldown is the native-DTS
                 # backend routed via PACKEM_TEST_BUNDLER.
@@ -73,13 +73,13 @@ jobs:
                 # On the other platforms, we only test the lts node version
                 include:
                     - os: "macos-latest"
-                      node_version: "22"
+                      node_version: "22.24.0"
                       bundler: "rollup"
                     - os: "macos-latest"
-                      node_version: "22"
+                      node_version: "22.24.0"
                       bundler: "rolldown"
                       # - os: "windows-latest"
-                      #  node_version: "22"
+                      #  node_version: "22.24.0"
                       #  bundler: "rollup"
             fail-fast: false
         runs-on: "${{ matrix.os }}"
@@ -87,7 +87,7 @@ jobs:
             NODE: "${{ matrix.node_version }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
@@ -105,7 +105,7 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/setup@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/setup@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   # Nothing restores an nx cache any more; vis's task cache is not kept between runs.
                   enable-nx-cache: "false"
@@ -153,15 +153,15 @@ jobs:
               run: |
                   if [[ "${{ matrix.bundler }}" == "rolldown" ]]; then
                       pnpm --filter @visulima/packem run test:rolldown
-                  elif [[ "${{ matrix.os }}" == "ubuntu-latest" && "${{ matrix.node_version }}" == 22 ]]; then
+                  elif [[ "${{ matrix.os }}" == "ubuntu-latest" && "${{ matrix.node_version }}" == 22.24.0 ]]; then
                       pnpm run test:affected:coverage
                   else
                       pnpm run test:affected
                   fi
 
             - name: "Upload code coverage to codecov"
-              if: "matrix.bundler == 'rollup' && matrix.os == 'ubuntu-latest' && matrix.node_version == 22"
-              uses: "anolilab/workflows/step/codecov@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              if: "matrix.bundler == 'rollup' && matrix.os == 'ubuntu-latest' && matrix.node_version == '22.24.0'"
+              uses: "anolilab/workflows/step/codecov@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   run-lint: "needs.files-changed.outputs.codecov == 'true'"
                   codecov-token: "${{ secrets.CODECOV_TOKEN }}"
@@ -181,7 +181,7 @@ jobs:
         timeout-minutes: 60
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
@@ -191,11 +191,11 @@ jobs:
                   persist-credentials: false
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/setup@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/setup@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   # Nothing restores an nx cache any more; vis's task cache is not kept between runs.
                   enable-nx-cache: "false"
-                  node-version: "24"
+                  node-version: "24.24.0"
                   upgrade-npm-version: "false"
                   install-packages: "false"
                   install-node-gyp: "true"
@@ -230,7 +230,7 @@ jobs:
             # If any jobs we depend on fail, we will fail since this is a required check
             # NOTE: A timeout is considered a failure
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 

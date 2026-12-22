@@ -133,6 +133,9 @@ export const createJsBuildOptions = async (context: BuildContext<InternalBuildOp
                   context.buildEntries,
                   !isRolldown && Boolean(context.options.rollup.preserveDirectives),
               ),
+              // rollup 5 defaults this to `true` for the function form, which leaves a
+              // chunk's dependencies out of it.
+              onlyExplicitManualChunks: false,
               preserveModules: false,
           };
 

@@ -20,8 +20,8 @@
     "devDependencies": {
         "@visulima/packem": "workspace:*",
         "esbuild": "catalog:build",
-        "rimraf": "^6.1.4",
-        "typescript": "^7.0.2"
+        "rimraf": "^6.1.6",
+        "typescript": "~7.0.2"
     },
     "engines": {
         "node": ">=20"

@@ -91,7 +91,7 @@ describe(debarrelPlugin, () => {
         } as ResolvedId);
 
         // Call transform with transformed code
-        await getTransformHandler(plugin).call(mockContext, transformedCode, "/test/file.ts", { ssr: false });
+        await getTransformHandler(plugin).call(mockContext, transformedCode, "/test/file.ts", { attributes: {}, rawId: "/test/file.ts" });
 
         // Verify fs.readFile was called to read original file (not parsing transformed code)
         expect(fs.readFile).toHaveBeenCalledWith("/test/file.ts", "utf8");
@@ -108,7 +108,7 @@ describe(debarrelPlugin, () => {
         } as unknown as ThisParameterType<TransformHandler>;
 
         // Call transform with non-source file
-        const result = await getTransformHandler(plugin).call(mockContext, "code", "/test/file.css", { ssr: false });
+        const result = await getTransformHandler(plugin).call(mockContext, "code", "/test/file.css", { attributes: {}, rawId: "/test/file.ts" });
 
         // Should return undefined (not processed)
         expect(result).toBeUndefined();
@@ -126,8 +126,11 @@ describe(debarrelPlugin, () => {
         // Vue/Svelte SFC sub-modules carry a `?query` yet can end in a source
         // extension; a rolled-up commonjs/virtual module is `\0`-prefixed. Neither
         // exists on disk, so debarrel must skip them instead of readFile-ing the id.
-        const sfc = await getTransformHandler(plugin).call(mockContext, "code", "/test/App.vue?vue&type=script&setup=true&lang.ts", { ssr: false });
-        const virtual = await getTransformHandler(plugin).call(mockContext, "code", "\0virtual:module.ts", { ssr: false });
+        const sfc = await getTransformHandler(plugin).call(mockContext, "code", "/test/App.vue?vue&type=script&setup=true&lang.ts", {
+            attributes: {},
+            rawId: "/test/file.ts",
+        });
+        const virtual = await getTransformHandler(plugin).call(mockContext, "code", "\0virtual:module.ts", { attributes: {}, rawId: "/test/file.ts" });
 
         expect(sfc).toBeUndefined();
         expect(virtual).toBeUndefined();
@@ -153,8 +156,8 @@ describe(debarrelPlugin, () => {
         } as ResolvedId);
 
         // Call transform twice with same file
-        await getTransformHandler(plugin).call(mockContext, "code1", "/test/file.ts", { ssr: false });
-        await getTransformHandler(plugin).call(mockContext, "code2", "/test/file.ts", { ssr: false });
+        await getTransformHandler(plugin).call(mockContext, "code1", "/test/file.ts", { attributes: {}, rawId: "/test/file.ts" });
+        await getTransformHandler(plugin).call(mockContext, "code2", "/test/file.ts", { attributes: {}, rawId: "/test/file.ts" });
 
         // fs.readFile should only be called once (cached)
         expect(fs.readFile).toHaveBeenCalledTimes(1);

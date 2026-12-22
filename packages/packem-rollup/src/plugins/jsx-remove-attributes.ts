@@ -194,7 +194,8 @@ export const jsxRemoveAttributes = ({
                     let ast: Node | undefined;
 
                     try {
-                        ast = this.parse(code, { allowReturnOutsideFunction: true });
+                        // rollup types its AST itself; the walker is typed against estree.
+                        ast = this.parse(code, { allowReturnOutsideFunction: true }) as unknown as Node;
                     } catch (error) {
                         this.warn({
                             code: "PARSE_ERROR",
@@ -224,14 +225,16 @@ export const jsxRemoveAttributes = ({
     return {
         name: "packem:jsx-remove-attributes",
         transform: {
-            filter: {
-                id: JSX_FILE_RE,
-            },
+            // Checked here rather than in `filter.id`, which rollup 5 never matches against virtual modules.
             handler(code: string, id: string) {
+                if (!JSX_FILE_RE.test(id)) {
+                    return undefined;
+                }
+
                 let ast: Node | undefined;
 
                 try {
-                    ast = this.parse(code, { allowReturnOutsideFunction: true });
+                    ast = this.parse(code, { allowReturnOutsideFunction: true }) as unknown as Node;
                 } catch (error) {
                     this.warn({
                         code: "PARSE_ERROR",

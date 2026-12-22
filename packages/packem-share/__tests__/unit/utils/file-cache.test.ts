@@ -10,13 +10,18 @@ import FileCache from "../../../src/utils/file-cache";
 
 const hoisted = vi.hoisted(() => {
     return {
-        fs: { isAccessibleSync: vi.fn(), readFileSync: vi.fn(), writeFileSync: vi.fn() },
+        fs: { isAccessibleSync: vi.fn(), readFileSync: vi.fn(), writeFile: vi.fn(async () => {}), writeFileSync: vi.fn() },
         logger: { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() },
     };
 });
 
 vi.mock(import("@visulima/fs"), () => {
-    return { isAccessibleSync: hoisted.fs.isAccessibleSync, readFileSync: hoisted.fs.readFileSync, writeFileSync: hoisted.fs.writeFileSync };
+    return {
+        isAccessibleSync: hoisted.fs.isAccessibleSync,
+        readFileSync: hoisted.fs.readFileSync,
+        writeFile: hoisted.fs.writeFile,
+        writeFileSync: hoisted.fs.writeFileSync,
+    };
 });
 
 describe("fileCache", () => {
@@ -142,6 +147,17 @@ describe("fileCache", () => {
         fileCache.isEnabled = false;
 
         expect(fileCache.get("testFile")).toBeUndefined();
+    });
+
+    it("should return typed arrays as typed arrays after the JSON round trip", () => {
+        expect.assertions(1);
+
+        const fileCache = new FileCache(temporaryDirectoryPath, cacheDirectoryPath, "hash123", hoisted.logger);
+        const data = { modules: [{ astBuffer: new Uint8Array([0, 1, 255]), buffer: Buffer.from([2, 3]) }] };
+
+        fileCache.set("rollup.json", data);
+
+        expect(fileCache.get("rollup.json")).toStrictEqual({ modules: [{ astBuffer: new Uint8Array([0, 1, 255]), buffer: new Uint8Array([2, 3]) }] });
     });
 
     it("should reject cache keys that traverse outside the cache directory", () => {
