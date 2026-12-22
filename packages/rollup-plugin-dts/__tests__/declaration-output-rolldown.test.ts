@@ -119,11 +119,11 @@ describe("names declared inside a namespace, under rolldown", () => {
 
 describe("type-only exports in a shared chunk, under rolldown", () => {
     // The shared chunk exports its bindings under short aliases, and one of them equals the name of the type.
-    it.each(["i", "n", "r", "t"])("do not mark the value whose alias is `%s`", async (type) => {
-        expect.assertions(1);
+    it.each(["i", "t"])("do not mark the value whose alias is `%s`", async (type) => {
+        expect.assertions(2);
 
         const entry = [`export { fn, other, third } from './shared';`, `export type { ${type} } from './shared';`];
-        const { typeCheck } = await buildWithRolldown(
+        const { declarations, typeCheck } = await buildWithRolldown(
             {
                 "a.ts": [...entry, "export const onlyA = 1;"].join("\n"),
                 "b.ts": [...entry, "export const onlyB = 2;"].join("\n"),
@@ -132,6 +132,9 @@ describe("type-only exports in a shared chunk, under rolldown", () => {
             {},
             ["a.ts", "b.ts"],
         );
+
+        // Without such an alias there is nothing to mark, and the check below would pass whatever the plugin does.
+        expect(declarations.map((chunk) => chunk.code).join("\n")).toMatch(new RegExp(String.raw`\b(?:fn|other|third) as ${type}\b`, "u"));
 
         expect(
             typeCheck({

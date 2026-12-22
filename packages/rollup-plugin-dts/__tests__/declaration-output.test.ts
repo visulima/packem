@@ -5,6 +5,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import createFakeJsPlugin from "../src/fake-js.js";
 import { build, removeProjects } from "./declaration-output-utils";
 
+const RE_DOM_DIRECTIVE = /<reference [^>]*lib="dom"/gu;
+
 afterAll(removeProjects);
 
 describe("destructured declarations", () => {
@@ -58,13 +60,16 @@ describe("reference lib directives", () => {
     it("hoists a directive whose attribute follows another one, once per library", async () => {
         expect.assertions(2);
 
+        const directive = '/// <reference preserve="true" lib="dom" />';
         const { code, typeCheck } = await build({
-            "a.d.ts": '/// <reference preserve="true" lib="dom" />\nexport interface A { element: HTMLElement }',
-            "index.d.ts": "export * from './a';",
+            "a.d.ts": `${directive}\nexport interface A { element: HTMLElement }`,
+            "b.d.ts": `${directive}\nexport interface B { element: HTMLElement }`,
+            "index.d.ts": "export * from './a';\nexport * from './b';",
         });
 
-        expect(code.startsWith('/// <reference preserve="true" lib="dom" />\n')).toBe(true);
-        expect(typeCheck()).toStrictEqual([]);
+        expect(code.match(RE_DOM_DIRECTIVE)).toHaveLength(1);
+        // Without `dom` among the default libraries, only the directive makes `HTMLElement` known.
+        expect(typeCheck({}, { lib: ["lib.esnext.d.ts"] })).toStrictEqual([]);
     });
 });
 

@@ -30,7 +30,7 @@ interface BuildResult {
      * Type-checks the emitted declarations, together with the given consumer files (paths relative to the
      * output directory), and returns the diagnostics.
      */
-    typeCheck: (consumers?: Record<string, string>) => string[];
+    typeCheck: (consumers?: Record<string, string>, compilerOptions?: ts.CompilerOptions) => string[];
     warnings: string[];
 }
 
@@ -65,7 +65,7 @@ const createProject = (files: Record<string, string>): string => {
     return directory;
 };
 
-const typeCheckFiles = (roots: string[]): string[] => {
+const typeCheckFiles = (roots: string[], compilerOptions?: ts.CompilerOptions): string[] => {
     const program = ts.createProgram(roots, {
         module: ts.ModuleKind.ESNext,
         moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -73,6 +73,7 @@ const typeCheckFiles = (roots: string[]): string[] => {
         strict: true,
         target: ts.ScriptTarget.ESNext,
         types: [],
+        ...compilerOptions,
     });
 
     return ts
@@ -81,8 +82,12 @@ const typeCheckFiles = (roots: string[]): string[] => {
 };
 
 /** Writes the chunks and the consumer files under `outputDirectory` and type-checks them together. */
-const typeCheckOutput = (outputDirectory: string, chunks: Record<string, string>, consumers: Record<string, string> = {}): string[] =>
-    typeCheckFiles([...writeFiles(outputDirectory, chunks), ...writeFiles(outputDirectory, consumers)]);
+const typeCheckOutput = (
+    outputDirectory: string,
+    chunks: Record<string, string>,
+    consumers: Record<string, string> = {},
+    compilerOptions?: ts.CompilerOptions,
+): string[] => typeCheckFiles([...writeFiles(outputDirectory, chunks), ...writeFiles(outputDirectory, consumers)], compilerOptions);
 
 const build = async (files: Record<string, string>, options: BuildOptions = {}): Promise<BuildResult> => {
     const directory = createProject(files);
@@ -125,7 +130,7 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
 
             return again.output.flatMap((chunk) => (chunk.type === "chunk" ? [chunk.code] : []));
         },
-        typeCheck: (consumers) => typeCheckOutput(outputDirectory, chunks, consumers),
+        typeCheck: (consumers, compilerOptions) => typeCheckOutput(outputDirectory, chunks, consumers, compilerOptions),
         warnings,
     };
 };
