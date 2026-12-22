@@ -14,7 +14,7 @@ import type {
     TransformPluginContext,
     TransformResult,
 } from "rollup";
-import { b, is, isIdentifierName, nameOf, walk } from "yuku-ast";
+import { b, bindingIdentifiers, is, isIdentifierName, nameOf, walk } from "yuku-ast";
 import { generate } from "yuku-codegen";
 // eslint-disable-next-line import/no-namespace -- the ESTree/TS-ESTree node types are a large flat namespace; importing them one by one would add ~40 named type imports
 import type * as t from "yuku-parser";
@@ -548,7 +548,8 @@ const createFakeJsPlugin = (
             const bindings: t.Identifier[] = [];
 
             if (declaration.type === "VariableDeclaration") {
-                bindings.push(...declaration.declarations.map((declaration) => declaration.id as t.Identifier));
+                // A binding pattern (`const [a, b]`, `const { c, d: e }`) binds each of its identifiers.
+                bindings.push(...declaration.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id as t.BindingPattern)));
             } else if ("id" in declaration && declaration.id) {
                 let binding: t.Node = declaration.id;
 
@@ -911,6 +912,8 @@ const createFakeJsPlugin = (
 
                     overwriteNode(declaration.bindings[i], transformedBinding);
                 }
+
+                expandRenamedShorthands(declaration.decl);
 
                 const primaryChildrenCount = declaration.primaryChildrenCount ?? declaration.children.length;
                 const primaryParamsCount = declaration.primaryParamsCount ?? declaration.params.length;
@@ -1365,7 +1368,8 @@ const createFakeJsPlugin = (
                         addDependency(node.key);
                     }
 
-                    if ("value" in node && isReferenceId(node.value)) {
+                    // In a binding pattern the value is the name being declared, not a reference.
+                    if ("value" in node && parent?.type !== "ObjectPattern" && isReferenceId(node.value)) {
                         addDependency(node.value);
                     }
                 } else {
@@ -1790,44 +1794,26 @@ const collectTypeOnlyLocals = (node: t.ProgramStatement, typeOnlyLocals: Set<str
     }
 };
 
-// Walks a binding pattern (array / object / rest / default) and returns the bound names.
-const collectPatternNames = (node: t.Node | null | undefined): string[] => {
-    if (!node) {
-        return [];
+/** A shorthand property (`{ c }`) whose binding was renamed has to spell out the property name again (`{ c: c$1 }`). */
+const expandRenamedShorthands = (declaration: t.Declaration): void => {
+    if (declaration.type !== "VariableDeclaration") {
+        return;
     }
 
-    if (node.type === "Identifier") {
-        return [node.name];
-    }
-
-    if (node.type === "RestElement") {
-        return collectPatternNames(node.argument);
-    }
-
-    if (node.type === "AssignmentPattern") {
-        return collectPatternNames(node.left);
-    }
-
-    if (node.type === "ArrayPattern") {
-        return node.elements.flatMap((element) => collectPatternNames(element));
-    }
-
-    if (node.type === "ObjectPattern") {
-        return node.properties.flatMap((property) => {
-            if (property.type === "RestElement") {
-                return collectPatternNames(property.argument);
-            }
-
-            return collectPatternNames(property.value);
+    for (const { id } of declaration.declarations) {
+        walk(id, {
+            Property(node) {
+                if (node.shorthand && node.key.type === "Identifier" && node.value.type === "Identifier" && node.key.name !== node.value.name) {
+                    node.shorthand = false;
+                }
+            },
         });
     }
-
-    return [];
 };
 
 const collectDeclarationNames = (node: t.Node): string[] => {
     if (node.type === "VariableDeclaration") {
-        return node.declarations.flatMap((declaration) => collectPatternNames(declaration.id));
+        return node.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id as t.BindingPattern).map(({ name }) => name));
     }
 
     if ("id" in node && node.id) {

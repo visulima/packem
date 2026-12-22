@@ -1,0 +1,116 @@
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import type { RollupOptions } from "rollup";
+import { rollup } from "rollup";
+import ts from "typescript";
+
+import { dts } from "../src/index.js";
+import type { Options } from "../src/options.js";
+
+export interface BuildOptions {
+    /** Entry files, relative to the project. Defaults to `index.ts`, else `index.d.ts`. */
+    entries?: string[];
+    external?: RollupOptions["external"];
+    plugin?: Options;
+    treeshake?: RollupOptions["treeshake"];
+}
+
+export interface BuildResult {
+    /** Emitted chunks, keyed by output file name. */
+    chunks: Record<string, string>;
+    /** Every emitted declaration chunk, concatenated. */
+    code: string;
+    /**
+     * Type-checks the emitted declarations, together with the given consumer files (paths relative to the
+     * output directory), and returns the diagnostics.
+     */
+    typeCheck: (consumers?: Record<string, string>) => string[];
+    warnings: string[];
+}
+
+const TSCONFIG = JSON.stringify({
+    compilerOptions: { declaration: true, module: "esnext", moduleResolution: "bundler", strict: true, target: "esnext" },
+});
+
+const directories: string[] = [];
+
+export const removeProjects = (): void => {
+    for (const directory of directories.splice(0)) rmSync(directory, { force: true, recursive: true });
+};
+
+const writeFiles = (root: string, files: Record<string, string>): string[] =>
+    Object.entries(files).map(([file, code]) => {
+        const target = path.join(root, file);
+
+        mkdirSync(path.dirname(target), { recursive: true });
+        writeFileSync(target, code);
+
+        return target;
+    });
+
+export const createProject = (files: Record<string, string>): string => {
+    const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "dts-output-")));
+
+    directories.push(directory);
+    writeFiles(directory, { "tsconfig.json": TSCONFIG, ...files });
+
+    return directory;
+};
+
+const typeCheckFiles = (roots: string[]): string[] => {
+    const program = ts.createProgram(roots, {
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        noEmit: true,
+        strict: true,
+        target: ts.ScriptTarget.ESNext,
+        types: [],
+    });
+
+    return ts
+        .getPreEmitDiagnostics(program)
+        .map((diagnostic) => `TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`);
+};
+
+export const build = async (files: Record<string, string>, options: BuildOptions = {}): Promise<BuildResult> => {
+    const directory = createProject(files);
+    const entries = options.entries ?? ["index.ts" in files ? "index.ts" : "index.d.ts"];
+    const dtsInput = entries.every((entry) => entry.endsWith(".d.ts"));
+    const warnings: string[] = [];
+
+    const bundle = await rollup({
+        external: options.external,
+        input: entries.map((entry) => path.join(directory, entry)),
+        onwarn: (warning) => warnings.push(warning.message),
+        plugins: [
+            dts({
+                cwd: directory,
+                tsconfig: path.join(directory, "tsconfig.json"),
+                ...(dtsInput ? { dtsInput: true } : { emitDtsOnly: true, generator: "tsc" }),
+                ...options.plugin,
+            }),
+        ],
+        treeshake: options.treeshake,
+    });
+
+    const outputDirectory = path.join(directory, "out");
+    const { output } = await bundle.generate({ dir: outputDirectory });
+    const chunks: Record<string, string> = {};
+
+    for (const chunk of output) {
+        if (chunk.type === "chunk") chunks[chunk.fileName] = chunk.code;
+    }
+
+    return {
+        chunks,
+        code: Object.values(chunks).join("\n"),
+        typeCheck: (consumers = {}) => {
+            const emitted = writeFiles(outputDirectory, chunks);
+
+            return typeCheckFiles([...emitted, ...writeFiles(outputDirectory, consumers)]);
+        },
+        warnings,
+    };
+};
