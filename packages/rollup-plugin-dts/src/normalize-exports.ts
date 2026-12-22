@@ -25,32 +25,71 @@ const wrapInExport = (declaration: t.ProgramStatement): t.ProgramStatement => {
 };
 
 /**
- * A declaration file module without an export statement (`export {}`, `export { a }`, `export * from`,
- * `export default a`) exports every declaration, `export` or not.
+ * The declarations a file exports without saying so: a declaration file module without an export statement
+ * (`export {}`, `export { a }`, `export * from`, `export default a`) exports every declaration, `export` or not.
  */
-const exportImplicitDeclarations = (program: t.Program): void => {
+const implicitExports = (program: t.Program): Set<t.ProgramStatement> => {
     let isModule = false;
 
     for (const statement of program.body) {
-        if (statement.type === "ExportAllDeclaration" || statement.type === "TSExportAssignment") return;
+        if (statement.type === "ExportAllDeclaration" || statement.type === "TSExportAssignment") return new Set();
 
-        if (statement.type === "ExportNamedDeclaration" && !statement.declaration) return;
+        if (statement.type === "ExportNamedDeclaration" && !statement.declaration) return new Set();
 
         // `export default a` is an export statement. A default-exported declaration is not, but generators leave
         // the `export {}` marker out next to one without meaning to publish their private declarations.
-        if (statement.type === "ExportDefaultDeclaration") return;
+        if (statement.type === "ExportDefaultDeclaration") return new Set();
 
         isModule ||= statement.type === "ImportDeclaration" || statement.type === "ExportNamedDeclaration";
     }
 
-    if (!isModule) return;
+    if (!isModule) return new Set();
 
-    program.body = program.body.map((statement) => {
-        // Import aliases stay local, and `declare global` / `declare module "…"` augment rather than declare.
-        const isDeclaration = statement.type !== "ImportDeclaration" && statement.type !== "TSImportEqualsDeclaration";
+    return new Set(
+        program.body.filter(
+            (statement) =>
+                // Import aliases stay local, and `declare global` / `declare module "…"` augment rather than declare.
+                statement.type !== "ImportDeclaration"
+                && statement.type !== "TSImportEqualsDeclaration"
+                && statement.type !== "ExportNamedDeclaration"
+                && declaredNames(statement).length > 0,
+        ),
+    );
+};
 
-        return isDeclaration && declaredNames(statement).length > 0 && statement.type !== "ExportNamedDeclaration" ? wrapInExport(statement) : statement;
-    });
+const exportImplicitDeclarations = (program: t.Program): void => {
+    const implicit = implicitExports(program);
+
+    program.body = program.body.map((statement) => (implicit.has(statement) ? wrapInExport(statement) : statement));
+};
+
+/**
+ * Implicit exports are there to be imported by name. Passed on by `export * from`, one could collide with a sibling
+ * file's explicit export of that name, and the bundler would drop both. So a star of a file that has any lists its
+ * explicit exports instead. `readModule` returns the parsed file, when the source is a declaration file on disk.
+ */
+const narrowImplicitStarExports = async (program: t.Program, readModule: (source: string) => Promise<t.Program | undefined>): Promise<void> => {
+    program.body = await Promise.all(
+        program.body.map(async (statement) => {
+            if (statement.type !== "ExportAllDeclaration" || statement.exported) return statement;
+
+            const target = await readModule(statement.source.value);
+
+            if (!target || implicitExports(target).size === 0) return statement;
+
+            const names = new Set(
+                target.body.flatMap((node) => (node.type === "ExportNamedDeclaration" ? declaredNames(node).map(([name]) => name) : [])),
+            );
+
+            return b.ExportNamedDeclaration({
+                attributes: [],
+                declaration: null,
+                exportKind: statement.exportKind,
+                source: statement.source,
+                specifiers: Array.from(names, (name) => b.ExportSpecifier({ exported: b.Identifier({ name }), local: b.Identifier({ name }) })),
+            });
+        }),
+    );
 };
 
 /** `declare const name: typeof local`, exported, with every position taken from the specifier it replaces. */
@@ -107,4 +146,4 @@ const mergeAliasedValueExports = (program: t.Program): void => {
     program.body.push(...aliases);
 };
 
-export { exportImplicitDeclarations, mergeAliasedValueExports };
+export { exportImplicitDeclarations, mergeAliasedValueExports, narrowImplicitStarExports };

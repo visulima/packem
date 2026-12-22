@@ -15,10 +15,15 @@ afterAll(removeProjects);
 
 const buildWithRolldown = async (files: Record<string, string>, output: OutputOptions = {}, entries: string[] = ["index.ts"]) => {
     const directory = createProject(files);
+    const dtsInput = entries.every((entry) => RE_DECLARATION.test(entry));
+    const warnings: string[] = [];
     const bundle = await rolldown({
         external: ["external-package"],
         input: entries.map((entry) => path.join(directory, entry)),
-        plugins: [dts({ cwd: directory, generator: "tsc", tsconfig: path.join(directory, "tsconfig.json") }) as never],
+        onwarn: (warning) => {
+            warnings.push(warning.message);
+        },
+        plugins: [dts({ cwd: directory, tsconfig: path.join(directory, "tsconfig.json"), ...(dtsInput ? { dtsInput: true } : { generator: "tsc" }) }) as never],
     });
     const result = await bundle.generate({ format: "es", ...output });
     const chunks = result.output.filter((entry) => entry.type === "chunk");
@@ -32,6 +37,7 @@ const buildWithRolldown = async (files: Record<string, string>, output: OutputOp
                 Object.fromEntries(chunks.filter((chunk) => RE_DECLARATION.test(chunk.fileName)).map((chunk) => [chunk.fileName, chunk.code])),
                 consumers,
             ),
+        warnings,
     };
 };
 
@@ -136,5 +142,24 @@ describe("type-only exports in a shared chunk, under rolldown", () => {
                 ].join("\n"),
             }),
         ).toStrictEqual([]);
+    });
+});
+
+describe("implicit exports next to a sibling's export, under rolldown", () => {
+    it("do not collide", async () => {
+        expect.assertions(2);
+
+        const { typeCheck, warnings } = await buildWithRolldown(
+            {
+                "a.d.ts": "export type Options = { a: 1 };",
+                "b.d.ts": "type Options = { b: 2 };\nexport declare function f(options: Options): void;",
+                "index.d.ts": "export * from './a';\nexport * from './b';",
+            },
+            {},
+            ["index.d.ts"],
+        );
+
+        expect(warnings).toStrictEqual([]);
+        expect(typeCheck({ "consumer.ts": "import type { Options } from './index';\nexport const options: Options = { a: 1 };" })).toStrictEqual([]);
     });
 });

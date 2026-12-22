@@ -33,7 +33,7 @@ import {
     rootIdentifier,
     typeParameterNames,
 } from "./namespace-scope";
-import { exportImplicitDeclarations, mergeAliasedValueExports } from "./normalize-exports";
+import { exportImplicitDeclarations, mergeAliasedValueExports, narrowImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
 import { appendInlinedScripts, isModuleStatement, loadReferencedScript } from "./reference-directives";
@@ -453,6 +453,7 @@ const createFakeJsPlugin = (
         }
 
         exportImplicitDeclarations(program);
+        await narrowImplicitStarExports(program, async (source) => readDeclarationModule(this, source, id));
         mergeAliasedValueExports(program);
 
         // Collect export metadata up-front (before the loop below rewrites
@@ -2118,6 +2119,20 @@ const collectDeclarationNames = (node: t.Node): string[] => {
 
 const isTypeOnlyExport = (node: t.ExportNamedDeclaration, specifier: t.ExportSpecifier): boolean =>
     node.exportKind === "type" || specifier.exportKind === "type";
+
+/** The parsed file a specifier points at, when that is a local declaration file on disk. */
+const readDeclarationModule = async (context: TransformPluginContext, source: string, importer: string): Promise<t.Program | undefined> => {
+    const resolved = await context.resolve(source, importer);
+
+    if (!resolved || resolved.external || !RE_DTS.test(resolved.id)) return undefined;
+
+    try {
+        return parse(await readFile(resolved.id, "utf8"), { lang: "dts", sourceType: "module" }).program;
+    } catch {
+        // Generated declarations exist only in memory, and they mark what stays private with `export {}`.
+        return undefined;
+    }
+};
 
 const RE_EXPORT_ASSIGNMENT = /^[\t ]*export[\t ]*=/m;
 

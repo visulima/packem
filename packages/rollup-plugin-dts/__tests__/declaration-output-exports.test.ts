@@ -64,12 +64,38 @@ describe("declarations a .d.ts exports without saying so", () => {
         expect(typeCheck({ "consumer.ts": "import { box, total } from './index';\nexport const values: [string, number] = [box.value.id, total];" })).toStrictEqual([]);
     });
 
-    it("come through `export * from`", async () => {
-        expect.assertions(1);
+    // TypeScript passes them on, but they could then collide with a sibling's explicit export and drop it.
+    it("are not passed on by `export * from`", async () => {
+        expect.assertions(2);
 
-        const { typeCheck } = await build({ "index.d.ts": "export * from './model';", "model.d.ts": MODEL });
+        const { code, typeCheck } = await build({ "index.d.ts": "export * from './model';", "model.d.ts": MODEL });
 
-        expect(typeCheck({ "consumer.ts": "import type { Box, Item } from './index';\nexport let box: Box<Item>;" })).toStrictEqual([]);
+        expect(code).not.toMatch(RE_ITEM_EXPORTED);
+        expect(typeCheck({ "consumer.ts": "import type { Box } from './index';\nexport let box: Box<{ id: string }>;" })).toStrictEqual([]);
+    });
+
+    it.each([
+        [
+            "an explicit export of the same name",
+            "export type Options = { a: 1 };",
+            "import type { Options } from './index';\nexport const options: Options = { a: 1 };",
+        ],
+        [
+            "a private declaration of the same name",
+            "type Options = { a: 1 };\nexport declare function g(options: Options): void;",
+            "import { f, g } from './index';\ng({ a: 1 });\nf({ b: 2 });",
+        ],
+    ])("do not collide with %s in a sibling file", async (_, sibling, consumer) => {
+        expect.assertions(2);
+
+        const { typeCheck, warnings } = await build({
+            "a.d.ts": sibling,
+            "b.d.ts": "type Options = { b: 2 };\nexport declare function f(options: Options): void;",
+            "index.d.ts": "export * from './a';\nexport * from './b';",
+        });
+
+        expect(warnings).toStrictEqual([]);
+        expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
     });
 
     it.each([
