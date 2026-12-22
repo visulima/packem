@@ -1,10 +1,12 @@
 import type { StdioOptions } from "node:child_process";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
-import { createRequire } from "node:module";
+import nodeModule, { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
+import url from "node:url";
 import { styleText } from "node:util";
 
 import type { TsConfigJson } from "@visulima/tsconfig";
@@ -15,8 +17,12 @@ import type { Logger } from "./options";
 
 const debug = createDebug("rollup-plugin-dts:tsgo");
 
+// TypeScript 7.1 takes the Node builtins as an argument. 7.0 and `@typescript/native-preview`
+// declare no parameter, so passing them is harmless there.
+type GetExePath = (modules: { fs: typeof fs; module: typeof nodeModule; path: typeof path; url: typeof url }) => string;
+
 interface GetExePathModule {
-    default?: () => string;
+    default?: GetExePath;
 }
 
 // Resolving the binary shells out to the package's `getExePath`, so memoize it per process.
@@ -114,15 +120,15 @@ export const getTsgoPathFromNodeModules = (logger: Logger = console): string => 
 
     logger.info(`Emit types with ${styleText("underline", `${packageName}@${version}`)}`);
 
-    const loadedModule = projectRequire.require(path.join(pkgDirectory, "lib", "getExePath.js")) as (() => string) | GetExePathModule;
+    const loadedModule = projectRequire.require(path.join(pkgDirectory, "lib", "getExePath.js")) as GetExePath | GetExePathModule;
     // Handle both CJS and ESM interop (ESM default exports become `mod.default` via CJS require)
-    const getExePath: (() => string) | undefined = typeof loadedModule === "function" ? loadedModule : loadedModule.default;
+    const getExePath: GetExePath | undefined = typeof loadedModule === "function" ? loadedModule : loadedModule.default;
 
     if (!getExePath) {
         throw new Error(`Failed to resolve getExePath from ${packageName}`);
     }
 
-    tsgoPathCache = getExePath();
+    tsgoPathCache = getExePath({ fs, module: nodeModule, path, url });
 
     return tsgoPathCache;
 };
