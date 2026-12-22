@@ -268,7 +268,7 @@ const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
 const lookupMeaning = (node: t.Node, meaning: Meaning | "any"): Meaning | "any" =>
     node.type !== "MemberExpression" || meaning === "value" ? meaning : "namespace";
 
-/** The aliases of a block whose target is a plain local declaration, which `import x = y` cannot express. */
+/** The aliases of a block whose target is a plain declaration or an import, which `import x = y` may not express. */
 const unbindableAliases = (
     block: t.TSModuleBlock,
     meanings: Scope,
@@ -293,7 +293,7 @@ const unbindableAliases = (
 };
 
 /**
- * `import x = y` needs `y` to be a namespace or an import. Bundling can turn it into a plain local declaration: an
+ * `import x = y` needs `y` to be a namespace. Bundling can turn the target into a plain declaration or an import: an
  * exported alias of one becomes `export { y as x }`, and a private one, which only an export list still names,
  * gives way to `y` there.
  */
@@ -301,7 +301,8 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
     const meanings: Scope = new Map();
 
     for (const statement of program.body) {
-        for (const [name, spaces] of declaredNames(statement)) declare(meanings, name, spaces);
+        // What an import brings cannot be told from here, and only re-exporting works for all of it.
+        for (const [name, spaces] of declaredNames(statement)) declare(meanings, name, statement.type === "ImportDeclaration" ? [] : spaces);
     }
 
     walk(program, {

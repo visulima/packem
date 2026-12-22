@@ -194,3 +194,15 @@ describe("a member of `declare global`", () => {
         expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
     });
 });
+
+describe("an exported alias whose target ends up imported", () => {
+    it("is re-exported, as an import of a constant cannot be aliased with `import =`", async () => {
+        expect.assertions(1);
+
+        const entry = "import * as o from './o';\nexport declare namespace N { export import Alias = o.value; export const x: typeof Alias; }";
+        // Both entries use `o.d.ts`, so it gets a chunk of its own.
+        const { typeCheck } = await build({ "a.d.ts": entry, "b.d.ts": entry, "o.d.ts": "export declare const value: 1;" }, { entries: ["a.d.ts", "b.d.ts"] });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './a';\nexport const values: [1, 1] = [N.x, N.Alias];" })).toStrictEqual([]);
+    });
+});
