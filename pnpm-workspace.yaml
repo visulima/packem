@@ -525,6 +525,7 @@ overrides:
   smol-toml@<1.7.1: ">=1.7.1 <2"
   browserslist@<4.28.7: ">=4.29.6"
   chrono-node@<2.2.4: ">=2.10.3"
+  css-what@<8.1.0: ">=8.1.0 <9"
   defu@<6.1.5: ">=6.1.7"
   devalue@>=5.0.0 <5.8.1: ">=6.0.4"
   diff@>=5.0.0 <5.2.2: ">=9.0.0"
@@ -565,6 +566,7 @@ overrides:
   minimatch@>=11.0.0 <11.0.8: ">=11.0.8 <12"
   # exact pin, not a floor: see the cooldown note above 3.3.17 in minimumReleaseAgeExclude
   nanoid@>=3.0.0 <4: "3.3.20"
+  parse5@>=7.0.0 <8.1.1: ">=8.1.1 <9"
   path-to-regexp@>=8.0.0 <8.4.0: ">=8.4.2"
   picomatch@<2.3.2: ">=2.3.2"
   picomatch@>=4.0.0 <4.0.4: ">=4.0.7"
@@ -575,6 +577,7 @@ overrides:
   # GHSA-p6vx-979v-rg4c (critical) and GHSA-jp82-f5mq-hwhp (high) are both fixed in
   # seroval 1.6.3. solid-js pins ~1.5.4, so force the patched release rather than
   # hiding the advisories from `pnpm audit` workspace-wide.
+  semver@>=7.0.0 <7.8.6: ">=7.8.6 <8"
   seroval@<1.6.3: ">=1.9.0"
   svelte@<5.55.7: ">=5.60.2"
   svgo@>=4.0.0 <4.0.2: ">=4.1.0"
