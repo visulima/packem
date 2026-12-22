@@ -296,6 +296,16 @@ const replaceAliasReferences = (block: t.TSModuleBlock, aliases: Map<string, str
     }
 };
 
+/** `export <member>`, with the member's comments moved in front of the `export`. */
+const exportMember = (declaration: t.Declaration): t.ExportNamedDeclaration => {
+    const wrapper = b.ExportNamedDeclaration({ attributes: [], declaration, source: null, specifiers: [] });
+
+    wrapper.comments = declaration.comments;
+    declaration.comments = undefined;
+
+    return wrapper;
+};
+
 /**
  * `import x = y` needs `y` to be a namespace or an import. Bundling can turn it into a plain local declaration, so
  * such an alias is dropped, its references name `y`, and an exported one becomes `export { y as x }`.
@@ -357,7 +367,7 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
                 ? body.map((statement) =>
                       statement.type === "ExportNamedDeclaration" || statement.type === "TSImportEqualsDeclaration" || statement.type === "ImportDeclaration"
                           ? statement
-                          : b.ExportNamedDeclaration({ attributes: [], declaration: statement as t.Declaration, source: null, specifiers: [] }),
+                          : exportMember(statement as t.Declaration),
                   )
                 : body;
         },

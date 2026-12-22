@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { build, removeProjects } from "./declaration-output-utils";
 
+const RE_DOC_BEFORE_EXPORT = /\/\*\* Documented\. \*\/\s*export const y/u;
 const RESPONSE = "export interface Response { status: number }";
 
 /** `Equal<A, B>` only holds when both types are the same, so a silently wrong reference fails the check. */
@@ -414,5 +415,18 @@ describe("an alias of a declaration inside a namespace", () => {
         });
 
         expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
+    });
+});
+
+describe("documentation of members next to a rewritten alias", () => {
+    it("stays in front of the `export` they gain", async () => {
+        expect.assertions(1);
+
+        const { code } = await build({
+            "index.d.ts": "import { value } from './k';\nexport declare namespace N { export import K2 = value; /** Documented. */ const y: 1; }",
+            "k.d.ts": "export declare const value: 1;",
+        });
+
+        expect(code).toMatch(RE_DOC_BEFORE_EXPORT);
     });
 });
