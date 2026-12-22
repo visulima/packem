@@ -71,6 +71,8 @@ const renameChunkBindings = (statements: t.ProgramStatement[], renames: Map<stri
         } else if (statement.type === "ExportDefaultDeclaration") {
             statement.declaration = replacement(statement.declaration) ?? statement.declaration;
         } else if (statement.type === "TSModuleDeclaration" && statement.body?.type === "TSModuleBlock") {
+            // A namespace object the bundler generated: its name is a binding, its export list names others.
+            statement.id = replacement(statement.id) ?? statement.id;
             renameChunkBindings(statement.body.body, renames);
         }
     }

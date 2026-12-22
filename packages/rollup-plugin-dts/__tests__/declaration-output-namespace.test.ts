@@ -430,3 +430,21 @@ describe("documentation of members next to a rewritten alias", () => {
         expect(code).toMatch(RE_DOC_BEFORE_EXPORT);
     });
 });
+
+describe("a namespace object the bundler generates", () => {
+    it("is renamed when a member hides the name it was given", async () => {
+        expect.assertions(2);
+
+        // The bundler names the namespace object of `lib.d.ts` after the entry's alias, which `a.d.ts` declares inside `N`.
+        const { code, typeCheck } = await build({
+            "a.d.ts": "import * as other from './lib';\nexport declare namespace N { namespace source { const own: 1 } export const whole: typeof other; }",
+            "index.d.ts": "import * as source from './lib';\nexport * from './a';\nexport declare const direct: typeof source;",
+            "lib.d.ts": "export declare const value: 2;",
+        });
+
+        expect(code).toContain("declare namespace source$1");
+        expect(
+            typeCheck({ "consumer.ts": "import { direct, N } from './index';\nexport const values: [2, 2] = [N.whole.value, direct.value];" }),
+        ).toStrictEqual([]);
+    });
+});
