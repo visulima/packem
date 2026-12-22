@@ -46,6 +46,34 @@ describe("a value exported under the name of an exported type", () => {
     });
 });
 
+describe("two files that each declare an interface and a const of one name", () => {
+    it.each([
+        ["interface first", "interface Stuff { id: string }\nexport declare const Stuff: Stuff;"],
+        ["const first", "export declare const Stuff: Stuff;\ninterface Stuff { id: string }"],
+        ["destructured const", "interface Stuff { id: string }\nexport declare const { Stuff }: { Stuff: Stuff };"],
+        ["destructured const first", "export declare const { Stuff }: { Stuff: Stuff };\ninterface Stuff { id: string }"],
+    ])("keep both pairs apart (%s)", async (_, declarations) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "a.d.ts": declarations,
+            "b.d.ts": declarations.replace("id: string", "size: number"),
+            "index.d.ts": "export { Stuff } from './a';\nexport { Stuff as Other } from './b';",
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { Stuff, Other } from './index';",
+                    "const first: Stuff = Stuff;",
+                    "const second: Other = Other;",
+                    "export const values: [string, number] = [first.id, second.size];",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});
+
 describe("declarations a .d.ts exports without saying so", () => {
     const MODEL = "type Item = { id: string };\ndeclare const count: number;\nexport type Box<T extends Item> = { value: T };";
 

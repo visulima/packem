@@ -1121,22 +1121,21 @@ const createFakeJsPlugin = (
                             });
                         }
 
-                        // Use the transformed binding name from the primary declaration
-                        if (overload.decl.type === "VariableDeclaration") {
-                            // A constant's name is in its declarator, and keeps the type annotation written on it.
-                            for (const name of overload.decl.declarations.flatMap(({ id }) => bindingIdentifiers(id))) {
-                                name.name = declaration.bindings[0].name;
-                            }
-                        } else if ("id" in overload.decl && overload.decl.id) {
-                            const { id } = overload.decl;
+                        // Use the transformed binding name from the primary declaration. Only the name: the primary
+                        // may be a variable, whose binding carries a type annotation.
+                        const overloadId =
+                            overload.decl.type === "VariableDeclaration"
+                                ? bindingIdentifiers(overload.decl.declarations[0].id)[0]
+                                : "id" in overload.decl && overload.decl.id;
 
-                            // Only the first name of a dotted id (`namespace A.B`) is the binding. The annotation a
-                            // constant of this name has stays with the constant.
-                            overwriteNode(id.type === "TSQualifiedName" ? getIdFromTSEntityName(id) : id, {
-                                ...declaration.bindings[0],
-                                typeAnnotation: null,
-                            });
+                        if (overloadId) {
+                            // Only the first name of a dotted id (`namespace A.B`) is the binding.
+                            const name = overloadId.type === "TSQualifiedName" ? getIdFromTSEntityName(overloadId) : overloadId;
+
+                            (name as t.Identifier).name = declaration.bindings[0].name;
                         }
+
+                        expandRenamedShorthands(overload.decl);
 
                         // Patch overload children locations from the merged children array
                         if (sourcemap) {
