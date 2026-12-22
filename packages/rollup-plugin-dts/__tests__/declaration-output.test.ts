@@ -231,3 +231,20 @@ describe("an `export =` next to a global augmentation", () => {
         expect(code).not.toContain("export {};");
     });
 });
+
+describe("reference path directives", () => {
+    it.each([
+        ["after another attribute", '/// <reference preserve="true" path="./globals.d.ts" />'],
+        ["with spaces around `=`", '/// <reference path = "./globals.d.ts" />'],
+    ])("inline a global script written %s", async (_, directive) => {
+        expect.assertions(2);
+
+        const { code, typeCheck } = await build({
+            "globals.d.ts": "declare const __VERSION__: '1';",
+            "index.d.ts": `${directive}\nexport declare const version: typeof __VERSION__;`,
+        });
+
+        expect(code).not.toContain("globals.d.ts");
+        expect(typeCheck()).toStrictEqual([]);
+    });
+});

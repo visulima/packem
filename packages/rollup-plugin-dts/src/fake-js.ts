@@ -32,7 +32,7 @@ import { collectNamespaceScopes, createScopeTracker, declaredNames, rewriteNames
 import { exportImplicitDeclarations, hasImplicitExports, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
-import { appendInlinedScripts, isModuleStatement, loadReferencedScript } from "./reference-directives";
+import { appendInlinedScripts, isModuleStatement, loadReferencedScript, REFERENCE_PATH_RE } from "./reference-directives";
 
 // input:
 // export declare function x(xx: X): void
@@ -1710,9 +1710,6 @@ const isColumnMapped = (lineMappings: string | undefined, column: number): boole
 
     return value / 2 <= column;
 };
-
-// Matches the `path="..."` (or single-quoted) attribute of a triple-slash reference directive.
-const REFERENCE_PATH_RE = /(\/\s*<reference\s(?:[^>]*\s)?path=)(["'])(.+?)\2/;
 
 // Directory of the output that holds the scripts no chunk could take. The name starts with an underscore so it reads as
 // generated, and is stable per build.

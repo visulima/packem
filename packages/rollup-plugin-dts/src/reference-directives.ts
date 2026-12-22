@@ -7,8 +7,8 @@ import { parse } from "yuku-parser";
 
 import { RE_NODE_MODULES } from "./filename";
 
-// `path="..."` (or single-quoted) attribute of a reference path directive.
-const REFERENCE_PATH_RE = /\/\s*<reference\s+path=(["'])(.+?)\1/u;
+// The `path` of a reference directive, which may follow other attributes: what precedes it, the quote and the path.
+const REFERENCE_PATH_RE = /^(\/\s*<reference\s(?:[^>]*?\s)?path\s*=\s*)(["'])(.+?)\2/u;
 
 // Any triple-slash directive. `comment.value` has its `//` delimiter stripped, so the leading `/` remains.
 const TRIPLE_SLASH_RE = /^\/\s*<reference\s/u;
@@ -67,7 +67,7 @@ export const loadReferencedScript = async (directive: Comment, sourceFile: strin
 
     if (!match) return undefined;
 
-    const file = path.resolve(path.dirname(sourceFile), match[2]);
+    const file = path.resolve(path.dirname(sourceFile), match[3]);
 
     if (RE_NODE_MODULES.test(file)) return undefined;
 
@@ -144,4 +144,4 @@ export const appendInlinedScripts = (program: Program, scripts: InlinableScript[
     program.body.push(...appended);
 };
 
-export { isModuleStatement };
+export { isModuleStatement, REFERENCE_PATH_RE };
