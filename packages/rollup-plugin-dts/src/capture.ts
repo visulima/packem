@@ -1,0 +1,79 @@
+/**
+ * The bundler names top-level bindings without seeing what a namespace or a type binds, so it can give an outer
+ * binding a name that hides it where it is referenced. Those bindings are renamed in the rendered chunk, where the
+ * final names are known. Exports keep their names.
+ */
+import { b, nameOf } from "yuku-ast";
+// eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
+import type * as t from "yuku-parser";
+
+import type { Meaning, Scope } from "./namespace-scope";
+import { isDeclaredIn } from "./namespace-scope";
+
+/** Where a reference to an outer binding sits, and how it is looked up. */
+interface OuterReference {
+    meaning: Meaning | "any";
+    /** The scopes around the reference, none of which declares the name it was written with. */
+    scopes: Scope[];
+}
+
+/** A new name for each chunk binding that is hidden at one of its references. */
+const chooseCaptureRenames = (references: { name: string; reference: OuterReference }[], bindings: Set<string>): Map<string, string> => {
+    const captured = new Set(
+        references.filter(({ name, reference }) => bindings.has(name) && isDeclaredIn(reference.scopes, name, reference.meaning)).map(({ name }) => name),
+    );
+    const renames = new Map<string, string>();
+
+    if (captured.size === 0) return renames;
+
+    const taken = new Set([...bindings, ...references.flatMap(({ name, reference }) => [name, ...reference.scopes.flatMap((scope) => [...scope.keys()])])]);
+
+    for (const name of captured) {
+        let index = 1;
+
+        while (taken.has(`${name}$${String(index)}`)) index += 1;
+
+        taken.add(`${name}$${String(index)}`);
+        renames.set(name, `${name}$${String(index)}`);
+    }
+
+    return renames;
+};
+
+const renameLocals = (specifiers: (t.ExportSpecifier | t.ImportDeclarationSpecifier)[], renames: Map<string, string>): void => {
+    for (const specifier of specifiers) {
+        // The local may be the very node that names the imported or exported binding, so it is replaced.
+        const next = renames.get(nameOf(specifier.local));
+
+        if (next) specifier.local = b.Identifier({ name: next });
+    }
+};
+
+/**
+ * Renames the chunk's bindings where imports, export lists and namespace objects name them. Declarations and their
+ * references are renamed as they are restored.
+ */
+const renameChunkBindings = (statements: t.ProgramStatement[], renames: Map<string, string>): void => {
+    if (renames.size === 0) return;
+
+    const replacement = (node: t.Node): t.IdentifierReference | undefined => {
+        const next = node.type === "Identifier" ? renames.get(node.name) : undefined;
+
+        return next === undefined ? undefined : b.Identifier({ name: next });
+    };
+
+    for (const statement of statements) {
+        if (statement.type === "ImportDeclaration" || (statement.type === "ExportNamedDeclaration" && !statement.source)) {
+            renameLocals(statement.specifiers, renames);
+        } else if (statement.type === "TSExportAssignment") {
+            statement.expression = replacement(statement.expression) ?? statement.expression;
+        } else if (statement.type === "ExportDefaultDeclaration") {
+            statement.declaration = replacement(statement.declaration) ?? statement.declaration;
+        } else if (statement.type === "TSModuleDeclaration" && statement.body?.type === "TSModuleBlock") {
+            renameChunkBindings(statement.body.body, renames);
+        }
+    }
+};
+
+export type { OuterReference };
+export { chooseCaptureRenames, renameChunkBindings };

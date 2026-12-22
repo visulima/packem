@@ -307,3 +307,58 @@ describe("values referenced by an initializer", () => {
         expect(typeCheck({ "consumer.ts": consumer })).toStrictEqual([]);
     });
 });
+
+describe("outer declarations that nothing hides", () => {
+    it("keep their names when a namespace or type parameter elsewhere uses them", async () => {
+        expect.assertions(2);
+
+        const { code, typeCheck } = await build({
+            "a.d.ts": "export declare enum Color { Red = 0 }\nexport declare const DEFAULT = Color.Red;\nexport interface Size { a: 1 }",
+            "b.d.ts": [
+                "export interface Outer { a: 1 }",
+                "export interface Paint<Color> { color: Color; other: Outer }",
+                "export declare namespace Box { interface Size { b: Outer } }",
+            ].join("\n"),
+            "index.d.ts": "export * from './a';\nexport * from './b';",
+        });
+
+        expect(code).not.toContain("$1");
+        expect(typeCheck({ "consumer.ts": "import { Color, DEFAULT } from './index';\nexport const value: Color.Red = DEFAULT;" })).toStrictEqual([]);
+    });
+
+    it("are not retained for a type parameter of the same name", async () => {
+        expect.assertions(2);
+
+        const { code } = await build(
+            {
+                "dep.d.ts": "export interface Dep { a: 1 }",
+                "index.d.ts": [
+                    "import type { External } from 'external-package';",
+                    "import type { Dep } from './dep';",
+                    "interface Unused { x: External }",
+                    "export declare function f<Unused>(a: Dep, b: Unused): void;",
+                    "export {};",
+                ].join("\n"),
+            },
+            { external: ["external-package"] },
+        );
+
+        expect(code).not.toContain("interface Unused");
+        expect(code).not.toContain("external-package");
+    });
+});
+
+describe("generating a bundle twice", () => {
+    it("renames a hidden declaration the same way both times", async () => {
+        expect.assertions(1);
+
+        const { code, regenerate } = await build({
+            "dep.d.ts": "export interface Reply { code: number }",
+            "index.d.ts": "import type { Reply as Data } from './dep';\nexport declare namespace N { interface Reply { data: Data } }",
+        });
+
+        const again = await regenerate();
+
+        expect(again.join("\n")).toBe(code);
+    });
+});

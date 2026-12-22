@@ -5,7 +5,7 @@
  * reach the code it links. This module tells references to those names apart from references to outer bindings,
  * and keeps the bundler from giving an outer binding a name that one of them would hide.
  */
-import { b, bindingIdentifiers, nameOf, walk } from "yuku-ast";
+import { b, bindingIdentifiers, walk } from "yuku-ast";
 // eslint-disable-next-line import/no-namespace -- the ESTree node types are a large flat namespace, as in fake-js.ts
 import type * as t from "yuku-parser";
 
@@ -164,6 +164,13 @@ const parameterNames = (node: t.Node): string[] => {
     );
 };
 
+const isDeclaredIn = (scopes: Scope[], name: string, meaning: Meaning | "any"): boolean =>
+    scopes.some((scope) => {
+        const meanings = scope.get(name);
+
+        return meanings !== undefined && (meaning === "any" || meanings.has(meaning));
+    });
+
 /**
  * Follows a walk and tells which names are bound around the current node: by namespaces, type parameter lists,
  * mapped type keys, `infer` types and signature parameters. A reference to one of them is not a reference to an
@@ -172,6 +179,8 @@ const parameterNames = (node: t.Node): string[] => {
 const createScopeTracker = (
     namespaceScopes: Map<t.Node, Scope[]>,
 ): {
+    /** The scopes around the current node. */
+    around: () => Scope[];
     declares: (name: string, meaning: Meaning | "any") => boolean;
     enter: (node: t.Node, parent: t.Node | null | undefined) => void;
     isTypeParameter: (name: string) => boolean;
@@ -184,12 +193,13 @@ const createScopeTracker = (
     };
 
     return {
+        around: () => stack.map(({ scope }) => scope),
         declares: (name, meaning) =>
-            stack.some(({ scope }) => {
-                const meanings = scope.get(name);
-
-                return meanings !== undefined && (meaning === "any" || meanings.has(meaning));
-            }),
+            isDeclaredIn(
+                stack.map(({ scope }) => scope),
+                name,
+                meaning,
+            ),
         enter(node, parent) {
             for (const scope of namespaceScopes.get(node) ?? []) open(node, scope);
 
@@ -214,191 +224,6 @@ const rootIdentifier = (node: t.Node): t.IdentifierReference | undefined => {
     if (node.type === "MemberExpression") return rootIdentifier(node.object);
 
     return node.type === "Identifier" ? node : undefined;
-};
-
-/** Every name a namespace member or type parameter declares anywhere inside the statement. */
-const collectInnerNames = (statement: t.Node, namespaceScopes: Map<t.Node, Scope[]>): Set<string> => {
-    const names = new Set<string>();
-
-    walk(statement, {
-        enter(node) {
-            for (const scope of namespaceScopes.get(node) ?? []) {
-                for (const name of scope.keys()) names.add(name);
-            }
-
-            for (const name of typeParameterNames(node) ?? []) names.add(name);
-        },
-    });
-
-    return names;
-};
-
-/** `a` in the entity name `a.b.c`. */
-const rootName = (name: t.TSImportTypeQualifier): string => (name.type === "TSQualifiedName" ? rootName(name.left as t.TSImportTypeQualifier) : name.name);
-
-/**
- * The names a `import("./self").name` inside a statement reaches for while a namespace member or type parameter
- * of that name is in scope.
- */
-const collectHiddenSelfImports = async (
-    statement: t.Node,
-    namespaceScopes: Map<t.Node, Scope[]>,
-    isSelf: (source: string) => Promise<boolean>,
-): Promise<string[]> => {
-    const inner = collectInnerNames(statement, namespaceScopes);
-    const candidates: { name: string; source: string }[] = [];
-
-    walk(statement, {
-        TSImportType(node) {
-            const root = node.qualifier && rootName(node.qualifier);
-
-            if (root && inner.has(root)) candidates.push({ name: root, source: node.source.value });
-        },
-    });
-
-    const isSelfByCandidate = await Promise.all(candidates.map(({ source }) => isSelf(source)));
-
-    return candidates.flatMap(({ name }, index) => (isSelfByCandidate[index] ? [name] : []));
-};
-
-/** Renames what a top-level statement declares; reports whether anything changed. */
-const renameDeclaration = (node: t.Node, renames: Map<string, string>): boolean => {
-    let identifiers: t.Node[] = [];
-
-    if (node.type === "VariableDeclaration") {
-        identifiers = node.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id));
-    } else if ("id" in node && node.id) {
-        identifiers = [node.id];
-    }
-
-    let isRenamed = false;
-
-    for (const identifier of identifiers) {
-        if (identifier.type !== "Identifier") continue;
-
-        const next = renames.get(identifier.name);
-
-        if (next) {
-            identifier.name = next;
-            isRenamed = true;
-        }
-    }
-
-    return isRenamed;
-};
-
-/** Picks a free name for each binding of the module that would catch a reserved global reference. */
-const chooseRenames = async (
-    program: t.Program,
-    namespaceScopes: Map<t.Node, Scope[]>,
-    isSelf: (source: string) => Promise<boolean>,
-): Promise<Map<string, string>> => {
-    const inner = new Set(program.body.flatMap((statement) => [...collectInnerNames(statement, namespaceScopes)]));
-    const renames = new Map<string, string>();
-
-    if (inner.size === 0) return renames;
-
-    const imports = program.body.flatMap((statement) => (statement.type === "ImportDeclaration" ? statement.specifiers.map(({ local }) => local.name) : []));
-    const declarations = new Set(
-        program.body.flatMap((statement) => (statement.type === "ImportDeclaration" ? [] : declaredNames(statement).map(([name]) => name))),
-    );
-    const hidden = await Promise.all(program.body.map((statement) => collectHiddenSelfImports(statement, namespaceScopes, isSelf)));
-    const taken = new Set([...inner, ...imports, ...declarations]);
-    const colliding = new Set([...imports.filter((local) => inner.has(local)), ...hidden.flat().filter((target) => declarations.has(target))]);
-
-    for (const name of colliding) {
-        let index = 1;
-
-        while (taken.has(`${name}$${String(index)}`)) index += 1;
-
-        const next = `${name}$${String(index)}`;
-
-        taken.add(next);
-        renames.set(name, next);
-    }
-
-    return renames;
-};
-
-/** A new reference to take the place of `node`, when it names a renamed binding. */
-const renamedReference = (node: t.Node, renames: Map<string, string>): t.IdentifierReference | undefined => {
-    const next = node.type === "Identifier" ? renames.get(node.name) : undefined;
-
-    return next === undefined ? undefined : b.Identifier({ name: next });
-};
-
-/** Renames the locals an import binds, or an export list refers to. */
-const renameSpecifiers = (statement: t.ExportNamedDeclaration | t.ImportDeclaration, renames: Map<string, string>): void => {
-    // Another module's names are not this one's bindings.
-    if (statement.type === "ExportNamedDeclaration" && statement.source) return;
-
-    for (const specifier of statement.specifiers) {
-        // The local may be the very node that names the imported or exported binding, so it is replaced, not edited.
-        const next = renames.get(nameOf(specifier.local));
-
-        if (next) specifier.local = b.Identifier({ name: next });
-    }
-};
-
-/**
- * Renames what one top-level statement declares, imports or exports. Returns the statement to keep in its place
- * and the names it no longer exports inline.
- */
-const renameStatement = (statement: t.ProgramStatement, renames: Map<string, string>): { exported: string[]; statement: t.ProgramStatement } => {
-    if (statement.type === "ImportDeclaration" || (statement.type === "ExportNamedDeclaration" && !statement.declaration)) {
-        renameSpecifiers(statement, renames);
-    } else if (statement.type === "ExportNamedDeclaration" && statement.declaration) {
-        const { declaration } = statement;
-        const names = declaredNames(declaration as t.ProgramStatement).map(([name]) => name);
-
-        if (renameDeclaration(declaration, renames)) {
-            // `export declare const x` would export the new name, so the export moves to a specifier.
-            declaration.comments = statement.comments;
-
-            return { exported: names, statement: declaration };
-        }
-    } else if (statement.type === "ExportDefaultDeclaration") {
-        const next = renamedReference(statement.declaration, renames);
-
-        if (next) statement.declaration = next;
-        else renameDeclaration(statement.declaration, renames);
-    } else if (statement.type === "TSExportAssignment") {
-        statement.expression = renamedReference(statement.expression, renames) ?? statement.expression;
-    } else {
-        renameDeclaration(statement, renames);
-    }
-
-    return { exported: [], statement };
-};
-
-/**
- * A namespace member name is reserved by referencing it as a global (see the plugin's transform). A binding of
- * the same name in this module would catch that reference, so it is renamed here: import aliases always, and
- * declarations when a self-import has to reach them past a member. Exports keep their names.
- *
- * Rewrites the declarations, imports and export statements, and returns the renames for the references.
- */
-const renameHiddenBindings = async (
-    program: t.Program,
-    namespaceScopes: Map<t.Node, Scope[]>,
-    isSelf: (source: string) => Promise<boolean>,
-): Promise<Map<string, string>> => {
-    const renames = await chooseRenames(program, namespaceScopes, isSelf);
-
-    if (renames.size === 0) return renames;
-
-    const results = program.body.map((statement) => renameStatement(statement, renames));
-    const specifiers = [...new Set(results.flatMap(({ exported }) => exported))].map((name) =>
-        b.ExportSpecifier({ exported: b.Identifier({ name }), local: b.Identifier({ name: renames.get(name) ?? name }) }),
-    );
-
-    program.body = results.map(({ statement }) => statement);
-
-    if (specifiers.length > 0) {
-        program.body.push(b.ExportNamedDeclaration({ attributes: [], declaration: null, source: null, specifiers }));
-    }
-
-    return renames;
 };
 
 /**
@@ -444,4 +269,4 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
 };
 
 export type { Meaning, Scope };
-export { collectNamespaceScopes, createScopeTracker, declaredNames, renameHiddenBindings, rewriteNamespaceAliases, rootIdentifier, typeParameterNames };
+export { collectNamespaceScopes, createScopeTracker, declaredNames, isDeclaredIn, rewriteNamespaceAliases, rootIdentifier };

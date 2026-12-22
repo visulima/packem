@@ -21,6 +21,8 @@ interface BuildResult {
     assets: Record<string, string>;
     /** Every emitted declaration chunk, concatenated. */
     code: string;
+    /** Generates from the same bundle again and returns the declaration chunks. */
+    regenerate: () => Promise<string[]>;
 
     /**
      * Type-checks the emitted declarations, together with the given consumer files (paths relative to the
@@ -115,6 +117,11 @@ const build = async (files: Record<string, string>, options: BuildOptions = {}):
     return {
         assets,
         code: Object.values(chunks).join("\n"),
+        regenerate: async () => {
+            const again = await bundle.generate({ dir: outputDirectory });
+
+            return again.output.flatMap((chunk) => (chunk.type === "chunk" ? [chunk.code] : []));
+        },
         typeCheck: (consumers) => typeCheckOutput(outputDirectory, chunks, consumers),
         warnings,
     };
