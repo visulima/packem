@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { InputOptions, OutputChunk, OutputOptions } from "rollup";
+import type { InputOptions, OutputChunk, OutputOptions, Plugin } from "rollup";
 import { rollup } from "rollup";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -49,6 +49,42 @@ const buildChunks = async (
     } finally {
         await bundle.close();
     }
+};
+
+// Holds back rollup's resolution of `extra.ts` as an entry until the module has been transformed as a dependency of
+// `index.ts`, so the transform runs while rollup does not know yet that the module is an entry. `events` records the order.
+const holdEntryResolution = (events: string[]): Plugin => {
+    let resolutions = 0;
+    let release: () => void = () => {};
+    // eslint-disable-next-line unicorn/prefer-promise-with-resolvers -- the package compiles against a lib without `Promise.withResolvers`
+    const transformed = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+
+    return {
+        moduleParsed({ id }) {
+            if (!id.endsWith("extra.ts")) {
+                return;
+            }
+
+            events.push("transformed");
+            release();
+        },
+        name: "hold-entry-resolution",
+        async resolveId(source, importer) {
+            if (!importer && source.endsWith("extra.ts")) {
+                resolutions += 1;
+
+                // The first lookup is made by the dts plugin in `buildStart`, before any module loads.
+                if (resolutions > 1) {
+                    await transformed;
+                    events.push("resolved");
+                }
+            }
+
+            return null;
+        },
+    };
 };
 
 const exportsOf = (chunks: Map<string, OutputChunk>, fileName: string): string[] | undefined =>
@@ -175,6 +211,66 @@ describe("entry handling", () => {
             const chunks = await buildChunks(directory, ["index.d.ts"], { dtsInput: true }, {}, { entryFileNames: "[name]-[hash].mjs" });
 
             expect([...chunks.keys()]).toStrictEqual([expect.stringMatching(RE_HASHED_DECLARATION)]);
+        });
+    });
+
+    describe("an entry transformed before its entry resolution finishes", () => {
+        const files = {
+            "extra.ts": "export const extra: number = 2\nexport const missing: number = 3",
+            "index.ts": "export { extra } from './extra'\nexport const index: number = 1",
+        };
+
+        const lateEntryDts = (directory: string): Plugin[] =>
+            dts({ cwd: directory, emitDtsOnly: true, generator: "tsc", tsconfig: path.join(directory, "tsconfig.json") });
+
+        it("still gets its declaration file", async () => {
+            expect.assertions(2);
+
+            const events: string[] = [];
+            const directory = await createProject(files);
+            const chunks = await buildChunks(
+                directory,
+                ["index.ts", "extra.ts"],
+                {},
+                {
+                    plugins: [holdEntryResolution(events), lateEntryDts(directory)],
+                },
+            );
+
+            expect(events).toStrictEqual(["transformed", "resolved"]);
+            expect(exportsOf(chunks, "extra.d.ts")).toStrictEqual(["extra", "missing"]);
+        });
+
+        it("keeps the name it has in an object input", async () => {
+            expect.assertions(2);
+
+            const events: string[] = [];
+            const directory = await createProject(files);
+            const chunks = await buildChunks(
+                directory,
+                [],
+                {},
+                {
+                    input: { main: path.join(directory, "index.ts"), renamed: path.join(directory, "extra.ts") },
+                    plugins: [holdEntryResolution(events), lateEntryDts(directory)],
+                },
+            );
+
+            expect(events).toStrictEqual(["transformed", "resolved"]);
+            expect(exportsOf(chunks, "renamed.d.ts")).toStrictEqual(["extra", "missing"]);
+        });
+
+        it("does not treat an input of an earlier build as an entry", async () => {
+            expect.assertions(1);
+
+            const directory = await createProject(files);
+            const plugins = lateEntryDts(directory);
+
+            await buildChunks(directory, ["index.ts", "extra.ts"], {}, { plugins });
+
+            const chunks = await buildChunks(directory, ["index.ts"], {}, { plugins });
+
+            expect([...chunks.keys()]).toStrictEqual(["index.d.ts"]);
         });
     });
 });
