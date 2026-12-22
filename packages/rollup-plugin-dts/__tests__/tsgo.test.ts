@@ -56,6 +56,15 @@ describe("spawnAsync", () => {
         await expect(spawnAsync(process.execPath, ["-e", script], { stdio: ["ignore", "pipe", "pipe"] })).rejects.toThrow(TS2322_RE);
     });
 
+    it("keeps a character that is split across two output chunks", async () => {
+        expect.assertions(1);
+
+        // The three bytes of "✓", with the last one written later.
+        const script = `process.stdout.write(Buffer.from([0xe2, 0x9c])); setTimeout(() => process.stdout.write(Buffer.from([0x93])), 50);`;
+
+        await expect(spawnAsync(process.execPath, ["-e", script], { stdio: ["ignore", "pipe", "pipe"] })).resolves.toStrictEqual({ stderr: "", stdout: "✓" });
+    });
+
     it("resolves when the process exits with code 0", async () => {
         expect.assertions(1);
 

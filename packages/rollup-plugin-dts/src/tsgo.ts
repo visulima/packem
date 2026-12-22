@@ -80,11 +80,12 @@ export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<{ s
         let stdout = "";
         let stderr = "";
 
-        child.stdout?.on("data", (chunk: Buffer | string) => {
-            stdout += chunk.toString();
+        // Decode as a stream: a chunk can end in the middle of a multi-byte character.
+        child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
+            stdout += chunk;
         });
-        child.stderr?.on("data", (chunk: Buffer | string) => {
-            stderr += chunk.toString();
+        child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+            stderr += chunk;
         });
 
         child.on("close", (code, signal) => {
