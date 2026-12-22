@@ -448,3 +448,24 @@ describe("a namespace object the bundler generates", () => {
         ).toStrictEqual([]);
     });
 });
+
+describe("a namespace holding only types and unexported imports", () => {
+    it.each([
+        ["an `import =`", "import T = Dep.Type; interface U { t: T }"],
+        ["an `import =` alone", "import T = Dep.Type;"],
+        ["an empty export list", "interface U {} export {};"],
+    ])("hides no value of its name (%s)", async (_, body) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "dep.d.ts": "export declare const Value: 7;",
+            "index.d.ts": [
+                "import { Value as Outer } from './dep';",
+                "declare namespace Dep { type Type = 1 }",
+                `export declare namespace N { namespace Outer { ${body} } const q: typeof Outer; }`,
+            ].join("\n"),
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const q: 7 = N.q;" })).toStrictEqual([]);
+    });
+});

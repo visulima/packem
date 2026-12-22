@@ -32,6 +32,11 @@ const isInstantiated = (node: t.TSModuleDeclaration): boolean =>
 
         if (declaration.type === "TSModuleDeclaration") return isInstantiated(declaration);
 
+        // An import alias makes a value only when it is exported, and `export {}` makes none.
+        if (statement.type === "TSImportEqualsDeclaration") return false;
+
+        if (statement.type === "ExportNamedDeclaration" && !statement.declaration && statement.specifiers.length === 0) return false;
+
         return declaration.type !== "TSInterfaceDeclaration" && declaration.type !== "TSTypeAliasDeclaration";
     });
 
