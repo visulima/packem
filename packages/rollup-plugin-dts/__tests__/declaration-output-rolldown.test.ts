@@ -12,11 +12,11 @@ const RE_RUNTIME = /rolldown[-/_]runtime|_rolldown\/runtime/u;
 
 afterAll(removeProjects);
 
-const buildWithRolldown = async (files: Record<string, string>, output: OutputOptions = {}) => {
+const buildWithRolldown = async (files: Record<string, string>, output: OutputOptions = {}, entries: string[] = ["index.ts"]) => {
     const directory = createProject(files);
     const bundle = await rolldown({
         external: ["external-package"],
-        input: path.join(directory, "index.ts"),
+        input: entries.map((entry) => path.join(directory, entry)),
         plugins: [dts({ cwd: directory, generator: "tsc", tsconfig: path.join(directory, "tsconfig.json") }) as never],
     });
     const result = await bundle.generate({ format: "es", ...output });
@@ -104,6 +104,34 @@ describe("names declared inside a namespace, under rolldown", () => {
                     "export const reply: CreateOne.Reply = { data: { code: 1 } };",
                     "export const same: typeof Dispatcher = Undici.Dispatcher;",
                     "export const values: [1, 1] = [N.copy, N.y];",
+                ].join("\n"),
+            }),
+        ).toStrictEqual([]);
+    });
+});
+
+describe("type-only exports in a shared chunk, under rolldown", () => {
+    // The shared chunk exports its bindings under short aliases, and one of them equals the name of the type.
+    it.each(["i", "n", "r", "t"])("do not mark the value whose alias is `%s`", async (type) => {
+        expect.assertions(1);
+
+        const entry = [`export { fn, other, third } from './shared';`, `export type { ${type} } from './shared';`];
+        const { typeCheck } = await buildWithRolldown(
+            {
+                "a.ts": [...entry, "export const onlyA = 1;"].join("\n"),
+                "b.ts": [...entry, "export const onlyB = 2;"].join("\n"),
+                "shared.ts": `export const fn = (): string => '';\nexport const other = 1;\nexport const third = true;\ntype ${type} = string;\nexport type { ${type} };`,
+            },
+            {},
+            ["a.ts", "b.ts"],
+        );
+
+        expect(
+            typeCheck({
+                "consumer.ts": [
+                    "import { fn, other, third } from './a';",
+                    `import type { ${type} } from './b';`,
+                    `export const values: [${type}, 1, true] = [fn(), other, third];`,
                 ].join("\n"),
             }),
         ).toStrictEqual([]);

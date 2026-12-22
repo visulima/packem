@@ -2374,7 +2374,8 @@ const collectChunkExportInfo = (
     moduleExportsMap: Map<string, ModuleExports>,
     exportsByModule: Map<string, Map<string, boolean>>,
 ): ChunkExportInfo => {
-    const roots = chunk.facadeModuleId && moduleExportsMap.has(chunk.facadeModuleId) ? [chunk.facadeModuleId] : chunk.moduleIds;
+    const isFacade = Boolean(chunk.facadeModuleId && moduleExportsMap.has(chunk.facadeModuleId));
+    const roots = isFacade ? [chunk.facadeModuleId!] : chunk.moduleIds;
     const mergedExports = new Map<string, boolean>();
     const typeOnlyExportAllSources = collectTypeOnlyExportAllSources(roots, moduleExportsMap);
 
@@ -2390,7 +2391,9 @@ const collectChunkExportInfo = (
 
     const typeOnlyNames = new Set<string>();
 
-    for (const [name, typeOnly] of mergedExports) {
+    // A chunk without a facade is internal: the bundler picks the names it exports, and a short alias of a value
+    // can equal the name of a type. The chunks that import from it mark their own exports.
+    for (const [name, typeOnly] of isFacade ? mergedExports : []) {
         if (typeOnly) {
             typeOnlyNames.add(name);
         }
