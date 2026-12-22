@@ -355,6 +355,27 @@ describe("an alias whose target is declared by an enclosing namespace", () => {
     });
 });
 
+describe("a private alias", () => {
+    it("is not seen by the other blocks of its namespace", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "export declare namespace L { interface Bar { bar: 1 } }",
+                "export interface Foo { top: 1 }",
+                "export declare namespace N { import Foo = L.Bar; interface A { a: Foo } }",
+                "export declare namespace N { interface B { b: Foo } }",
+            ].join("\n"),
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": "import { N } from './index';\nexport const a: N.A = { a: { bar: 1 } };\nexport const b: N.B = { b: { top: 1 } };",
+            }),
+        ).toStrictEqual([]);
+    });
+});
+
 describe("an alias of a global", () => {
     it("is not expanded where a namespace of that name hides the global", async () => {
         expect.assertions(1);

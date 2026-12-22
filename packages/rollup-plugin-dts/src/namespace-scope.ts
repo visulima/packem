@@ -50,8 +50,9 @@ const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, scop
     const isPrivateByDefault = hasExportStatement(block);
 
     for (const statement of block.body) {
-        const isShared = !isPrivateByDefault || statement.type === "ExportNamedDeclaration";
         const declaration = unwrapExport(statement);
+        // An `import =` is never exported implicitly, even where the other members are.
+        const isShared = statement.type === "ExportNamedDeclaration" || (!isPrivateByDefault && declaration.type !== "TSImportEqualsDeclaration");
 
         for (const [name, meanings] of declaredNames(statement)) {
             declare(own, name, meanings);
