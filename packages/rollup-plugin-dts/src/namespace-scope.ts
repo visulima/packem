@@ -26,7 +26,7 @@ interface Alias {
 interface NamespaceScopes {
     /** The aliases each scope declares, by name. */
     aliases: Map<Scope, Map<string, Alias>>;
-    /** The scopes each namespace block opens. */
+    /** The scopes each namespace block or enum opens. */
     blocks: Map<t.Node, Scope[]>;
 }
 
@@ -87,6 +87,17 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
     };
 
     const visit = (node: t.Node, parentPath: string): void => {
+        // Members are in scope in the initializers, across merged declarations and a namespace of the same name.
+        if (node.type === "TSEnumDeclaration") {
+            const members = sharedScope(`${parentPath}.${node.id.name}`);
+
+            for (const { id } of node.body.members) {
+                if (id.type !== "TemplateLiteral") declare(members, nameOf(id), ["value"]);
+            }
+
+            scopes.blocks.set(node, [members]);
+        }
+
         if (node.type !== "TSModuleDeclaration" || node.body?.type !== "TSModuleBlock") return;
 
         // The members of `declare global` hide outer names inside its blocks, like those of a namespace.

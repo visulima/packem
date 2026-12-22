@@ -1473,10 +1473,20 @@ const createFakeJsPlugin = (
                         addReference(node.value, "value");
                     }
                 } else if (node.type === "VariableDeclarator" || node.type === "TSEnumMember") {
-                    // An ambient initializer such as `Color.Red` is a use of the enum.
+                    // An ambient initializer can combine enum members and constants, such as `Color.Red | Flag`.
                     const initializer = node.type === "VariableDeclarator" ? node.init : node.initializer;
 
-                    if (initializer?.type === "MemberExpression") addReference(initializer, "value");
+                    if (initializer) {
+                        walk(initializer, {
+                            Identifier(reference) {
+                                addReference(reference, "value");
+                            },
+                            MemberExpression(reference, memberContext) {
+                                addReference(reference, "value");
+                                memberContext.skip();
+                            },
+                        });
+                    }
                 } else {
                     switch (node.type) {
                         case "TSImportEqualsDeclaration": {

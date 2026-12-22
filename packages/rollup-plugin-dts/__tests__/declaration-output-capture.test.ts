@@ -247,3 +247,37 @@ describe("`infer` in a conditional type nested in an `extends` clause", () => {
         expect(typeCheck({ "consumer.ts": "import type { R } from './index';\nexport const value: R<2> = { outer: 1 };" })).toStrictEqual([]);
     });
 });
+
+describe("references in an enum member initializer", () => {
+    it("are followed through any expression, past siblings of the same name", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "a.d.ts": [
+                "declare enum Flag { X = 1, Y = 2 }",
+                "declare const Z = 3;",
+                "export declare enum Both { A = Flag.X | Flag.Y, B = Z }",
+                "export declare enum Own { Z = 4, H = Z << 1 }",
+                "export {};",
+            ].join("\n"),
+            "index.d.ts": "export { Both, Own } from './a';",
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": "import { Both, Own } from './index';\nexport const values: [Both.A, Both.B, Own.H] = [3, 3, 8];",
+            }),
+        ).toStrictEqual([]);
+    });
+
+    it("are not hidden by a member of the enum", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "c.d.ts": "export declare enum Color { Red = 7 }",
+            "index.d.ts": "import { Color as C } from './c';\nexport { C };\nexport declare enum E { Color = 1, X = C.Red }",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { E } from './index';\nexport const value: 7 = E.X;" })).toStrictEqual([]);
+    });
+});
