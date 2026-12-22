@@ -431,6 +431,9 @@ const createFakeJsPlugin = (
         const namespaceStatements: NamespaceMap = new Map();
         // Track binding names to their declaration IDs for function overload merging
         const bindingToDeclarationId = new Map<string, number>();
+        // What the declarations export so far, so a merged one only adds what is still missing.
+        const namedExports = new Set<string>();
+        const defaultExports = new Set<string>();
         const statementsToRemove = new Set<number>();
         // `declare global` and `declare module "…"` augment another declaration. Nothing imports a binding
         // from them, so tree-shaking would drop the module; `moduleSideEffects` is set on the result instead.
@@ -606,6 +609,11 @@ const createFakeJsPlugin = (
                 declaration.comments = statement.comments;
             }
 
+            const exportedNames = isDefaultExport ? defaultExports : statement.type === "ExportNamedDeclaration" ? namedExports : undefined;
+            const isAlreadyExported = bindings.length === 1 && exportedNames?.has(bindings[0].name);
+
+            for (const { name } of exportedNames ? bindings : []) exportedNames!.add(name);
+
             // Handle TypeScript declaration merging: a later declaration with the
             // same bound name (function overloads, function+namespace, class+namespace,
             // interface+const, interface+interface, ...) is attached to the primary as
@@ -647,6 +655,20 @@ const createFakeJsPlugin = (
                 // overload's placeholders have to be appended for `renderChunk` to find them.
                 existing.childrenNode!.elements.push(...childPlaceholders(overloadChildren));
                 statementsToRemove.add(i);
+
+                // The statement goes, so an export that only this declaration carries has to stay behind.
+                if (exportedNames && !isAlreadyExported) {
+                    const { name } = bindings[0];
+
+                    appendStatements.push(
+                        exportNamedDeclaration([
+                            b.ExportSpecifier({
+                                exported: b.Identifier({ name: isDefaultExport ? "default" : name }),
+                                local: b.Identifier({ name }),
+                            }),
+                        ]),
+                    );
+                }
 
                 continue;
             }

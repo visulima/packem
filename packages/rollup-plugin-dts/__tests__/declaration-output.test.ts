@@ -156,3 +156,42 @@ describe("global augmentations", () => {
         expect(code.match(/declare module "[a-z]+"/gu)).toStrictEqual(['declare module "first"', 'declare module "second"']);
     });
 });
+
+describe("merged declarations", () => {
+    it("exports a name that only the later declaration exports", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "a.d.ts": "interface Stuff { id: string }\nexport declare const Stuff: Stuff;\nexport {};",
+            "index.d.ts": "export { Stuff } from './a';",
+        });
+
+        expect(
+            typeCheck({ "consumer.ts": "import { Stuff } from './index';\nconst typed: Stuff = Stuff;\nexport const id: string = typed.id;" }),
+        ).toStrictEqual([]);
+    });
+
+    it("keeps the default export of a later declaration", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "interface Widget { id: string }\nexport default class Widget { size: number }",
+        });
+
+        expect(
+            typeCheck({ "consumer.ts": "import Widget from './index';\nconst widget: Widget = new Widget();\nexport const values: [string, number] = [widget.id, widget.size];" }),
+        ).toStrictEqual([]);
+    });
+
+    it("exports once when every merged declaration is exported", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "export declare function read(path: string): string;\nexport declare function read(fd: number): number;\nexport declare namespace read { const size: 1 }",
+        });
+
+        expect(
+            typeCheck({ "consumer.ts": "import { read } from './index';\nexport const values: [string, number, 1] = [read('a'), read(1), read.size];" }),
+        ).toStrictEqual([]);
+    });
+});
