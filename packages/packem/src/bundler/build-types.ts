@@ -265,6 +265,10 @@ const buildTypes = async (context: BuildContext<InternalBuildOptions>, fileCache
 
                     return `[name].${extension}`;
                 },
+                // These are the CommonJS declarations whose default export is rewritten to `export =`. Saying so keeps
+                // their declarations in the entry's own chunk, where that rewrite looks for them. The output is still
+                // written with ES module syntax. Rolldown does not merge these chunks, so it needs no hint.
+                ...(!isRolldown && context.options.emitCJS && extension !== "d.mts" && { format: "cjs" }),
                 plugins: [filterSkipChunksPlugin],
             });
         }

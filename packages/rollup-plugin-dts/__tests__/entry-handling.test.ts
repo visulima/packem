@@ -1,0 +1,150 @@
+import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import type { InputOptions, OutputChunk, OutputOptions } from "rollup";
+import { rollup } from "rollup";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { Options } from "../src/index.js";
+import { dts } from "../src/index.js";
+
+const temporaryDirectories: string[] = [];
+
+const createProject = async (files: Record<string, string>): Promise<string> => {
+    const directory = await realpath(await mkdtemp(path.join(tmpdir(), "dts-entries-")));
+    const tsconfig = JSON.stringify({ compilerOptions: { declaration: true, module: "ESNext", moduleResolution: "Bundler", strict: true, target: "ESNext" } });
+
+    temporaryDirectories.push(directory);
+
+    await Promise.all(
+        Object.entries({ "tsconfig.json": tsconfig, ...files }).map(async ([file, code]) => {
+            await writeFile(path.join(directory, file), code);
+        }),
+    );
+
+    return directory;
+};
+
+const buildChunks = async (
+    directory: string,
+    entries: string[],
+    options: Options = {},
+    inputOptions: InputOptions = {},
+    outputOptions: OutputOptions = {},
+): Promise<Map<string, OutputChunk>> => {
+    const bundle = await rollup({
+        input: entries.map((entry) => path.join(directory, entry)),
+        onwarn: () => {},
+        plugins: [dts({ cwd: directory, tsconfig: path.join(directory, "tsconfig.json"), ...options })],
+        ...inputOptions,
+    });
+
+    try {
+        const { output } = await bundle.generate(outputOptions);
+
+        return new Map(output.filter((item): item is OutputChunk => item.type === "chunk").map((chunk) => [chunk.fileName, chunk]));
+    } finally {
+        await bundle.close();
+    }
+};
+
+const exportsOf = (chunks: Map<string, OutputChunk>, fileName: string): string[] | undefined =>
+    chunks.get(fileName)?.exports.toSorted((left, right) => left.localeCompare(right));
+
+describe("entry handling", () => {
+    afterEach(async () => {
+        const directories = [...temporaryDirectories];
+
+        temporaryDirectories.length = 0;
+
+        await Promise.all(directories.map(async (directory) => rm(directory, { force: true, recursive: true })));
+    });
+
+    describe("several entries sharing a declaration module", () => {
+        const common = "export interface A {}\nexport interface B {}";
+
+        it.each(["exports-only", "strict"] as const)("keeps each entry to its own exports with preserveEntrySignatures %s", async (preserveEntrySignatures) => {
+            expect.assertions(2);
+
+            const directory = await createProject({
+                "common.ts": common,
+                "main-a.ts": "export type { A } from './common'",
+                "main-b.ts": "export type { B } from './common'",
+            });
+            const chunks = await buildChunks(directory, ["main-a.ts", "main-b.ts"], { emitDtsOnly: true, generator: "tsc" }, { preserveEntrySignatures });
+
+            expect(exportsOf(chunks, "main-a.d.ts")).toStrictEqual(["A"]);
+            expect(exportsOf(chunks, "main-b.d.ts")).toStrictEqual(["B"]);
+        });
+
+        it("leaves the chunking of a build that also emits JavaScript alone", async () => {
+            expect.assertions(1);
+
+            const directory = await createProject({
+                "common.ts": "export const a: number = 1;\nexport const b: number = 2;",
+                "main-a.ts": "export { a } from './common'",
+                "main-b.ts": "export { b } from './common'",
+            });
+            const chunks = await buildChunks(directory, ["main-a.ts", "main-b.ts"], { generator: "tsc" });
+
+            expect([...chunks.keys()].filter((fileName) => fileName.endsWith(".js")).toSorted((left, right) => left.localeCompare(right))).toStrictEqual([
+                "main-a.js",
+                "main-b.js",
+            ]);
+        });
+
+        it("keeps each entry to its own exports for declaration inputs", async () => {
+            expect.assertions(2);
+
+            const directory = await createProject({
+                "common.d.ts": common,
+                "main-a.d.ts": "export type { A } from './common'",
+                "main-b.d.ts": "export type { B } from './common'",
+            });
+            const chunks = await buildChunks(directory, ["main-a.d.ts", "main-b.d.ts"], { dtsInput: true }, { preserveEntrySignatures: "strict" });
+
+            expect(exportsOf(chunks, "main-a.d.ts")).toStrictEqual(["A"]);
+            expect(exportsOf(chunks, "main-b.d.ts")).toStrictEqual(["B"]);
+        });
+
+        it.each([
+            ["source", ".ts", { emitDtsOnly: true, generator: "tsc" }],
+            ["declaration", ".d.ts", { dtsInput: true }],
+        ] as const)("keeps an explicit experimentalMinChunkSize for %s inputs", async (_kind, extension, options) => {
+            expect.assertions(1);
+
+            const directory = await createProject({
+                [`common${extension}`]: common,
+                [`main-a${extension}`]: "export type { A } from './common'",
+                [`main-b${extension}`]: "export type { B } from './common'",
+            });
+            const chunks = await buildChunks(directory, [`main-a${extension}`, `main-b${extension}`], options, {}, { experimentalMinChunkSize: 1 });
+
+            expect(exportsOf(chunks, "main-a.d.ts")).toStrictEqual(["A", "B"]);
+        });
+    });
+
+    describe("commonjs declaration output", () => {
+        const sourceImpl = "export default function make(): string {\n    return 'made';\n}\nexport const helper = (): number => 1;";
+        const declarationImpl = "export default function make(): string;\nexport declare const helper: () => number;";
+
+        it.each([
+            ["cjs", ".ts", sourceImpl, { emitDtsOnly: true, generator: "tsc" }],
+            ["commonjs", ".ts", sourceImpl, { emitDtsOnly: true, generator: "tsc" }],
+            ["cjs", ".d.ts", declarationImpl, { dtsInput: true }],
+        ] as const)("keeps a re-exported default declared in its entry with format %s for %s inputs", async (format, extension, impl, options) => {
+            expect.assertions(2);
+
+            const directory = await createProject({
+                [`impl${extension}`]: impl,
+                [`index${extension}`]: "export { default, helper } from './impl'",
+                [`other${extension}`]: "export { helper } from './impl'",
+            });
+            const chunks = await buildChunks(directory, [`index${extension}`, `other${extension}`], options, {}, { format });
+
+            expect([...chunks.keys()].toSorted((left, right) => left.localeCompare(right))).toStrictEqual(["index.d.ts", "other.d.ts"]);
+            expect(chunks.get("index.d.ts")?.code).toContain("declare function make(): string;");
+        });
+    });
+});

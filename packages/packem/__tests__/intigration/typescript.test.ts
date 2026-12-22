@@ -1487,7 +1487,7 @@ export { test };
             retry: 3,
         },
         async () => {
-            expect.assertions(13);
+            expect.assertions(14);
 
             await installPackage(temporaryDirectoryPath, "typescript");
             await installPackage(temporaryDirectoryPath, "react");
@@ -1639,7 +1639,14 @@ exports.AppContext = AppContext;
 
             const dMtsContent = await readFile(`${temporaryDirectoryPath}/dist/index.d.mts`);
 
-            expect(dMtsContent).toBe(`export { anotherSharedApi as sharedApi } from "./another.mjs";
+            // `another` only re-exports, so in the ESM declarations what it shares with `index` gets a chunk of its own.
+            const dtsChunk = getRegexMatches(/packem_shared\/.*(?=\.mjs")/g, dMtsContent)[0];
+            const dtsChunkContent = await readFile(`${temporaryDirectoryPath}/dist/${dtsChunk}.d.mts`);
+
+            expect(dtsChunkContent).toBe(`declare function sharedApi(): string;
+export { sharedApi as s };
+`);
+            expect(dMtsContent).toBe(`export { s as sharedApi } from "./${dtsChunk}.mjs";
 declare const AppContext: any;
 declare const index = "index";
 export { AppContext, index };
@@ -1662,6 +1669,48 @@ export { AppContext, index };
 `);
         },
     );
+
+    it.skipIf(isRolldown)("should keep a re-exported default in CommonJS declarations when entries share its module", async () => {
+        expect.assertions(6);
+
+        await installPackage(temporaryDirectoryPath, "typescript");
+
+        await writeFile(
+            `${temporaryDirectoryPath}/src/impl.ts`,
+            `export default function make(): string {
+    return "made";
+}
+export const helper = (): number => 1;
+`,
+        );
+        await writeFile(`${temporaryDirectoryPath}/src/index.ts`, `export { default, helper } from "./impl";`);
+        await writeFile(`${temporaryDirectoryPath}/src/other.ts`, `export { helper } from "./impl";`);
+        await createPackageJson(temporaryDirectoryPath, {
+            devDependencies: { typescript: "*" },
+            exports: {
+                ".": { import: "./dist/index.mjs", require: "./dist/index.cjs" },
+                "./other": { import: "./dist/other.mjs", require: "./dist/other.cjs" },
+            },
+            main: "./dist/index.cjs",
+            type: "module",
+            types: "./dist/index.d.ts",
+        });
+        await createTsConfig(temporaryDirectoryPath);
+        await createPackemConfig(temporaryDirectoryPath);
+
+        const binProcess = await execPackem("build", [], { cwd: temporaryDirectoryPath });
+
+        expect(binProcess.stderr).toBe("");
+        expect(binProcess.exitCode).toBe(0);
+
+        for (const fileName of ["index.d.cts", "index.d.ts"]) {
+            // eslint-disable-next-line no-await-in-loop
+            const content = await readFile(`${temporaryDirectoryPath}/dist/${fileName}`);
+
+            expect(content).toContain("function make(): string;");
+            expect(content).toContain("export = make;");
+        }
+    });
 
     describe("tsconfig outDir in a nested tsconfig", () => {
         // packem's project root is `pkg/`; the tsconfig lives in `pkg/config/`. A sentinel

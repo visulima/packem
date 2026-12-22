@@ -522,6 +522,16 @@ export { __json_default_export as default }`;
 
                     return nameTemplate;
                 },
+                // An entry that only re-exports renders no code of its own, and rollup by default merges such an empty
+                // chunk into the chunk of the module it re-exports. That chunk then has to export the names of every
+                // entry merged into it, so one entry's declarations would expose another's.
+                // Two kinds of output keep rollup's chunking and can still expose another entry's names, unless the
+                // build sets `experimentalMinChunkSize: 0`: builds that also emit JavaScript, whose code splitting this
+                // plugin must not change, and CommonJS output, where tools that rewrite a default export to `export =`
+                // need its declaration in the entry's own chunk.
+                ...(emitDtsOnly
+                    && options.format !== "cjs"
+                    && options.format !== "commonjs" && { experimentalMinChunkSize: options.experimentalMinChunkSize ?? 0 }),
             };
         },
 
