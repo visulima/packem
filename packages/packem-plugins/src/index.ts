@@ -1,6 +1,7 @@
 export { default as cachingPlugin } from "./plugins/cache-plugin";
 export { default as fixDynamicImportExtension } from "./plugins/fix-dynamic-import-extension";
 export { default as metafilePlugin } from "./plugins/metafile";
+export { default as resolveFilePlugin } from "./plugins/resolve-file";
 export { default as resolveFileUrlPlugin } from "./plugins/resolve-file-url";
 export type { TransformerFn, TransformerName } from "./types";
 export { default as createSplitChunks } from "./utils/chunks/create-split-chunks";

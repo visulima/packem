@@ -1,4 +1,12 @@
-import { cachingPlugin, createSplitChunks, fixDynamicImportExtension, metafilePlugin, resolveAliases, resolveFileUrlPlugin } from "@visulima/packem-plugins";
+import {
+    cachingPlugin,
+    createSplitChunks,
+    fixDynamicImportExtension,
+    metafilePlugin,
+    resolveAliases,
+    resolveFilePlugin,
+    resolveFileUrlPlugin,
+} from "@visulima/packem-plugins";
 import { babelTransformPlugin } from "@visulima/packem-plugins/babel";
 import { copyPlugin } from "@visulima/packem-plugins/plugin/copy";
 import { dataUriPlugin } from "@visulima/packem-plugins/plugin/data-uri";
@@ -489,6 +497,9 @@ export const createJsBuildOptions = async (context: BuildContext<InternalBuildOp
                 })(),
 
             ...postPlugins,
+
+            // The last plugin that resolves, in front of rollup's own file lookup only. Rolldown has a native one.
+            !isRolldown && resolveFilePlugin(),
 
             context.options.rollup.metafile && metafilePlugin(),
 

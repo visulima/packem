@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { versions } from "node:process";
 
 import { cyan } from "@visulima/colorize";
-import { cachingPlugin, resolveAliases, resolveFileUrlPlugin } from "@visulima/packem-plugins";
+import { cachingPlugin, resolveAliases, resolveFilePlugin, resolveFileUrlPlugin } from "@visulima/packem-plugins";
 import type { InternalOXCTransformPluginConfig, OXCResolveOptions } from "@visulima/packem-plugins/oxc";
 import { oxcResolvePlugin } from "@visulima/packem-plugins/oxc";
 import { externalsPlugin } from "@visulima/packem-plugins/plugin/externals";
@@ -1301,6 +1301,9 @@ export const getRollupDtsOptions = async (context: BuildContext<InternalBuildOpt
             removeShebangPlugin(),
 
             ...postPlugins,
+
+            // The last plugin that resolves, in front of rollup's own file lookup only.
+            resolveFilePlugin(),
 
             // See the dependencies-license block above: `license` is
             // `LicenseOptions | false`, so narrow off `false` before the
