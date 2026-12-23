@@ -9,6 +9,7 @@ import type { GetModuleInfo, OutputChunk, Plugin } from "rollup";
 import LoaderManager from "./loaders/loader-manager";
 import type { Extracted, Loader, LoaderContext } from "./loaders/types";
 import type { ExtractedData, InternalStyleOptions, StyleOptions } from "./types";
+import collectStylesheets from "./utils/collect-stylesheets";
 import concat from "./utils/concat";
 import { ensurePCSSOption, ensurePCSSPlugins, inferHandlerOption, inferModeOption, inferOption, inferSourceMapOption } from "./utils/options";
 import { mm } from "./utils/sourcemap";
@@ -120,61 +121,25 @@ const cssPlugin = (
     }
 
     // Keyed by extracted module id for O(1) upsert/dedupe in transform().
-    // Insertion order is preserved by Map, matching previous push order; the
-    // consumers below re-sort by the chunk's module id order anyway.
+    // The consumers below look the entries up in the order of the chunk's modules.
     const extracted = new Map<string, Extracted>();
 
-    /**
-     * Traverses imported modules to find all CSS dependencies in a chunk.
-     *
-     * This function recursively follows import chains to identify all CSS files
-     * that should be included in a particular chunk for proper extraction and
-     * chunk hash calculation.
-     * @param chunkModules Modules included in the current chunk
-     * @param getModuleInfo Rollup's module info getter function
-     * @returns Array of CSS file IDs that belong to this chunk
-     */
-    // eslint-disable-next-line sonarjs/cognitive-complexity
-    const traverseImportedModules = (chunkModules: Record<string, unknown>, getModuleInfo: GetModuleInfo): string[] => {
-        const ids: string[] = [];
+    // Asked for every import of every chunk. Cleared for each build, as the `test` of a loader can be a function.
+    const stylesheetIds = new Map<string, boolean>();
 
-        for (const module of Object.keys(chunkModules)) {
-            const traversed = new Set<string>();
-            let current = [module];
+    const isStylesheet = (id: string): boolean => {
+        let isSupported = stylesheetIds.get(id);
 
-            do {
-                const imports: string[] = [];
-
-                for (const id of current) {
-                    if (traversed.has(id)) {
-                        continue;
-                    }
-
-                    if (loaders.isSupported(id)) {
-                        if (isIncluded(id)) {
-                            imports.push(id);
-                        }
-
-                        continue;
-                    }
-
-                    traversed.add(id);
-
-                    const index = getModuleInfo(id);
-
-                    if (index) {
-                        imports.push(...index.importedIds);
-                    }
-                }
-
-                current = imports;
-            } while (current.some((id) => !loaders.isSupported(id)));
-
-            ids.push(...current);
+        if (isSupported === undefined) {
+            isSupported = loaders.isSupported(id);
+            stylesheetIds.set(id, isSupported);
         }
 
-        return ids;
+        return isSupported;
     };
+
+    const getStylesheets = (chunkModules: Record<string, unknown>, getModuleInfo: GetModuleInfo): string[] =>
+        collectStylesheets(Object.keys(chunkModules), getModuleInfo, isStylesheet).filter((id) => isIncluded(id));
 
     return <Plugin>{
         /**
@@ -190,17 +155,11 @@ const cssPlugin = (
                 return undefined;
             }
 
-            const ids = traverseImportedModules(chunk.modules, this.getModuleInfo);
+            const ids = getStylesheets(chunk.modules, this.getModuleInfo);
 
-            // Precompute id -> lastIndex once so membership and ordering are
-            // O(1) lookups instead of ids.includes/lastIndexOf per entry.
-            const lastIndex = new Map<string, number>();
-
-            ids.forEach((id, index) => lastIndex.set(id, index));
-
-            const hashable = [...extracted.values()]
-                .filter((extract) => lastIndex.has(extract.id))
-                .toSorted((a, b) => (lastIndex.get(a.id) as number) - (lastIndex.get(b.id) as number))
+            const hashable = ids
+                .map((id) => extracted.get(id))
+                .filter((extract) => extract !== undefined)
                 .map((extract) => `${basename(extract.id)}:${extract.css}`);
 
             if (hashable.length === 0) {
@@ -224,6 +183,7 @@ const cssPlugin = (
             // Reset extracted CSS on every build so deleted files don't leave phantom
             // entries that would be emitted in the next generateBundle call.
             extracted.clear();
+            stylesheetIds.clear();
 
             logger = createRollupLogger(this, "css");
 
@@ -295,6 +255,9 @@ const cssPlugin = (
 
             const emittedList: [string, string[]][] = [];
 
+            // Without source maps only `onExtract` can see the map of an extracted file.
+            const isMapRead = Boolean(sourceMap) || typeof options.onExtract === "function";
+
             const getExtractedData = async (name: string, ids: string[]): Promise<ExtractedData> => {
                 const fileName =
                     typeof loaderOptions.extract === "string" ? normalize(loaderOptions.extract).replace(RELATIVE_PATH_RE, "") : normalize(`${name}.css`);
@@ -307,15 +270,16 @@ const cssPlugin = (
                     this.error(["Extraction path must be nested inside output directory,", `which is ${relative(cwd, directory)}`].join("\n"));
                 }
 
-                // Precompute id -> lastIndex once so membership and ordering are
-                // O(1) lookups instead of ids.includes/lastIndexOf per entry.
-                const lastIndex = new Map<string, number>();
+                // The chunks of one file can share stylesheets, which count where they are used last.
+                const entries = [...new Set(ids.toReversed())]
+                    .toReversed()
+                    .map((id) => extracted.get(id))
+                    .filter((extract) => extract !== undefined);
 
-                ids.forEach((id, index) => lastIndex.set(id, index));
+                if (!isMapRead) {
+                    return { css: entries.map((extract) => extract.css).join("\n"), name: fileName };
+                }
 
-                const entries = [...extracted.values()]
-                    .filter((extract) => lastIndex.has(extract.id))
-                    .toSorted((a, b) => (lastIndex.get(a.id) as number) - (lastIndex.get(b.id) as number));
                 const result = await concat(entries);
 
                 return {
@@ -352,7 +316,7 @@ const cssPlugin = (
                 const ids: string[] = [];
 
                 for (const chunk of manual) {
-                    const chunkIds = traverseImportedModules(chunk.modules, this.getModuleInfo);
+                    const chunkIds = getStylesheets(chunk.modules, this.getModuleInfo);
 
                     for (const id of chunkIds) {
                         moved.add(id);
@@ -362,7 +326,7 @@ const cssPlugin = (
                 }
 
                 for (const chunk of emitted) {
-                    ids.push(...traverseImportedModules(chunk.modules, this.getModuleInfo).filter((id) => !moved.has(id)));
+                    ids.push(...getStylesheets(chunk.modules, this.getModuleInfo).filter((id) => !moved.has(id)));
                 }
 
                 const name = getName(chunks[0] as OutputChunk);
@@ -375,7 +339,7 @@ const cssPlugin = (
                 });
 
                 for (const chunk of manual) {
-                    const ids = traverseImportedModules(chunk.modules, this.getModuleInfo);
+                    const ids = getStylesheets(chunk.modules, this.getModuleInfo);
 
                     if (ids.length === 0) {
                         continue;
@@ -391,7 +355,7 @@ const cssPlugin = (
                 }
 
                 for (const chunk of emitted) {
-                    const ids = traverseImportedModules(chunk.modules, this.getModuleInfo).filter((id) => !moved.has(id));
+                    const ids = getStylesheets(chunk.modules, this.getModuleInfo).filter((id) => !moved.has(id));
 
                     if (ids.length === 0) {
                         continue;
