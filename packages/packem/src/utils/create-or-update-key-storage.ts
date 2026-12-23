@@ -20,6 +20,10 @@ interface Logger {
     debug: (message: LoggerMessage | string, ...arguments_: unknown[]) => void;
 }
 
+// Every edit of a config or tsconfig starts a new cache. The directories of keys that are dropped here are deleted at the
+// end of the build. Enough for the modes and configs of a package that are built in turn.
+const MAX_KEYS = 10;
+
 const createOrUpdateKeyStorage = (hashKey: string, storePath: string, logger: Logger, shouldUpdate?: true): void => {
     try {
         let keyStore: Record<string, string> = {};
@@ -30,11 +34,13 @@ const createOrUpdateKeyStorage = (hashKey: string, storePath: string, logger: Lo
             keyStore = readJsonSync(keyStorePath) as Record<string, string>;
         }
 
-        if (!Object.hasOwn(keyStore, hashKey)) {
-            keyStore[hashKey] = new Date().toISOString();
-        }
+        keyStore[hashKey] = new Date().toISOString();
 
-        writeJsonSync(keyStorePath, keyStore, {
+        const recentKeys = Object.entries(keyStore)
+            .toSorted(([, left], [, right]) => right.localeCompare(left))
+            .slice(0, MAX_KEYS);
+
+        writeJsonSync(keyStorePath, Object.fromEntries(recentKeys), {
             overwrite: true,
         });
     } catch (error) {
