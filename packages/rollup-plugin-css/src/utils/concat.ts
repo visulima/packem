@@ -12,6 +12,8 @@ interface Concatenated {
 interface ParsedMap {
     consumer?: SourceMapConsumer;
     data?: RawSourceMap;
+    /** What was parsed, as a caller can give the same object another map. */
+    map?: string;
 }
 
 // A stylesheet is part of the file of every chunk that reaches it, so its map is parsed once for all of them.
@@ -20,10 +22,10 @@ const parsedMaps = new WeakMap<Extracted, ParsedMap>();
 const parseMap = (extracted: Extracted): ParsedMap => {
     let parsed = parsedMaps.get(extracted);
 
-    if (parsed === undefined) {
+    if (parsed === undefined || parsed.map !== extracted.map) {
         const mapModifier = mm(extracted.map);
 
-        parsed = { consumer: mapModifier.toConsumer(), data: mapModifier.toObject() };
+        parsed = { consumer: mapModifier.toConsumer(), data: mapModifier.toObject(), map: extracted.map };
         parsedMaps.set(extracted, parsed);
     }
 

@@ -124,7 +124,7 @@ const cssPlugin = (
     // The consumers below look the entries up in the order of the chunk's modules.
     const extracted = new Map<string, Extracted>();
 
-    // Asked for every import of every chunk, and the answer for an id never changes.
+    // Asked for every import of every chunk. Cleared for each build, as the `test` of a loader can be a function.
     const stylesheetIds = new Map<string, boolean>();
 
     const isStylesheet = (id: string): boolean => {
@@ -183,6 +183,7 @@ const cssPlugin = (
             // Reset extracted CSS on every build so deleted files don't leave phantom
             // entries that would be emitted in the next generateBundle call.
             extracted.clear();
+            stylesheetIds.clear();
 
             logger = createRollupLogger(this, "css");
 
