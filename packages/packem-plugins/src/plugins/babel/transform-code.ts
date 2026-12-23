@@ -1,5 +1,4 @@
 import type { FileResult, InputOptions as TransformOptions, PluginItem } from "@babel/core";
-import { transformAsync as babelTransform } from "@babel/core";
 
 const tsRE = /\.tsx?$/;
 const COMPILER_ANNOTATION_RE = /['"]use memo['"]/;
@@ -117,6 +116,9 @@ export const transformCode = async (
 
     // Remove duplicates while preserving order (keep first occurrence)
     const uniqueParserPlugins = [...new Set(parserPlugins)];
+
+    // Loaded on the first transform: Babel is slow to import, and most builds never use it.
+    const { transformAsync: babelTransform } = await import("@babel/core");
 
     const result = await babelTransform(sourcecode, {
         ...transformOptions,
