@@ -24,17 +24,51 @@ const defaultCompilerOptions: ts.CompilerOptions = {
     target: ts.ScriptTarget.ESNext,
 };
 
+/**
+ * A compiler host that takes source files from earlier programs of the same configuration instead of parsing them again:
+ * the default library and the types of dependencies are part of nearly every program. The text is read from disk in any
+ * case and has to be the same, so a file that changed is parsed.
+ */
+const createReusingHost = (host: ts.CompilerHost, programs: ts.Program[]): ts.CompilerHost => {
+    return {
+        ...host,
+        getSourceFile: (fileName, languageVersionOrOptions, ...rest) => {
+            const candidates = programs.map((program) => program.getSourceFile(fileName)).filter((file) => file !== undefined);
+
+            if (candidates.length > 0 && typeof languageVersionOrOptions === "object") {
+                const text = host.readFile(fileName);
+                const reusable = candidates.find(
+                    (file) =>
+                        file.text === text
+                        && file.languageVersion === languageVersionOrOptions.languageVersion
+                        && file.impliedNodeFormat === languageVersionOrOptions.impliedNodeFormat
+                        // Stands for the same file of another copy of its package. TypeScript does not accept it from a host.
+                        && !("redirectInfo" in file),
+                );
+
+                if (reusable) {
+                    return reusable;
+                }
+            }
+
+            return host.getSourceFile(fileName, languageVersionOrOptions, ...rest);
+        },
+    };
+};
+
 const createTsProgramFromParsedConfig = ({
     baseDirectory,
     fsSystem,
     id,
     languageContext,
     parsedConfig,
+    programs,
 }: Pick<TscOptions, "id"> & {
     baseDirectory: string;
     fsSystem: ts.System;
     languageContext: LanguageContext;
     parsedConfig: ts.ParsedCommandLine;
+    programs: ts.Program[];
 }): TscModule => {
     const compilerOptions: ts.CompilerOptions = {
         ...defaultCompilerOptions,
@@ -66,7 +100,9 @@ const createTsProgramFromParsedConfig = ({
     // many-entry packages (visulima/packem#216).
     const rootNames = [fsSystem.resolvePath(id)];
 
-    const host = ts.createCompilerHost(compilerOptions, true);
+    const compilerHost = ts.createCompilerHost(compilerOptions, true);
+    // Volar replaces the text of source files, so programs with a custom language keep their own.
+    const host = languageContext.languages.length === 0 ? createReusingHost(compilerHost, programs) : compilerHost;
 
     const createProgram = languageContext.getCreateProgram(ts);
     const program = createProgram({
@@ -129,15 +165,16 @@ const createTsProgram = (options: TscOptions): TscModule => {
         id,
         languageContext,
         parsedConfig,
+        programs: context.programs,
     });
 };
 
 // Cap on retained programs. Rooting each program at a single module (see
 // `createTsProgramFromParsedConfig`) keeps peak memory proportional to a few entry closures
 // rather than the whole entry set, but retaining one program per entry would still accumulate on a
-// package with dozens of independent entries — each program holds its own copy of the default
-// library. Evict the oldest beyond this window; a later module that needed an evicted program
-// simply rebuilds it (correct, only recomputed). Exported for the many-entry regression test.
+// package with dozens of independent entries — each program holds its own type checker. Evict the
+// oldest beyond this window; a later module that needed an evicted program simply rebuilds it
+// (correct, only recomputed). Exported for the many-entry regression test.
 // eslint-disable-next-line import/exports-last -- co-located with the retention logic it caps
 export const MAX_RETAINED_PROGRAMS = 8;
 
