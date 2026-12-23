@@ -24,7 +24,7 @@ import { parse } from "yuku-parser";
 import type { OuterReference, ReferenceSite } from "./capture";
 import { chooseCaptureRenames, renameChunkBindings, targetServes } from "./capture";
 import type { Meaning } from "./declarations";
-import { declaredNames, getIdFromTSEntityName, typeParametersOf } from "./declarations";
+import { declaredNames, getIdFromTSEntityName, typeParametersOf, unwrapExport } from "./declarations";
 import createDefaultExportRange from "./default-export-mapping";
 import { createViewCheck, explicitExportsMeta, explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
@@ -2183,6 +2183,13 @@ const collectExportInfo = async (context: TransformPluginContext, node: t.Progra
     }
 };
 
+/** What `export default x` or `export = x` exports. */
+const defaultExportOf = (node: t.Node): t.Node | undefined => {
+    if (node.type === "ExportDefaultDeclaration") return node.declaration;
+
+    return node.type === "TSExportAssignment" ? node.expression : undefined;
+};
+
 /** Records what the top level binds: declarations with their meaning, imports, and local exports. */
 const collectBindings = async (
     context: TransformPluginContext,
@@ -2212,8 +2219,29 @@ const collectBindings = async (
         return;
     }
 
-    if (node.type === "ExportDefaultDeclaration" && node.declaration.type === "Identifier") {
-        info.exportLocals.set("default", node.declaration.name);
+    const importEquals = unwrapExport(node);
+
+    if (importEquals.type === "TSImportEqualsDeclaration" && importEquals.moduleReference.type === "TSExternalModuleReference") {
+        const { name } = importEquals.id;
+        const { expression } = importEquals.moduleReference;
+
+        info.importedNames.add(name);
+
+        if (node.type === "ExportNamedDeclaration") info.exportLocals.set(name, name);
+        else if (!lookedUpNames.has(name)) return;
+
+        info.imports.set(name, {
+            imported: (await usesExportAssignment(context, expression, id)) ? "default" : "*",
+            source: await resolveExportSource(context, expression, id),
+        });
+
+        return;
+    }
+
+    const defaultExport = defaultExportOf(node);
+
+    if (defaultExport?.type === "Identifier") {
+        info.exportLocals.set("default", defaultExport.name);
 
         return;
     }
@@ -2322,10 +2350,13 @@ const importsLocalTypes = async (context: TransformPluginContext, program: t.Pro
 const collectLookedUpNames = (program: t.Program): Set<string> => {
     const names = new Set<string>();
 
+    for (const statement of program.body) {
+        const defaultExport = defaultExportOf(statement);
+
+        if (defaultExport?.type === "Identifier") names.add(defaultExport.name);
+    }
+
     walk(program, {
-        ExportDefaultDeclaration({ declaration }) {
-            if (declaration.type === "Identifier") names.add(declaration.name);
-        },
         ExportNamedDeclaration({ source, specifiers }) {
             if (source) return;
 

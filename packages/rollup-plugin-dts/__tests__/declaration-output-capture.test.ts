@@ -437,6 +437,7 @@ describe("an alias of another file's declaration that lacks a meaning", () => {
 
     it.each<[string, Record<string, string>]>([
         ["the file's own", { "index.d.ts": [STAR, OUTER, NAMESPACE].join("\n") }],
+        ["one next to an alias of a required module", { "index.d.ts": ["import L = require('./l');", OUTER, NAMESPACE].join("\n") }],
         ["an imported one", { "f.d.ts": OUTER, "index.d.ts": [STAR, "import { Foo } from './f';", NAMESPACE].join("\n") }],
         [
             "a renamed one",
@@ -503,12 +504,14 @@ describe("an alias of another file's declaration that lacks a meaning", () => {
 
     it.each([
         ["an import", "import * as L from './l';\nexport default L;", "import Ns from './d';", "Ns.Foo"],
-        ["a declaration", "export default interface Foo { l: 1 }", "import * as D from './d';", "D.default"],
+        ["an assigned import", "import * as L from './l';\nexport = L;", "import Ns = require('./d');", "Ns.Foo"],
+        ["a declaration", "export default interface Foo { l: 1 }", "import * as B from './b';", "B.Foo"],
     ])("leaves it to a renamed declaration when the alias goes through a default export (%s)", async (_, target, statement, reference) => {
         expect.assertions(1);
 
         const { typeCheck } = await build({
             ...FILES,
+            "b.d.ts": "export { default as Foo } from './d';",
             "d.d.ts": target,
             "index.d.ts": [
                 statement,
