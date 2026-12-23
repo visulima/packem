@@ -19,14 +19,15 @@ export const dts = (options: Options = {}): Plugin[] => {
 
     const plugins: Plugin[] = [];
     const entryChunkNames = new Set<string>();
+    const entriesWithJavaScript = new Set<string>();
 
     if (options.dtsInput) {
         plugins.push(createDtsInputPlugin(resolved));
     } else {
-        plugins.push(createGeneratePlugin(resolved, entryChunkNames));
+        plugins.push(createGeneratePlugin(resolved, entryChunkNames, entriesWithJavaScript));
     }
 
-    plugins.push(createDtsResolvePlugin(resolved), createFakeJsPlugin(resolved, entryChunkNames));
+    plugins.push(createDtsResolvePlugin(resolved), createFakeJsPlugin(resolved, entryChunkNames, entriesWithJavaScript));
 
     if (options.banner || options.footer) {
         plugins.push(createBannerPlugin(resolved));

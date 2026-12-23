@@ -175,6 +175,8 @@ type ScriptPlacement = { file: string; kind: "file"; script: InlinableScript } |
 const createFakeJsPlugin = (
     { cjsDefault, sideEffects, sourcemap }: Pick<OptionsResolved, "sourcemap" | "cjsDefault" | "sideEffects">,
     entryChunkNames: ReadonlySet<string> = new Set<string>(),
+    /** The declaration entries of a build that also emits JavaScript, by module id. */
+    entriesWithJavaScript: ReadonlySet<string> = new Set<string>(),
 ): Plugin => {
     let declarationIndex = 0;
     const declarationMap = new Map<number /* declaration id */, DeclarationInfo>();
@@ -709,7 +711,9 @@ const createFakeJsPlugin = (
             }
         }
 
-        if (sideEffects) {
+        // Rollup merges the chunk of an entry that renders nothing of its own into another entry's (see generate.ts),
+        // and the output option against that would change the JavaScript chunks too. The marker is code of its own.
+        if (sideEffects || entriesWithJavaScript.has(id)) {
             // module side effect marker
             appendStatements.push(
                 b.ExpressionStatement({
@@ -864,6 +868,8 @@ const createFakeJsPlugin = (
 
         program.body = patchTsNamespace(program.body);
         program.body = patchReExport(program.body);
+
+        if (cjsDefault) program.body = importReexportedDefault(program.body);
 
         program.body = program.body
             .flatMap((node) => {
@@ -2385,6 +2391,34 @@ const isHelperImport = (node: t.Node) =>
     && node.specifiers.every(
         (spec) => spec.type === "ImportSpecifier" && spec.imported.type === "Identifier" && ["__export", "__reExport"].includes(spec.imported.name),
     );
+
+/** A chunk whose only export is another chunk's default imports it instead, as `export =` needs a local name. */
+const importReexportedDefault = (nodes: t.ProgramStatement[]): t.ProgramStatement[] => {
+    const exports = nodes.filter((node) => node.type.startsWith("Export"));
+    const [node] = exports;
+
+    if (exports.length !== 1 || node.type !== "ExportNamedDeclaration" || !node.source?.value.startsWith(".") || node.specifiers.length !== 1) return nodes;
+
+    const [{ exported, local }] = node.specifiers;
+
+    if (nameOf(exported) !== "default") return nodes;
+
+    const binding = b.Identifier({ name: "_default" });
+
+    return nodes.flatMap((current) =>
+        current === node
+            ? [
+                  b.ImportDeclaration({
+                      attributes: [],
+                      phase: null,
+                      source: node.source!,
+                      specifiers: [b.ImportSpecifier({ imported: local, local: binding })],
+                  }),
+                  exportNamedDeclaration([b.ExportSpecifier({ exported, local: binding })]),
+              ]
+            : [current],
+    );
+};
 
 /**
  * patch `.d.ts` suffix in import source to `.js`
