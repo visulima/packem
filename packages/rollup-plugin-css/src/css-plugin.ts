@@ -254,6 +254,9 @@ const cssPlugin = (
 
             const emittedList: [string, string[]][] = [];
 
+            // Without source maps only `onExtract` can see the map of an extracted file.
+            const isMapRead = Boolean(sourceMap) || typeof options.onExtract === "function";
+
             const getExtractedData = async (name: string, ids: string[]): Promise<ExtractedData> => {
                 const fileName =
                     typeof loaderOptions.extract === "string" ? normalize(loaderOptions.extract).replace(RELATIVE_PATH_RE, "") : normalize(`${name}.css`);
@@ -271,6 +274,10 @@ const cssPlugin = (
                     .toReversed()
                     .map((id) => extracted.get(id))
                     .filter((extract) => extract !== undefined);
+
+                if (!isMapRead) {
+                    return { css: entries.map((extract) => extract.css).join("\n"), name: fileName };
+                }
 
                 const result = await concat(entries);
 

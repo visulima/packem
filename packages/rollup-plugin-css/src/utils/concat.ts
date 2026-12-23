@@ -1,3 +1,4 @@
+import type { RawSourceMap, SourceMapConsumer } from "source-map-js";
 import { SourceMapGenerator } from "source-map-js";
 
 import type { Extracted } from "../loaders/types";
@@ -7,6 +8,27 @@ interface Concatenated {
     css: string;
     map: SourceMapGenerator;
 }
+
+interface ParsedMap {
+    consumer?: SourceMapConsumer;
+    data?: RawSourceMap;
+}
+
+// A stylesheet is part of the file of every chunk that reaches it, so its map is parsed once for all of them.
+const parsedMaps = new WeakMap<Extracted, ParsedMap>();
+
+const parseMap = (extracted: Extracted): ParsedMap => {
+    let parsed = parsedMaps.get(extracted);
+
+    if (parsed === undefined) {
+        const mapModifier = mm(extracted.map);
+
+        parsed = { consumer: mapModifier.toConsumer(), data: mapModifier.toObject() };
+        parsedMaps.set(extracted, parsed);
+    }
+
+    return parsed;
+};
 
 /**
  * Concatenates multiple CSS data objects into a single unified object with source map support.
@@ -40,42 +62,39 @@ const concat = (extracted: Extracted[]): Promise<Concatenated> => {
 
     let offset = 0;
 
-    for (const { css, map } of extracted) {
+    for (const extract of extracted) {
+        const { css } = extract;
+
         content.push(css);
 
-        const mapModifier = mm(map);
-        const data = mapModifier.toObject();
+        const { consumer, data } = parseMap(extract);
 
-        if (data) {
-            const consumer = mapModifier.toConsumer();
+        if (data && consumer) {
+            consumer.eachMapping((item) => {
+                const mapping: Parameters<typeof sm.addMapping>[0] = {
+                    generated: { column: item.generatedColumn, line: offset + item.generatedLine },
+                };
 
-            if (consumer) {
-                consumer.eachMapping((item) => {
-                    const mapping: Parameters<typeof sm.addMapping>[0] = {
-                        generated: { column: item.generatedColumn, line: offset + item.generatedLine },
-                    };
+                // `eachMapping` yields generated-only segments whose original
+                // position/source are null. source-map-js treats a present
+                // `original` object as a full mapping and asserts that its
+                // line/column are numbers and `source` is a string, so only
+                // attach it when the original position is actually present.
+                if (typeof item.originalLine === "number" && typeof item.originalColumn === "number" && typeof item.source === "string") {
+                    mapping.original = { column: item.originalColumn, line: item.originalLine };
+                    mapping.source = item.source;
 
-                    // `eachMapping` yields generated-only segments whose original
-                    // position/source are null. source-map-js treats a present
-                    // `original` object as a full mapping and asserts that its
-                    // line/column are numbers and `source` is a string, so only
-                    // attach it when the original position is actually present.
-                    if (typeof item.originalLine === "number" && typeof item.originalColumn === "number" && typeof item.source === "string") {
-                        mapping.original = { column: item.originalColumn, line: item.originalLine };
-                        mapping.source = item.source;
-
-                        if (typeof item.name === "string") {
-                            mapping.name = item.name;
-                        }
+                    if (typeof item.name === "string") {
+                        mapping.name = item.name;
                     }
+                }
 
-                    sm.addMapping(mapping);
-                });
+                sm.addMapping(mapping);
+            });
 
-                if (data.sourcesContent) {
-                    for (const source of data.sources) {
-                        sm.setSourceContent(source, consumer.sourceContentFor(source, true));
-                    }
+            if (data.sourcesContent) {
+                for (const source of data.sources) {
+                    sm.setSourceContent(source, consumer.sourceContentFor(source, true));
                 }
             }
         }
