@@ -2,8 +2,7 @@
 
 exports[`packem swc > should generate shared common chunks with SWC transformer > entry1.cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-const require_foo = require("./chunks/foo-SZ0x3kzp.js");
-//#region \\0@oxc-project+runtime@0.154.0/helpers/esm/usingCtx.js
+const require_foo = require("./chunks/foo-i4Illydx.js");
 function _usingCtx() {
 	var r = "function" == typeof SuppressedError ? SuppressedError : function(r, e) {
 		var n = Error();
@@ -58,8 +57,6 @@ function _usingCtx() {
 		}
 	};
 }
-//#endregion
-//#region src/bar.ts
 var Bar = class {
 	method() {
 		try {
@@ -78,22 +75,18 @@ var Bar = class {
 		}
 	}
 };
-//#endregion
-//#region src/entry1.ts
 const entry1 = () => {
 	const bar = new Bar();
 	const foo = new require_foo.Foo();
 	bar.method();
 	return foo.foo();
 };
-//#endregion
 exports.entry1 = entry1;
 "
 `;
 
 exports[`packem swc > should generate shared common chunks with SWC transformer > entry1.mjs output 1`] = `
-"import { t as Foo } from "./chunks/foo-BMvk-HZX.js";
-//#region \\0@oxc-project+runtime@0.154.0/helpers/esm/usingCtx.js
+"import { t as Foo } from "./chunks/foo-CcPXsziL.js";
 function _usingCtx() {
 	var r = "function" == typeof SuppressedError ? SuppressedError : function(r, e) {
 		var n = Error();
@@ -148,8 +141,6 @@ function _usingCtx() {
 		}
 	};
 }
-//#endregion
-//#region src/bar.ts
 var Bar = class {
 	method() {
 		try {
@@ -168,23 +159,19 @@ var Bar = class {
 		}
 	}
 };
-//#endregion
-//#region src/entry1.ts
 const entry1 = () => {
 	const bar = new Bar();
 	const foo = new Foo();
 	bar.method();
 	return foo.foo();
 };
-//#endregion
 export { entry1 };
 "
 `;
 
 exports[`packem swc > should generate shared common chunks with SWC transformer > entry2.cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-const require_foo = require("./chunks/foo-SZ0x3kzp.js");
-//#region src/index.ts
+const require_foo = require("./chunks/foo-i4Illydx.js");
 var Index = class {
 	async method() {
 		const x = { a: 1 };
@@ -196,22 +183,18 @@ var Index = class {
 		console.log(z, /* @__PURE__ */ Object.assign({}, x, y));
 	}
 };
-//#endregion
-//#region src/entry2.ts
 const entry2 = () => {
 	const index = new Index();
 	const foo = new require_foo.Foo();
 	index.method();
 	return foo.foo();
 };
-//#endregion
 exports.entry2 = entry2;
 "
 `;
 
 exports[`packem swc > should generate shared common chunks with SWC transformer > entry2.mjs output 1`] = `
-"import { t as Foo } from "./chunks/foo-BMvk-HZX.js";
-//#region src/index.ts
+"import { t as Foo } from "./chunks/foo-CcPXsziL.js";
 var Index = class {
 	async method() {
 		const x = { a: 1 };
@@ -223,22 +206,19 @@ var Index = class {
 		console.log(z, /* @__PURE__ */ Object.assign({}, x, y));
 	}
 };
-//#endregion
-//#region src/entry2.ts
 const entry2 = () => {
 	const index = new Index();
 	const foo = new Foo();
 	index.method();
 	return foo.foo();
 };
-//#endregion
 export { entry2 };
 "
 `;
 
 exports[`packem swc > should handle modern TypeScript syntax with SWC transformer > modern features index.cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-const require_modern = require("./packem_shared/modern-B6T12EGb.cjs");
+const require_modern = require("./packem_shared/modern-CRn3R3jT.cjs");
 exports.ModernFeatures = require_modern.ModernFeatures;
 "
 `;
@@ -263,6 +243,6 @@ export { ModernFeatures };
 `;
 
 exports[`packem swc > should handle modern TypeScript syntax with SWC transformer > modern features index.mjs output 1`] = `
-"export { t as ModernFeatures } from "./packem_shared/modern-CQezDq76.mjs";
+"export { t as ModernFeatures } from "./packem_shared/modern-BqCTIEel.mjs";
 "
 `;

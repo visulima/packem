@@ -38,7 +38,7 @@ const collectCandidates = async (plugin: Plugin, id: string, importer = "/repo/p
         },
     } as unknown as PluginContext;
 
-    const result = await getHandler(plugin).call(context, id, importer, { attributes: {}, isEntry: false });
+    const result = await getHandler(plugin).call(context, id, importer, { attributes: {}, importerAttributes: {}, isEntry: false });
 
     return { candidates, result };
 };

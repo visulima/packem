@@ -2,13 +2,13 @@
 
 exports[`browserslist-to-esbuild > should no support android 4 1`] = `
 [
-  "chrome158",
+  "chrome159",
 ]
 `;
 
 exports[`browserslist-to-esbuild > should work with android and ios 1`] = `
 [
-  "chrome158",
+  "chrome159",
   "ios11",
 ]
 `;
@@ -32,12 +32,12 @@ exports[`browserslist-to-esbuild > works by passing browsers as array 1`] = `
 
 exports[`browserslist-to-esbuild > works by passing browsers as string 1`] = `
 [
-  "chrome157",
-  "edge157",
-  "firefox160",
+  "chrome158",
+  "edge158",
+  "firefox161",
   "ie10",
-  "ios27.1",
-  "opera139",
-  "safari27.1",
+  "ios27.2",
+  "opera141",
+  "safari27.2",
 ]
 `;

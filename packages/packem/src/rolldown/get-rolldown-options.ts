@@ -63,15 +63,28 @@ const omit = (object: Record<string, unknown>, keys: ReadonlyArray<string>): Rec
     return result;
 };
 
+// Rolldown marks each module with a comment holding its id, which can be an absolute
+// path of the machine that built the package. rolldown 1.2.15 changed the marker's
+// shape, so switch it off at the source rather than stripping it afterwards.
+const ROLLDOWN_EXPERIMENTAL_OPTIONS = { attachDebugInfo: "none" } as const;
+
 // Rolldown 1.1.5 validates transform/output options and rejects the rollup-only keys the shared
 // build config carries for rollup parity. The keys absent from rolldown's schema, by location:
 //   • transform.jsx.useBuiltIns/useSpread — Babel-era knobs; rolldown's JsxOptions has neither
 //   • treeshake.preset                    — rolldown has no preset knob (moduleSideEffects honoured)
 //   • output.compact                      — rolldown minifies via `output.minify`
-//   • output.freeze/interop/validate/importAttributesKey — not in rolldown's OutputOptions
+//   • output.freeze, interop, validate, importAttributesKey, onlyExplicitManualChunks — not in rolldown's OutputOptions
 //   • output.generatedCode.*              — rolldown's GeneratedCodeOptions only has `symbols`/`preset`
 const ROLLDOWN_UNSUPPORTED_JSX_KEYS = ["useBuiltIns", "useSpread"] as const;
-const ROLLDOWN_UNSUPPORTED_OUTPUT_KEYS = ["compact", "freeze", "generatedCode", "importAttributesKey", "interop", "validate"] as const;
+const ROLLDOWN_UNSUPPORTED_OUTPUT_KEYS = [
+    "compact",
+    "freeze",
+    "generatedCode",
+    "importAttributesKey",
+    "interop",
+    "onlyExplicitManualChunks",
+    "validate",
+] as const;
 const ROLLDOWN_GENERATED_CODE_KEYS = ["preset", "symbols"] as const;
 
 /**
@@ -141,6 +154,8 @@ export const getRolldownOptions = async (context: BuildContext<InternalBuildOpti
     const options = await createJsBuildOptions(context, fileCache, "rolldown");
 
     (options as Record<string, unknown>).transform = getRolldownTransformOptions(context);
+
+    (options as Record<string, unknown>).experimental = ROLLDOWN_EXPERIMENTAL_OPTIONS;
 
     // Bypass rolldown's native CSS detection (see ROLLDOWN_CSS_MODULE_TYPES). User
     // overrides win, so spread any existing `moduleTypes` last.
@@ -285,6 +300,8 @@ export const getRolldownDtsOptions = async (context: BuildContext<InternalBuildO
 
     const options: RollupOptions = {
         input: buildInputMap(context),
+
+        ...({ experimental: ROLLDOWN_EXPERIMENTAL_OPTIONS } as object),
 
         logLevel: context.options.debug ? "debug" : "info",
 

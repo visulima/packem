@@ -1,4 +1,4 @@
-import type { NormalizedOutputOptions, ProgramNode, RenderedChunk } from "rollup";
+import type { NormalizedOutputOptions, RenderedChunk } from "rollup";
 import { parseAst } from "rollup/parseAst";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,7 +14,7 @@ const callRenderChunk = (
 ) => {
     const { renderChunk } = plugin;
     const handler = (typeof renderChunk === "function" ? renderChunk : renderChunk?.handler) as (
-        this: { parse: (code: string) => ProgramNode },
+        this: { parse: typeof parseAst },
         code: string,
         chunk: RenderedChunk,
         options: NormalizedOutputOptions,

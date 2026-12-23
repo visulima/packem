@@ -384,4 +384,36 @@ export const template = html;`,
             expect(cjsContent).toContain("<div>Template</div>");
         });
     });
+
+    // Rollup 5 puts import attributes into the module ID, which would hide the
+    // extension from the JSON plugin unless they are dropped for bundled modules.
+    it('should bundle a local module imported with { type: "json" }', async () => {
+        expect.assertions(3);
+
+        writeFileSync(`${temporaryDirectoryPath}/src/data.json`, `{ "name": "from-json" }`);
+        writeFileSync(
+            `${temporaryDirectoryPath}/src/index.ts`,
+            `import data from "./data.json" with { type: "json" };
+
+export const name = data.name;`,
+        );
+
+        await installPackage(temporaryDirectoryPath, "typescript");
+        await createTsConfig(temporaryDirectoryPath);
+        await createPackageJson(temporaryDirectoryPath, {
+            devDependencies: {
+                typescript: "*",
+            },
+            module: "./dist/index.mjs",
+        });
+
+        const binProcess = await execPackem("build", [], {
+            cwd: temporaryDirectoryPath,
+            reject: false,
+        });
+
+        expect(binProcess.stderr).toBe("");
+        expect(binProcess.exitCode).toBe(0);
+        expect(readFileSync(`${temporaryDirectoryPath}/dist/index.mjs`)).toContain("from-json");
+    });
 });

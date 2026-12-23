@@ -15,7 +15,7 @@ import {
     installPackage,
     UNDECLARED_DEPENDENCY_WARNING_REGEX,
 } from "../helpers";
-import { normalizeBundleOutput } from "../helpers/testing-utils";
+import { EXPORT_SEPARATOR, normalizeBundleOutput } from "../helpers/testing-utils";
 
 describe("packem cli", () => {
     let temporaryDirectoryPath: string;
@@ -102,8 +102,7 @@ export { A as default };
         const mtsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.js`);
 
         expect(normalizeBundleOutput(mtsContent)).toBe(`const a = 1;
-
-export { a };
+${EXPORT_SEPARATOR}export { a };
 `);
     });
 
@@ -375,8 +374,7 @@ export const version = process.env.PACKEM_VERSION;`,
         const mtsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.js`);
 
         expect(normalizeBundleOutput(mtsContent)).toBe(`const a = 1;
-
-export { a };
+${EXPORT_SEPARATOR}export { a };
 `);
     });
 
@@ -460,8 +458,7 @@ export function myFunction() {
         const mtsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.js`);
 
         expect(normalizeBundleOutput(mtsContent)).toBe(`const a = 1;
-
-export { a };
+${EXPORT_SEPARATOR}export { a };
 `);
 
         expect(existsSync(`${temporaryDirectoryPath}/dist/dont-delete.txt`)).toBe(true);
@@ -499,8 +496,7 @@ export { a };
         const mtsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.js`);
 
         expect(normalizeBundleOutput(mtsContent)).toBe(`const a = 1;
-
-export { a };
+${EXPORT_SEPARATOR}export { a };
 `);
 
         expect(existsSync(`${temporaryDirectoryPath}/dist/dont-delete.txt`)).toBe(false);
@@ -582,8 +578,7 @@ export { a };
         const mtsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.js`);
 
         expect(normalizeBundleOutput(mtsContent)).toBe(`const a = 1;
-
-export { a };
+${EXPORT_SEPARATOR}export { a };
 `);
     });
 
@@ -623,8 +618,7 @@ export { a };
         const mtsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.js`);
 
         expect(normalizeBundleOutput(mtsContent)).toBe(`const a = 1;
-
-export { a };
+${EXPORT_SEPARATOR}export { a };
 `);
     });
 

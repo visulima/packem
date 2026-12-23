@@ -8,8 +8,7 @@ export { indent };
 
 exports[`packem externals > should bundle 'devDependencies' that are used inside the code and are not marked as external > cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region <root>/node_modules/.pnpm/detect-indent@7.0.2/node_modules/detect-indent/index.js
-const INDENT_REGEX = /^(?:( )+|\\t+)/;
+const INDENT_REGEX = new RegExp("^(?:(?<space> )+|\\\\t+)", "v");
 const INDENT_TYPE_SPACE = "space";
 const INDENT_TYPE_TAB = "tab";
 function shouldIgnoreSingleSpace(ignoreSingleSpaces, indentType, value) {
@@ -28,21 +27,24 @@ s5: [1, 0],
 s12: [1, 0],
 }
 \`\`\`
+
+@param {string[]} lines - The lines to scan for indents.
+@param {boolean} ignoreSingleSpaces - Whether to skip single-space indents and single-space changes, to avoid false positives from comment and value alignment.
 */
-function makeIndentsMap(string, ignoreSingleSpaces) {
+function makeIndentsMap(lines, ignoreSingleSpaces) {
 	const indents = /* @__PURE__ */ new Map();
 	let previousSize = 0;
 	let previousIndentType;
 	let key;
-	for (const line of string.split(/\\n/g)) {
+	for (const line of lines) {
 		if (!line) continue;
-		const matches = line.match(INDENT_REGEX);
+		const matches = INDENT_REGEX.exec(line);
 		if (matches === null) {
 			previousSize = 0;
 			previousIndentType = "";
 		} else {
 			const indent = matches[0].length;
-			const indentType = matches[1] ? INDENT_TYPE_SPACE : INDENT_TYPE_TAB;
+			const indentType = matches.groups.space ? INDENT_TYPE_SPACE : INDENT_TYPE_TAB;
 			if (shouldIgnoreSingleSpace(ignoreSingleSpaces, indentType, indent)) continue;
 			if (indentType !== previousIndentType) previousSize = 0;
 			previousIndentType = indentType;
@@ -60,6 +62,7 @@ function makeIndentsMap(string, ignoreSingleSpaces) {
 			}
 			const entry = indents.get(key);
 			indents.set(key, entry === void 0 ? [1, 0] : [entry[0] + use, entry[1] + weight]);
+			if (!ignoreSingleSpaces && indents.size > 1) break;
 		}
 	}
 	return indents;
@@ -77,7 +80,8 @@ function getMostUsedKey(indents) {
 	let result;
 	let maxUsed = 0;
 	let maxWeight = 0;
-	for (const [key, [usedCount, weight]] of indents) if (usedCount > maxUsed || usedCount === maxUsed && weight > maxWeight) {
+	for (const [key, [usedCount, weight]] of indents) {
+		if (!(usedCount > maxUsed || usedCount === maxUsed && weight > maxWeight)) continue;
 		maxUsed = usedCount;
 		maxWeight = weight;
 		result = key;
@@ -89,8 +93,9 @@ function makeIndentString(type, amount) {
 }
 function detectIndent(string) {
 	if (typeof string !== "string") throw new TypeError("Expected a string");
-	let indents = makeIndentsMap(string, true);
-	if (indents.size === 0) indents = makeIndentsMap(string, false);
+	const lines = string.split(new RegExp("\\\\r?\\\\n", "v"));
+	let indents = makeIndentsMap(lines, false);
+	if (indents.size > 1) indents = makeIndentsMap(lines, true);
 	const keyOfMostUsedIndent = getMostUsedKey(indents);
 	let type;
 	let amount = 0;
@@ -105,11 +110,8 @@ function detectIndent(string) {
 		indent
 	};
 }
-//#endregion
-//#region src/index.ts
 const { indent: dIndent } = detectIndent("  file");
 const indent = dIndent;
-//#endregion
 exports.indent = indent;
 "
 `;
@@ -127,8 +129,7 @@ export { indent };
 `;
 
 exports[`packem externals > should bundle 'devDependencies' that are used inside the code and are not marked as external > mjs output 1`] = `
-"//#region <root>/node_modules/.pnpm/detect-indent@7.0.2/node_modules/detect-indent/index.js
-const INDENT_REGEX = /^(?:( )+|\\t+)/;
+"const INDENT_REGEX = new RegExp("^(?:(?<space> )+|\\\\t+)", "v");
 const INDENT_TYPE_SPACE = "space";
 const INDENT_TYPE_TAB = "tab";
 function shouldIgnoreSingleSpace(ignoreSingleSpaces, indentType, value) {
@@ -147,21 +148,24 @@ s5: [1, 0],
 s12: [1, 0],
 }
 \`\`\`
+
+@param {string[]} lines - The lines to scan for indents.
+@param {boolean} ignoreSingleSpaces - Whether to skip single-space indents and single-space changes, to avoid false positives from comment and value alignment.
 */
-function makeIndentsMap(string, ignoreSingleSpaces) {
+function makeIndentsMap(lines, ignoreSingleSpaces) {
 	const indents = /* @__PURE__ */ new Map();
 	let previousSize = 0;
 	let previousIndentType;
 	let key;
-	for (const line of string.split(/\\n/g)) {
+	for (const line of lines) {
 		if (!line) continue;
-		const matches = line.match(INDENT_REGEX);
+		const matches = INDENT_REGEX.exec(line);
 		if (matches === null) {
 			previousSize = 0;
 			previousIndentType = "";
 		} else {
 			const indent = matches[0].length;
-			const indentType = matches[1] ? INDENT_TYPE_SPACE : INDENT_TYPE_TAB;
+			const indentType = matches.groups.space ? INDENT_TYPE_SPACE : INDENT_TYPE_TAB;
 			if (shouldIgnoreSingleSpace(ignoreSingleSpaces, indentType, indent)) continue;
 			if (indentType !== previousIndentType) previousSize = 0;
 			previousIndentType = indentType;
@@ -179,6 +183,7 @@ function makeIndentsMap(string, ignoreSingleSpaces) {
 			}
 			const entry = indents.get(key);
 			indents.set(key, entry === void 0 ? [1, 0] : [entry[0] + use, entry[1] + weight]);
+			if (!ignoreSingleSpaces && indents.size > 1) break;
 		}
 	}
 	return indents;
@@ -196,7 +201,8 @@ function getMostUsedKey(indents) {
 	let result;
 	let maxUsed = 0;
 	let maxWeight = 0;
-	for (const [key, [usedCount, weight]] of indents) if (usedCount > maxUsed || usedCount === maxUsed && weight > maxWeight) {
+	for (const [key, [usedCount, weight]] of indents) {
+		if (!(usedCount > maxUsed || usedCount === maxUsed && weight > maxWeight)) continue;
 		maxUsed = usedCount;
 		maxWeight = weight;
 		result = key;
@@ -208,8 +214,9 @@ function makeIndentString(type, amount) {
 }
 function detectIndent(string) {
 	if (typeof string !== "string") throw new TypeError("Expected a string");
-	let indents = makeIndentsMap(string, true);
-	if (indents.size === 0) indents = makeIndentsMap(string, false);
+	const lines = string.split(new RegExp("\\\\r?\\\\n", "v"));
+	let indents = makeIndentsMap(lines, false);
+	if (indents.size > 1) indents = makeIndentsMap(lines, true);
 	const keyOfMostUsedIndent = getMostUsedKey(indents);
 	let type;
 	let amount = 0;
@@ -224,30 +231,28 @@ function detectIndent(string) {
 		indent
 	};
 }
-//#endregion
-//#region src/index.ts
 const { indent: dIndent } = detectIndent("  file");
 const indent = dIndent;
-//#endregion
 export { indent };
 "
 `;
 
 exports[`packem externals > should handle externals with peerDependenciesMeta > cjs output 1`] = `
-"//#region \\0rolldown/runtime.js
-var __create = Object.create;
+"var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -255,14 +260,11 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 	value: mod,
 	enumerable: true
 }) : target, mod));
-//#endregion
 let peer_dep = require("peer-dep");
-peer_dep = __toESM(peer_dep);
 let peer_dep_meta = require("peer-dep-meta");
+peer_dep = __toESM(peer_dep);
 peer_dep_meta = __toESM(peer_dep_meta);
-//#region src/index.ts
 var src_default = peer_dep.default + peer_dep_meta.default;
-//#endregion
 module.exports = src_default;
 "
 `;
@@ -270,16 +272,14 @@ module.exports = src_default;
 exports[`packem externals > should handle externals with peerDependenciesMeta > mjs output 1`] = `
 "import a from "peer-dep";
 import b from "peer-dep-meta";
-//#region src/index.ts
 var src_default = a + b;
-//#endregion
 export { src_default as default };
 "
 `;
 
 exports[`packem externals > should inline types from namespaced optional peer dependencies in DTS output automatically > dts output 1`] = `
 "import { Options } from "prettier";
-import { Config } from "svgo";
+import { Config as Config$1 } from "svgo";
 import { Options as Options$1 } from "@svgr/babel-preset";
 import { TransformOptions } from "@babel/core";
 interface State {
@@ -292,10 +292,10 @@ interface State {
   };
 }
 interface Plugin {
-  (code: string, config: Config$2, state: State): string;
+  (code: string, config: Config, state: State): string;
 }
 type ConfigPlugin = string | Plugin;
-interface Config$2 {
+interface Config {
   ref?: boolean;
   titleProp?: boolean;
   descProp?: boolean;
@@ -314,7 +314,7 @@ interface Config$2 {
   prettier?: boolean;
   prettierConfig?: Options;
   svgo?: boolean;
-  svgoConfig?: Config;
+  svgoConfig?: Config$1;
   configFile?: string;
   template?: Options$1['template'];
   memo?: boolean;
@@ -334,8 +334,8 @@ interface Config$2 {
   };
 }
 declare const transform: {
-  (code: string, config?: Config$2, state?: Partial<State>): Promise<string>;
-  sync(code: string, config?: Config$2, state?: Partial<State>): string;
+  (code: string, config?: Config, state?: Partial<State>): Promise<string>;
+  sync(code: string, config?: Config, state?: Partial<State>): string;
 };
 export { transform };
 "

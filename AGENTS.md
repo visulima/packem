@@ -98,7 +98,7 @@ with a self-explaining error instead of corrupting a baseline.
 ## CI
 
 `.github/workflows/test.yml` runs the rollup suite via `test:affected` across a
-node 22/24/25 + macos matrix; `test-required-check` is the single required
+node 22/24/26 + macos matrix; `test-required-check` is the single required
 GitHub check. An advisory `test-rolldown` job runs the rolldown integration
 suite (`pnpm --filter @visulima/packem run test:rolldown`) — it surfaces
 rolldown regressions but is **not** required (not in `test-required-check`'s

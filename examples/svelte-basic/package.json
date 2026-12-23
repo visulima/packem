@@ -34,14 +34,14 @@
         "clean": "rimraf node_modules dist"
     },
     "dependencies": {
-        "svelte": "^5.57.3"
+        "svelte": "^5.63.0"
     },
     "devDependencies": {
         "@visulima/packem": "workspace:*",
         "esbuild": "catalog:build",
-        "rimraf": "^6.1.4",
+        "rimraf": "^6.1.6",
         "rollup-plugin-svelte": "^7.2.3",
-        "typescript": "^7.0.2"
+        "typescript": "~7.0.2"
     },
     "engines": {
         "node": ">=20"

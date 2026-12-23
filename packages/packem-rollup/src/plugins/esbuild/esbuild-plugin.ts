@@ -119,14 +119,11 @@ const esbuildTransformer = ({ exclude, include, loaders: _loaders, logger, optim
             return undefined;
         },
 
-        // Native Rollup hook filtering (Rollup 4.38.0+) lets Rollup skip
-        // calling this hook entirely for non-matching file extensions.
+        // No native `filter.id`: rollup 5 never matches it against virtual (`\0`) modules,
+        // and those (commonjs helpers, plugin-generated code) need transpiling too.
         transform: {
-            filter: {
-                id: INCLUDE_REGEXP,
-            },
             async handler(code, id) {
-                if (userFilter && !userFilter(id)) {
+                if (!INCLUDE_REGEXP.test(id) || (userFilter && !userFilter(id))) {
                     return undefined;
                 }
 

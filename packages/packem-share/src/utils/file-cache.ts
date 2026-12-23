@@ -5,13 +5,34 @@ import stringify from "safe-stable-stringify";
 import type { RollupLogger } from "./create-rollup-logger";
 
 /**
+ * Rollup 5 caches each module's AST as a `Uint8Array`, which plain JSON turns into
+ * a keyed object. Typed bytes are written as a tagged base64 string instead.
+ */
+const BYTES_TAG = "$packemBytes";
+
+// eslint-disable-next-line func-style -- needs `this` to see the value before `Buffer#toJSON` runs
+function encodeBytes(this: Record<string, unknown>, key: string, value: unknown): unknown {
+    const original = this[key];
+
+    return original instanceof Uint8Array ? { [BYTES_TAG]: Buffer.from(original.buffer, original.byteOffset, original.byteLength).toString("base64") } : value;
+}
+
+const decodeBytes = (_key: string, value: unknown): unknown => {
+    if (typeof value === "object" && value !== null && BYTES_TAG in value) {
+        return new Uint8Array(Buffer.from(value[BYTES_TAG] as string, "base64"));
+    }
+
+    return value;
+};
+
+/**
  * Attempts to parse a string as JSON. Returns `{ ok: true, value }` on success
  * so callers can avoid the previous test-then-parse pattern that ran
  * `JSON.parse` twice per cache read.
  */
 const tryParseJson = (value: string): { ok: false } | { ok: true; value: unknown } => {
     try {
-        return { ok: true, value: JSON.parse(value) };
+        return { ok: true, value: JSON.parse(value, value.includes(BYTES_TAG) ? decodeBytes : undefined) };
     } catch {
         return { ok: false };
     }
@@ -227,7 +248,7 @@ class FileCache {
             // contains circular references or BigInt — both rare but possible
             // in arbitrary plugin caches.
             try {
-                payload = JSON.stringify(data);
+                payload = JSON.stringify(data, encodeBytes);
             } catch {
                 payload = stringify(data);
             }

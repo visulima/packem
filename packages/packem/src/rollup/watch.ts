@@ -46,6 +46,9 @@ const getLogger = (context: BuildContext<InternalBuildOptions>): Logger => conte
 
 const WATCH_CACHE_KEY = "rollup-watch.json";
 
+// A regular expression, not globs: chokidar 6 (rollup 5) reads a string as a literal path.
+const IGNORED_DIRECTORIES_RE = /[/\\](?:\.git|node_modules|test-results)(?:[/\\]|$)/;
+
 const watchHandler = ({
     context,
     doOnSuccessCleanup,
@@ -190,8 +193,8 @@ const buildMergedWatchOptions = (context: BuildContext<InternalBuildOptions>, cu
     }
 
     const existingChokidar = currentWatch.chokidar ?? {};
-    const existingIgnored = (existingChokidar.ignored as unknown[] | undefined) ?? [];
-    const ignored = ["**/.git/**", "**/node_modules/**", "**/test-results/**", ...existingIgnored];
+    const existingIgnored = [existingChokidar.ignored ?? []].flat();
+    const ignored = [IGNORED_DIRECTORIES_RE, ...existingIgnored];
 
     return {
         ...currentWatch,

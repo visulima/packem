@@ -149,6 +149,12 @@ export const getFileContents = async (directory: string): Promise<Record<string,
 };
 
 /**
+ * What separates a module's code from the closing `export` statement: rollup
+ * leaves a blank line there, rolldown does not.
+ */
+export const EXPORT_SEPARATOR = process.env.PACKEM_TEST_BUNDLER === "rolldown" ? "" : "\n";
+
+/**
  * Normalize a JS bundle output string so byte-exact assertions pass under both
  * rollup and rolldown. Rolldown wraps every module's emitted code in
  * `//#region &lt;id&gt;` / `//#endregion` comment markers and emits double-quoted

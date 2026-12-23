@@ -5,21 +5,18 @@ exports[`packem cli > should enable minify when --production option is used > mi
 exports[`packem cli > should externalize dependencies provided by --external option > --external option output 1`] = `
 "import { __TEST_EXPECTED_STRING__ } from '@test/shouldbeexternal';
 import bar from 'bar-package';
-
 function baz() {
 	return __TEST_EXPECTED_STRING__;
 }
 function barFunction() {
 	return bar;
 }
-
 export { barFunction, baz };
 "
 `;
 
 exports[`packem cli > should support of tsconfig overwrite > tsconfig-overwrite es2018 output 1`] = `
 "var A = class {};
-
 export { A as default };
 "
 `;

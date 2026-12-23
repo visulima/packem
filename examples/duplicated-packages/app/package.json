@@ -23,6 +23,6 @@
         "esbuild": "catalog:build",
         "examples_packem_duplicated_packages_pkg1": "workspace:*",
         "examples_packem_duplicated_packages_pkg2": "workspace:*",
-        "rimraf": "^6.1.4"
+        "rimraf": "^6.1.6"
     }
 }

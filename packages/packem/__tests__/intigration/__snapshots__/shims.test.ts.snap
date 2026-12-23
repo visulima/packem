@@ -58,11 +58,12 @@ const _interopDefaultCompat = e => e && typeof e === 'object' && 'default' in e 
 
 const require$$0__default = /*#__PURE__*/_interopDefaultCompat(require$$0);
 
+var _isNode = typeof document === 'undefined' || (typeof module === 'object' && module !== null && typeof module.require === 'function');
 function getRequireModule() {
   return require$$0__default;
 }
 function esmImport() {
-  return (typeof document === 'undefined' ? require('u' + 'rl').pathToFileURL(__filename).href : (_documentCurrentScript && _documentCurrentScript.tagName.toUpperCase() === 'SCRIPT' && _documentCurrentScript.src || new URL('require.cjs', document.baseURI).href));
+  return (_isNode ? require('u' + 'rl').pathToFileURL(__filename).href : (_documentCurrentScript && _documentCurrentScript.tagName.toUpperCase() === 'SCRIPT' && _documentCurrentScript.src || new URL('require.cjs', document.baseURI).href));
 }
 
 exports.esmImport = esmImport;
@@ -164,11 +165,12 @@ const _interopDefaultCompat = e => e && typeof e === 'object' && 'default' in e 
 
 const require$$0__default = /*#__PURE__*/_interopDefaultCompat(require$$0);
 
+var _isNode = typeof document === 'undefined' || (typeof module === 'object' && module !== null && typeof module.require === 'function');
 function getRequireModule() {
   return require$$0__default;
 }
 function esmImport() {
-  return (typeof document === 'undefined' ? require('u' + 'rl').pathToFileURL(__filename).href : (_documentCurrentScript && _documentCurrentScript.tagName.toUpperCase() === 'SCRIPT' && _documentCurrentScript.src || new URL('require.cjs', document.baseURI).href));
+  return (_isNode ? require('u' + 'rl').pathToFileURL(__filename).href : (_documentCurrentScript && _documentCurrentScript.tagName.toUpperCase() === 'SCRIPT' && _documentCurrentScript.src || new URL('require.cjs', document.baseURI).href));
 }
 
 exports.esmImport = esmImport;

@@ -37,11 +37,11 @@
         "react": "^19.3.1"
     },
     "devDependencies": {
-        "@types/react": "^19.3.0",
+        "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "@visulima/packem": "workspace:*",
         "esbuild": "catalog:build",
-        "typescript": "^7.0.2"
+        "typescript": "~7.0.2"
     },
     "engines": {
         "node": ">=20"

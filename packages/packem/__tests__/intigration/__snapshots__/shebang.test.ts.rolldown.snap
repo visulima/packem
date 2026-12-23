@@ -2,56 +2,43 @@
 
 exports[`shebang > should preserve shebang in files without an EOF character > cjs output 1`] = `
 "#!/usr/bin/env node
-//#region src/index.ts
 for (let i = 0; i < 10; i++) console.log("🦄");
-//#endregion
 "
 `;
 
 exports[`shebang > should preserve shebang in files without an EOF character > mjs output 1`] = `
 "#!/usr/bin/env node
-//#region src/index.ts
 for (let i = 0; i < 10; i++) console.log("🦄");
-//#endregion
 "
 `;
 
 exports[`shebang > should preserves existing shebang after successful rollup bundle > cjs output 1`] = `
 "#!/usr/bin/env node
-//#region src/index.ts
 console.log("Hello, world!");
-//#endregion
 "
 `;
 
 exports[`shebang > should preserves existing shebang after successful rollup bundle > mjs output 1`] = `
 "#!/usr/bin/env node
-//#region src/index.ts
 console.log("Hello, world!");
-//#endregion
 "
 `;
 
 exports[`shebang > should replaces an existing shebang with a custom shebang > cjs output 1`] = `
 "#!/path/to/custom/interpreter
-//#region src/index.ts
 console.log("Hello, world!");
-//#endregion
 "
 `;
 
 exports[`shebang > should replaces an existing shebang with a custom shebang > mjs output 1`] = `
 "#!/path/to/custom/interpreter
-//#region src/index.ts
 console.log("Hello, world!");
-//#endregion
 "
 `;
 
 exports[`shebang > should retain comments defined after a shebang > cjs output 1`] = `
 "#!/usr/bin/env node // <-- this thing is a shebang. :)
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/index.ts
 /**
 * Get a shebang to use in node CLIs. Defaults to #!/usr/bin/env node
 * @returns string
@@ -59,14 +46,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 function getNodeSheBang() {
 	return "#!/usr/bin/env node";
 }
-//#endregion
 exports.getNodeSheBang = getNodeSheBang;
 "
 `;
 
 exports[`shebang > should retain comments defined after a shebang > mjs output 1`] = `
 "#!/usr/bin/env node // <-- this thing is a shebang. :)
-//#region src/index.ts
 /**
 * Get a shebang to use in node CLIs. Defaults to #!/usr/bin/env node
 * @returns string
@@ -74,14 +59,12 @@ exports[`shebang > should retain comments defined after a shebang > mjs output 1
 function getNodeSheBang() {
 	return "#!/usr/bin/env node";
 }
-//#endregion
 export { getNodeSheBang };
 "
 `;
 
 exports[`shebang > should retain shebangs defined elsewhere in a file > cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/index.ts
 /**
 * Get a shebang to use in node CLIs. Defaults to #!/usr/bin/env node
 * @returns string
@@ -89,21 +72,18 @@ exports[`shebang > should retain shebangs defined elsewhere in a file > cjs outp
 function getNodeSheBang() {
 	return "#!/usr/bin/env node";
 }
-//#endregion
 exports.getNodeSheBang = getNodeSheBang;
 "
 `;
 
 exports[`shebang > should retain shebangs defined elsewhere in a file > mjs output 1`] = `
-"//#region src/index.ts
-/**
+"/**
 * Get a shebang to use in node CLIs. Defaults to #!/usr/bin/env node
 * @returns string
 */
 function getNodeSheBang() {
 	return "#!/usr/bin/env node";
 }
-//#endregion
 export { getNodeSheBang };
 "
 `;

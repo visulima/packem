@@ -7,7 +7,7 @@ import { temporaryDirectory } from "tempy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createPackageJson, createPackemConfig, createTsConfig, execPackem, installPackage } from "../helpers";
-import { normalizeBundleOutput } from "../helpers/testing-utils";
+import { EXPORT_SEPARATOR, normalizeBundleOutput } from "../helpers/testing-utils";
 
 const isRolldown = process.env.PACKEM_TEST_BUNDLER === "rolldown";
 
@@ -261,8 +261,7 @@ console.log("Hello, cli!");`,
         const mjsContent = readFileSync(`${temporaryDirectoryPath}/dist/index.mjs`);
 
         expect(normalizeBundleOutput(mjsContent)).toBe(`const foo = "foo";
-
-export { foo };
+${EXPORT_SEPARATOR}export { foo };
 `);
 
         // eslint-disable-next-line vitest/no-conditional-in-test -- deterministic bundler branch: rolldown's CJS interop diverges; the ESM/DTS assertions already cover both bundlers
@@ -415,8 +414,7 @@ export { baz };
         expect(mjsChunk1Content).toBe(`'use client';
 'use sukka';
 const foo = "foo";
-
-export { foo };
+${EXPORT_SEPARATOR}export { foo };
 `);
 
         const mjsChunk2Content = readFileSync(`${temporaryDirectoryPath}/dist/packem_shared/bar-dfxpx6LX.mjs`);
