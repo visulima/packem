@@ -36,6 +36,7 @@ jobs:
         if: "github.repository == 'visulima/packem'"
         runs-on: "ubuntu-latest"
         permissions:
+            actions: "read" # to see whether a newer commit has a release run
             contents: "write" # to be able to publish a GitHub release
             issues: "write" # to be able to comment on released issues
             pull-requests: "write" # to be able to comment on released pull requests
@@ -62,8 +63,8 @@ jobs:
                   allowed-conclusions: "success,skipped,neutral" # all other checks must pass, being skipped or cancelled is not sufficient
                   ignore-checks: "lock-closed / lock-closed, Socket Security: Pull Request Alerts, Dependabot"
 
-            # A newer push cancels the checks of this commit, and its own run releases both. Only a commit that is
-            # still the head of the branch has to pass.
+            # A newer push cancels the checks of this commit, and its own run releases both. Without such a run
+            # (still the head of the branch, or replaced by a [skip ci] commit) this commit has to pass.
             - name: "Decide whether to release"
               id: "gate"
               shell: "bash"
@@ -78,7 +79,8 @@ jobs:
                       exit 0
                   fi
                   head="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" --jq '.object.sha')"
-                  if [[ "${head}" != "${GITHUB_SHA}" ]]; then
+                  runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/semantic-release.yml/runs?head_sha=${head}" --jq '.total_count')"
+                  if [[ "${head}" != "${GITHUB_SHA}" && "${runs}" -gt 0 ]]; then
                       echo "::notice::${GITHUB_SHA} was replaced by ${head}, whose run does the release."
                       exit 0
                   fi
