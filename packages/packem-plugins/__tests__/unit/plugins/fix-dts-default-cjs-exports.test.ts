@@ -717,6 +717,43 @@ export = N;`;
             expect(mockWarn).not.toHaveBeenCalled();
         });
 
+        it.each([
+            [
+                "re-exported",
+                `export { M as default, h as helper, type S as Shape } from "./shared.cjs";`,
+                `import { M } from './shared.cjs';\n// @ts-ignore\nexport = M;\nexport { h as helper, type S as Shape } from './shared.cjs';`,
+            ],
+            [
+                "re-exported and imported",
+                `import { M } from "./shared.cjs";\nexport { M as default, h as helper } from "./shared.cjs";`,
+                `import { M } from "./shared.cjs";\n// @ts-ignore\nexport = M;\nexport { h as helper } from './shared.cjs';`,
+            ],
+            [
+                "imported",
+                `import { M as M$1, S } from "./shared.cjs";\ndeclare const own: S;\nexport { M$1 as default, own };`,
+                `import { M as M$1, S } from "./shared.cjs";\ndeclare const own: S;\n// @ts-ignore\nexport = M$1;\nexport { own };`,
+            ],
+            [
+                "imported, with type exports",
+                `import { M, S } from "./shared.cjs";\ndeclare const own: S;\nexport { M as default, type S as Shape, own };`,
+                `import { M, S } from "./shared.cjs";\ndeclare const own: S;\n// @ts-ignore\nexport = M;\nexport { type S as Shape, own };`,
+            ],
+        ])("keeps a default of another chunk next to named exports (%s)", (_, code, expected) => {
+            expect.assertions(2);
+
+            const chunkInfo: Partial<RenderedChunk> = {
+                exports: ["default", "named"],
+                fileName: "test.d.cts",
+                imports: ["shared.d.cts"],
+                isEntry: true,
+                type: "chunk",
+            };
+            const result = renderChunk(code, chunkInfo, {} as NormalizedOutputOptions, { chunks: {} });
+
+            expect(getCode(result)?.trim()).toBe(expected);
+            expect(mockWarn).not.toHaveBeenCalled();
+        });
+
         // eslint-disable-next-line no-secrets/no-secrets -- legitimate handler name in test description
         it("handleDefaultCJSExportAsDefault: existing import, no other exports in list", () => {
             expect.assertions(2);
