@@ -231,6 +231,14 @@ describe("script-style declaration entries", () => {
         expect(typeCheck({ "consumer.ts": "import css from './a.css';\nexport const text: string = css;" })).toStrictEqual([]);
     });
 
+    it("stay modules when they use `declare global`, which a script cannot", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "index.d.ts": "declare global { interface Window { added: 1 } }" });
+
+        expect(typeCheck({ "consumer.ts": "import './index';\nexport const added: 1 = window.added;" })).toStrictEqual([]);
+    });
+
     it("keep globals that use types of other files", async () => {
         expect.assertions(1);
 

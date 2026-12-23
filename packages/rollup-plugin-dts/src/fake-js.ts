@@ -461,15 +461,21 @@ const createFakeJsPlugin = (
         let scriptDeclarations = program.body.some((node) => isModuleStatement(node))
             ? []
             : program.body.flatMap((node) => declaredNames(node).map(([name]) => name));
-        const declaredModules = program.body.flatMap((node) => (node.type === "TSModuleDeclaration" && is.StringLiteral(node.id) ? [node.id.value] : []));
+        const augmentations = program.body.flatMap((node) =>
+            node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)) ? [node] : [],
+        );
         let scriptStatements: t.ProgramStatement[] | undefined;
         let isWrappedScript = false;
 
-        // Only a module can declare a relative one, so a file doing that is meant to be a module.
-        if (program.body.every((node) => !isModuleStatement(node)) && declaredModules.every((name) => !name.startsWith("."))) {
+        // `declare global` and a relative `declare module` are for modules only, so a file with one is meant to be a module.
+        const isScript =
+            program.body.every((node) => !isModuleStatement(node))
+            && augmentations.every((node) => node.kind !== "global" && !(is.StringLiteral(node.id) && node.id.value.startsWith(".")));
+
+        if (isScript) {
             if (!(await importsLocalTypes(this, program, id))) {
                 scriptStatements = structuredClone(program.body);
-            } else if (declaredModules.length === 0) {
+            } else if (augmentations.length === 0) {
                 // The types it imports are bundled with it, which takes a module. That can still declare globals.
                 program.body = [wrapInGlobal(program.body)];
                 scriptDeclarations = [];
