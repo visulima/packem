@@ -1,3 +1,26 @@
+## @visulima/packem-rollup [1.2.7](https://github.com/visulima/packem/compare/@visulima/packem-rollup@1.2.6...@visulima/packem-rollup@1.2.7) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** update dependencies and clear audit findings ([#515](https://github.com/visulima/packem/issues/515)) ([005c1d8](https://github.com/visulima/packem/commit/005c1d818e60d3e0c97586b8f4bea2b8a97141bb))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.6
+* **@visulima/rollup-plugin-dts:** upgraded to 2.1.4
+* **@rollup/plugin-commonjs:** 29.1.0 → 29.1.2
+* **@rollup/plugin-dynamic-import-vars:** 2.1.5 → 2.2.0
+* **@rollup/plugin-inject:** 5.0.5 → 5.1.0
+* **@rollup/plugin-replace:** 6.0.3 → 6.1.0
+* **@rollup/pluginutils:** 5.6.0 → 5.6.1
+* **@babel/core:** 8.1.5 → 8.1.9
+* **oxc-transform:** 0.157.0 → 0.163.0
+* **magic-string:** 1.4.5 → 1.5.2
+* **@visulima/fs:** 7.0.1 → 7.0.3
+* **@visulima/package:** 6.0.1 → 6.0.3
+* **@visulima/path:** 5.0.0 → 5.0.1
+
 ## @visulima/packem-rollup [1.2.6](https://github.com/visulima/packem/compare/@visulima/packem-rollup@1.2.5...@visulima/packem-rollup@1.2.6) (2026-12-08)
 
 ### Bug Fixes
