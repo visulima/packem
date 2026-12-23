@@ -1,12 +1,12 @@
 import type { FileCache } from "@visulima/packem-share";
 import type { BuildContext, BuildContextBuildAssetAndChunk, BuildContextBuildEntry } from "@visulima/packem-share/types";
-import { pruneStaleRollupCache } from "@visulima/packem-share/utils";
-import type { OutputOptions, RollupBuild, RollupCache, RollupOptions } from "rollup";
+import type { OutputOptions, RollupBuild, RollupOptions } from "rollup";
 
 import { getRolldownBuild } from "../rolldown/get-rolldown";
 import { getRolldownOptions } from "../rolldown/get-rolldown-options";
 import type { InternalBuildOptions } from "../types";
 import { collectBuildEntries } from "../utils/collect-build-entries";
+import { readRollupCache, writeRollupCache } from "../utils/rollup-cache";
 import { getRollupOptions } from "./get-build-options";
 import { getRollupBuild } from "./get-rollup";
 
@@ -69,7 +69,7 @@ const buildWithRollup = async (
     if (isLoadCache) {
         effectiveOptions = {
             ...rollupOptions,
-            cache: pruneStaleRollupCache(fileCache.get<RollupCache>(BUNDLE_CACHE_KEY, subDirectory)),
+            cache: readRollupCache(fileCache, BUNDLE_CACHE_KEY, subDirectory),
         };
 
         if (hasCachedDependencies) {
@@ -82,7 +82,7 @@ const buildWithRollup = async (
 
     try {
         if (isLoadCache) {
-            fileCache.set(BUNDLE_CACHE_KEY, buildResult.cache, subDirectory);
+            writeRollupCache(fileCache, BUNDLE_CACHE_KEY, buildResult.cache, subDirectory);
         }
 
         persistDependenciesCache(context, fileCache, subDirectory);

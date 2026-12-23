@@ -5,7 +5,7 @@ import { join } from "@visulima/path";
 import type { CachedModule, RollupCache } from "rollup";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import pruneStaleRollupCache from "../../../src/utils/prune-stale-rollup-cache";
+import pruneStaleRollupCache, { hashCacheDependencies } from "../../../src/utils/prune-stale-rollup-cache";
 
 const moduleWith = (id: string, resolvedIds: CachedModule["resolvedIds"] = {}): CachedModule => ({ id, resolvedIds }) as CachedModule;
 
@@ -87,5 +87,29 @@ describe("pruneStaleRollupCache", () => {
         expect.assertions(1);
 
         expect(pruneStaleRollupCache(undefined)).toBeUndefined();
+    });
+
+    it("should drop a module that was transformed with another version of a file it depends on", async () => {
+        expect.assertions(4);
+
+        const partial = join(temporaryDirectoryPath, "_tokens.scss");
+
+        await writeFile(partial, "$color: red;");
+
+        const stylesheet = { ...moduleWith(presentFile), transformDependencies: [partial] };
+        const cache = { modules: [stylesheet, moduleWith("\0virtual")] } as RollupCache;
+        const hashes = hashCacheDependencies(cache);
+
+        expect(pruneStaleRollupCache(cache, hashes)).toBe(cache);
+        // Without hashes nothing says that the module is up to date.
+        expect(pruneStaleRollupCache(cache)?.modules).toHaveLength(1);
+
+        await writeFile(partial, "$color: blue;");
+
+        expect(pruneStaleRollupCache(cache, hashes)?.modules).toHaveLength(1);
+
+        await rm(partial);
+
+        expect(pruneStaleRollupCache(cache, hashCacheDependencies(cache))?.modules).toHaveLength(1);
     });
 });
