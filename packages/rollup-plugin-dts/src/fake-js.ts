@@ -44,7 +44,7 @@ import {
 import { exportImplicitDeclarations, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
-import { appendInlinedScripts, isModuleStatement, loadReferencedScript, REFERENCE_PATH_RE } from "./reference-directives";
+import { appendInlinedScripts, clearPositions, isModuleStatement, loadReferencedScript, REFERENCE_PATH_RE, wrapInGlobal } from "./reference-directives";
 import { isRuntimeChunkImport, removeRuntimeImports } from "./rolldown-runtime";
 
 // input:
@@ -180,8 +180,10 @@ interface ModuleExports {
     namespaceExports: Map<string, string>;
     namespaces: NamespaceScopes;
     reExports: ReExportInfo[];
-    /** What a script-style module (no import or export) declares, to warn when it is an entry. */
+    /** What a script-style module (no import or export) declares. */
     scriptDeclarations: string[];
+    /** The statements of such a module as they were written, when they can be the output of an entry as they are. */
+    scriptStatements?: t.ProgramStatement[];
     typeOnlyLocals: Set<string>;
 }
 
@@ -456,9 +458,24 @@ const createFakeJsPlugin = (
             }),
         );
         // `declare global` and `declare module "…"` are kept, so only named declarations count.
-        const scriptDeclarations = program.body.some((node) => isModuleStatement(node))
+        let scriptDeclarations = program.body.some((node) => isModuleStatement(node))
             ? []
             : program.body.flatMap((node) => declaredNames(node).map(([name]) => name));
+        const declaredModules = program.body.flatMap((node) => (node.type === "TSModuleDeclaration" && is.StringLiteral(node.id) ? [node.id.value] : []));
+        let scriptStatements: t.ProgramStatement[] | undefined;
+        let isWrappedScript = false;
+
+        // Only a module can declare a relative one, so a file doing that is meant to be a module.
+        if (program.body.every((node) => !isModuleStatement(node)) && declaredModules.every((name) => !name.startsWith("."))) {
+            if (!(await importsLocalTypes(this, program, id))) {
+                scriptStatements = structuredClone(program.body);
+            } else if (declaredModules.length === 0) {
+                // The types it imports are bundled with it, which takes a module. That can still declare globals.
+                program.body = [wrapInGlobal(program.body)];
+                scriptDeclarations = [];
+                isWrappedScript = true;
+            }
+        }
 
         const meta = explicitExportsMeta(program);
 
@@ -470,7 +487,7 @@ const createFakeJsPlugin = (
         // `exportKind`/`importKind` to `value`) so renderChunk can later decide
         // which exports must be emitted as `export type`.
         fileCommentsMap.delete(id);
-        const fileFacts = { bareImports: bareImports.flat(), scriptDeclarations };
+        const fileFacts = { bareImports: bareImports.flat(), scriptDeclarations, scriptStatements };
 
         const moduleExports = await collectModuleExports(this, program.body, id, collectLookedUpNames(program), fileFacts);
 
@@ -877,7 +894,9 @@ const createFakeJsPlugin = (
             code: result.code,
             map: (result.map ?? null) as SourceMapInput | null,
             meta,
-            ...(hasAugmentation && { moduleSideEffects: true }),
+            // A script is kept for being an entry, which needs no side effects, and not for being imported.
+            ...(hasAugmentation && (!isWrappedScript || sideEffects) && { moduleSideEffects: true }),
+            ...(isWrappedScript && !sideEffects && { moduleSideEffects: false }),
         };
     }
 
@@ -985,12 +1004,16 @@ const createFakeJsPlugin = (
 
         resolvedExportsByModule ??= resolveAllModuleExports(moduleExportsMap);
 
-        const scriptDeclarations = chunk.isEntry && chunk.facadeModuleId ? moduleExportsMap.get(chunk.facadeModuleId)?.scriptDeclarations : undefined;
+        const entryId = chunk.isEntry && chunk.facadeModuleId ? chunk.facadeModuleId : undefined;
+        const entryFacts = entryId === undefined ? undefined : moduleExportsMap.get(entryId);
+        // A script that has its chunk to itself is written as it is: the bundler would drop or rename its globals.
+        const isAlone = (): boolean => Object.entries(chunk.modules).every(([id, { code: rendered }]) => id === entryId || !rendered);
+        const scriptStatements = entryFacts?.scriptStatements && isAlone() ? entryFacts.scriptStatements : undefined;
 
-        if (scriptDeclarations && scriptDeclarations.length > 0) {
+        if (entryFacts && !scriptStatements && entryFacts.scriptDeclarations.length > 0) {
             this.warn(
-                `${chunk.facadeModuleId!} has no import or export, so it declares globals that a bundled entry cannot carry. `
-                    + `These are missing from ${chunk.fileName}: ${scriptDeclarations.join(", ")}. `
+                `${chunk.facadeModuleId!} has no import or export, so it declares globals that this bundled entry cannot carry. `
+                    + `These are missing from ${chunk.fileName}: ${entryFacts.scriptDeclarations.join(", ")}. `
                     + "Export what should be public, or reference the file with `/// <reference path>` from a module entry.",
             );
         }
@@ -1188,6 +1211,13 @@ const createFakeJsPlugin = (
             })
             .filter((node) => !!node);
 
+        if (scriptStatements) {
+            // Copies, as the output is changed below and may be generated again.
+            program.body = scriptStatements.map((statement) => dropDirectives(structuredClone(statement)));
+
+            if (sourcemap) clearPositions(program.body);
+        }
+
         if (program.body.length === 0) {
             return { code: "export { };", map: null };
         }
@@ -1197,7 +1227,7 @@ const createFakeJsPlugin = (
         const hasModuleStatement = program.body.some((node) => isModuleStatement(node));
         const hasAugmentation = program.body.some((node) => node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)));
 
-        if (!hasModuleStatement && hasAugmentation) {
+        if (!hasModuleStatement && hasAugmentation && !scriptStatements) {
             program.body.push(exportNamedDeclaration([]));
         }
 
@@ -1229,7 +1259,8 @@ const createFakeJsPlugin = (
         // A script lands in a chunk the referencing chunks share, or in a file of its own (see `getScriptPlacements`).
         const placements = getScriptPlacements(meta.chunks);
 
-        for (const id of chunk.moduleIds) {
+        // The bundler lists no modules for an entry it found nothing to include from.
+        for (const id of scriptStatements && entryId !== undefined ? [entryId] : chunk.moduleIds) {
             const preserveComments = commentsMap.get(id);
 
             if (preserveComments) {
@@ -1476,7 +1507,7 @@ const createFakeJsPlugin = (
         // Module-scoped cache (keyed by import specifier, shared across all declarations of the
         // same module/importer) so `context.resolve` for `import("x").T` runs once per specifier.
         preserveImportTypeCache: Map<string, boolean>,
-        { aliasUses, declared, importedNames, imports, namespaces }: ModuleExports,
+        { aliasUses, declared, importedNames, namespaces }: ModuleExports,
     ): Promise<Dependency[]> {
         const dependencies = new Set<Dependency>();
         const seen = new Set<t.Node>();
@@ -1663,8 +1694,9 @@ const createFakeJsPlugin = (
             aliasUses.push({ alias, reference: node, site: { meaning: wanted, scopes: scopes.around() }, used });
 
             // An alias of another file's declaration may turn out to lack this meaning. Then the reference is to the
-            // file's own binding of that name, which has to be kept for it (see `resolveAliases`).
-            const isUndecided = wanted !== "any" && !used.meanings && !used.merged.has(wanted) && imports.get(alias.target[0])?.source !== undefined;
+            // file's own binding of that name, which has to be kept for it (see `resolveAliases`). For an external
+            // module that never turns out, and keeping the binding leaves either reading of the name possible.
+            const isUndecided = wanted !== "any" && !used.meanings && !used.merged.has(wanted);
 
             if (isUndecided && (declared.get(root.name)?.has(wanted) ?? importedNames.has(root.name))) addDependency(node, meaning, used);
         }
@@ -2251,6 +2283,21 @@ const resolveExportMeanings = (
     return undefined;
 };
 
+/** Whether a file has `import("x")` types of files that are bundled with it. */
+const importsLocalTypes = async (context: TransformPluginContext, program: t.Program, importer: string): Promise<boolean> => {
+    const sources = new Set<t.StringLiteral>();
+
+    walk(program, {
+        TSImportType({ source }) {
+            sources.add(source);
+        },
+    });
+
+    const targets = await Promise.all(Array.from(sources, async (source) => resolveExportSource(context, source, importer)));
+
+    return targets.some((target) => target !== undefined);
+};
+
 /** Names whose meaning may be asked for: bare `typeof X` operands, targets of namespace aliases, and exported locals. */
 const collectLookedUpNames = (program: t.Program): Set<string> => {
     const names = new Set<string>();
@@ -2281,7 +2328,7 @@ const collectModuleExports = async (
     nodes: t.ProgramStatement[],
     id: string,
     lookedUpNames: Set<string>,
-    fileFacts: Pick<ModuleExports, "bareImports" | "scriptDeclarations">,
+    fileFacts: Pick<ModuleExports, "bareImports" | "scriptDeclarations" | "scriptStatements">,
 ): Promise<ModuleExports> => {
     const info: ModuleExports = {
         ...fileFacts,
@@ -2953,6 +3000,13 @@ const overwriteNode = <T>(node: t.Node, newNode: T): T => {
     return node as T;
 };
 
+/** Removes the comments that are written for the chunk as a whole: reference directives and source map pragmas. */
+const dropDirectives = <T extends t.Node>(node: T): T => {
+    node.comments = node.comments?.filter((comment) => !REFERENCE_RE.test(comment.value) && !isSourceMapPragma(comment));
+
+    return node;
+};
+
 const inheritNodeComments = <T extends t.Node>(oldNode: t.Node, newNode: T): T => {
     newNode.comments ||= [];
 
@@ -2962,9 +3016,7 @@ const inheritNodeComments = <T extends t.Node>(oldNode: t.Node, newNode: T): T =
         newNode.comments.unshift(...pragmas);
     }
 
-    newNode.comments = newNode.comments.filter((comment) => !REFERENCE_RE.test(comment.value) && !isSourceMapPragma(comment));
-
-    return newNode;
+    return dropDirectives(newNode);
 };
 
 export default createFakeJsPlugin;

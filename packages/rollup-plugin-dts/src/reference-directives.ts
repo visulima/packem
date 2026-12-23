@@ -49,6 +49,32 @@ const containsImportType = (program: Program): boolean => {
     return found;
 };
 
+/** `declare global { … }` around statements that declare globals. `declare` is dropped, as the block is already ambient. */
+const wrapInGlobal = (statements: ProgramStatement[]): ProgramStatement => {
+    const [wrapper] = parse("declare global {}", { lang: "dts", sourceType: "module" }).program.body;
+
+    for (const statement of statements) {
+        if ("declare" in statement) statement.declare = false;
+    }
+
+    if (wrapper.type === "TSModuleDeclaration" && wrapper.body) {
+        wrapper.body.body = statements;
+    }
+
+    return wrapper;
+};
+
+/** Removes the positions of nodes that come from another file than the chunk, so the output map does not use them. */
+const clearPositions = (statements: ProgramStatement[]): void => {
+    for (const root of statements) {
+        walk(root, {
+            enter(node) {
+                Object.assign(node, { end: undefined, start: undefined });
+            },
+        });
+    }
+};
+
 export interface InlinableScript {
     /** Absolute path of the referenced file, the dedupe key. */
     file: string;
@@ -108,40 +134,12 @@ export const appendInlinedScripts = (program: Program, scripts: InlinableScript[
     const isModule = program.body.some((node) => isModuleStatement(node));
 
     // Clone: the parsed nodes are shared by every chunk and render that inlines the script.
-    const declarations = scripts.flatMap(({ statements }) =>
-        statements.map((statement) => {
-            const copy = structuredClone(statement);
+    const declarations = scripts.flatMap(({ statements }) => statements.map((statement) => structuredClone(statement)));
+    const appended = isModule ? [wrapInGlobal(declarations)] : declarations;
 
-            if (isModule && "declare" in copy) copy.declare = false;
-
-            return copy;
-        }),
-    );
-
-    let appended: ProgramStatement[] = declarations;
-
-    if (isModule) {
-        const [wrapper] = parse("declare global {}", { lang: "dts", sourceType: "module" }).program.body;
-
-        if (wrapper.type === "TSModuleDeclaration" && wrapper.body) {
-            wrapper.body.body = declarations;
-        }
-
-        appended = [wrapper];
-    }
-
-    // The clones carry positions of the referenced file, not of the chunk, so the output map must not use them.
-    if (sourcemap) {
-        for (const root of appended) {
-            walk(root, {
-                enter(node) {
-                    Object.assign(node, { end: undefined, start: undefined });
-                },
-            });
-        }
-    }
+    if (sourcemap) clearPositions(appended);
 
     program.body.push(...appended);
 };
 
-export { isModuleStatement, REFERENCE_PATH_RE };
+export { clearPositions, isModuleStatement, REFERENCE_PATH_RE, wrapInGlobal };

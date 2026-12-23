@@ -187,13 +187,83 @@ describe("type-only star re-exports of an external module", () => {
 });
 
 describe("script-style declaration entries", () => {
-    it("warns that the declarations of an entry without imports or exports are lost", async () => {
+    const GLOBALS = "/** The version. */\ndeclare const __VERSION__: string;\ninterface Glob { a: 1 }";
+    const USE = "export const version: string = __VERSION__;\nexport const glob: Glob = { a: 1 };";
+
+    it.each<[string, Record<string, string>]>([
+        ["a declaration file", { "index.d.ts": GLOBALS }],
+        ["a source file", { "index.ts": GLOBALS }],
+    ])("keep their globals (%s)", async (_, files) => {
+        expect.assertions(4);
+
+        const { code, typeCheck, warnings } = await build(files);
+
+        expect(typeCheck({ "consumer.ts": USE })).toStrictEqual([]);
+        expect(code).toContain("/** The version. */");
+        expect(code).not.toContain("export");
+        expect(warnings.filter((warning) => warning.includes("has no import or export"))).toStrictEqual([]);
+    });
+
+    it("keep their globals next to a module entry", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(
+            { "globals.d.ts": GLOBALS, "index.d.ts": "export interface Glob { mine: 1 }" },
+            { entries: ["globals.d.ts", "index.d.ts"] },
+        );
+
+        expect(typeCheck({ "consumer.ts": `import type { Glob as Mine } from './index';\nexport const mine: Mine = { mine: 1 };\n${USE}` })).toStrictEqual([]);
+    });
+
+    it("keep the modules they declare, which an added export would turn into augmentations", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "index.d.ts": `${GLOBALS}\ndeclare module '*.css' { const css: string; export default css; }` });
+
+        expect(typeCheck({ "consumer.ts": `import css from './a.css';\nexport const text: string = css;\n${USE}` })).toStrictEqual([]);
+    });
+
+    it("keep the modules they declare when they declare nothing else", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({ "index.d.ts": "declare module '*.css' { const css: string; export default css; }" });
+
+        expect(typeCheck({ "consumer.ts": "import css from './a.css';\nexport const text: string = css;" })).toStrictEqual([]);
+    });
+
+    it("keep globals that use types of other files", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": "interface Glob { a: import('./other').Glob }\ndeclare const glob: Glob;",
+            "other.d.ts": "export interface Glob { other: 1 }",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import './index';\nexport const g: Glob = { a: { other: 1 } };\nexport const o: 1 = glob.a.other;" })).toStrictEqual(
+            [],
+        );
+    });
+
+    it("write the same output when it is generated again, also with source maps", async () => {
         expect.assertions(2);
 
-        const { warnings } = await build({ "index.d.ts": "declare const __VERSION__: string;\ninterface Glob { a: 1 }" });
+        const { code, regenerate } = await build({ "index.d.ts": GLOBALS }, { plugin: { sourcemap: true } });
+        const { chunks } = await regenerate();
+
+        expect(code).toContain("interface Glob");
+        expect(chunks.join("\n")).toBe(code);
+    });
+
+    it("warn about globals that cannot be kept", async () => {
+        expect.assertions(2);
+
+        const { warnings } = await build({
+            "index.d.ts": "interface Glob { a: import('./other').Other }\ndeclare module '*.css' { const css: string; export default css; }",
+            "other.d.ts": "export interface Other { b: 1 }",
+        });
 
         expect(warnings).toContainEqual(expect.stringContaining("index.d.ts has no import or export"));
-        expect(warnings).toContainEqual(expect.stringContaining("__VERSION__, Glob"));
+        expect(warnings).toContainEqual(expect.stringContaining("missing from index.d.ts: Glob."));
     });
 
     it.each([

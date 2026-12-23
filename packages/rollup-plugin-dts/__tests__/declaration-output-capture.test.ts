@@ -481,6 +481,21 @@ describe("an alias of another file's declaration that lacks a meaning", () => {
         expect(typeCheck({ "consumer.ts": "import { O } from './index';\nexport const q: 7 = O.N.q;\nexport const p: 1 = O.N.p.l;" })).toStrictEqual([]);
     });
 
+    it("keeps the outer declaration when the alias is of an external module, whose declarations are not known", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build(
+            {
+                "f.d.ts": OUTER,
+                "index.d.ts": ["import * as L from 'external-package';", "import { Foo } from './f';", NAMESPACE].join("\n"),
+                "node_modules/external-package/index.d.ts": FILES["l.d.ts"],
+            },
+            { external: ["external-package"] },
+        );
+
+        expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+    });
+
     it("still serves the meaning it has", async () => {
         expect.assertions(1);
 
