@@ -1,3 +1,23 @@
+## @visulima/rollup-plugin-css [3.0.7](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-css@3.0.6...@visulima/rollup-plugin-css@3.0.7) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** update dependencies and clear audit findings ([#515](https://github.com/visulima/packem/issues/515)) ([005c1d8](https://github.com/visulima/packem/commit/005c1d818e60d3e0c97586b8f4bea2b8a97141bb))
+* **deps:** update tailwindcss monorepo to >=4.3.5 ([#512](https://github.com/visulima/packem/issues/512)) ([6c3f7a6](https://github.com/visulima/packem/commit/6c3f7a60131dc90ad6cb409869663d681e898f9b))
+
+### Performance Improvements
+
+* **rollup-plugin-css:** collect extracted stylesheets in linear time ([#524](https://github.com/visulima/packem/issues/524)) ([ed51a76](https://github.com/visulima/packem/commit/ed51a76312233b72f2c7d2539ac0e5a900a6f07f))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.6
+* **@rollup/pluginutils:** 5.6.0 → 5.6.1
+* **@visulima/fs:** 7.0.1 → 7.0.3
+* **@visulima/package:** 6.0.1 → 6.0.3
+* **@visulima/path:** 5.0.0 → 5.0.1
+
 ## @visulima/rollup-plugin-css [3.0.6](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-css@3.0.5...@visulima/rollup-plugin-css@3.0.6) (2026-12-08)
 
 ### Bug Fixes
