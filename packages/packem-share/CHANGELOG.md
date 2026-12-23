@@ -1,3 +1,17 @@
+## @visulima/packem-share [1.1.6](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.5...@visulima/packem-share@1.1.6) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** update dependencies and clear audit findings ([#515](https://github.com/visulima/packem/issues/515)) ([005c1d8](https://github.com/visulima/packem/commit/005c1d818e60d3e0c97586b8f4bea2b8a97141bb))
+
+
+### Dependencies
+
+* **@visulima/fs:** 7.0.1 → 7.0.3
+* **@visulima/package:** 6.0.1 → 6.0.3
+* **@visulima/path:** 5.0.0 → 5.0.1
+* **@visulima/tsconfig:** 3.2.40 → 4.0.2
+
 ## @visulima/packem-share [1.1.5](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.4...@visulima/packem-share@1.1.5) (2026-12-08)
 
 
