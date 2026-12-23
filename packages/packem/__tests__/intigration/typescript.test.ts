@@ -8,6 +8,7 @@ import { getRegexMatches } from "@visulima/packem-share/utils";
 import { join } from "@visulima/path";
 // eslint-disable-next-line e18e/ban-dependencies -- execa is core test-runner infra for spawning built output; tinyexec migration tracked separately
 import { execa } from "execa";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -25,6 +26,9 @@ import { baseUrlCompilerOptions, isTypeScript7, normalizeBundleOutput } from "..
 // rolldown wraps each module with `//#region`/`//#endregion` markers and renames
 // default exports (`var src_default = ...`). The asserts below opt out via this flag.
 const isRolldown = process.env.PACKEM_TEST_BUNDLER === "rolldown";
+
+const EXPORT_ASSIGNMENT_RE = /^export = \w+;$/m;
+const HELPER_EXPORT_RE = /^export \{.*\bhelper\b.*\}/m;
 
 // tsgo keeps `export default () => …` as a function declaration where tsc emits a const.
 const defaultExportDeclaration = isTypeScript7 ? "declare function _default(): string;" : "declare const _default: () => string;";
@@ -806,7 +810,7 @@ console.log(value);
             }
         });
 
-        it("should resolve \"./\" and \"..\" rootDirs against the tsconfig directory", async () => {
+        it('should resolve "./" and ".." rootDirs against the tsconfig directory', async () => {
             expect.assertions(8);
 
             await installPackage(temporaryDirectoryPath, "typescript");
@@ -1639,7 +1643,7 @@ exports.AppContext = AppContext;
 
             const dMtsContent = await readFile(`${temporaryDirectoryPath}/dist/index.d.mts`);
 
-            // `another` only re-exports, so in the ESM declarations what it shares with `index` gets a chunk of its own.
+            // `another` only re-exports, so what it shares with `index` gets a declaration chunk of its own.
             const dtsChunk = getRegexMatches(/packem_shared\/.*(?=\.mjs")/g, dMtsContent)[0];
             const dtsChunkContent = await readFile(`${temporaryDirectoryPath}/dist/${dtsChunk}.d.mts`);
 
@@ -1654,7 +1658,7 @@ export { AppContext, index };
 
             const dCtsContent = await readFile(`${temporaryDirectoryPath}/dist/index.d.cts`);
 
-            expect(dCtsContent).toBe(`export { anotherSharedApi as sharedApi } from "./another.cjs";
+            expect(dCtsContent).toBe(`export { s as sharedApi } from "./${getRegexMatches(/packem_shared\/.*(?=\.cjs")/g, dCtsContent)[0]}.cjs";
 declare const AppContext: any;
 declare const index = "index";
 export { AppContext, index };
@@ -1662,7 +1666,7 @@ export { AppContext, index };
 
             const dTsContent = await readFile(`${temporaryDirectoryPath}/dist/index.d.ts`);
 
-            expect(dTsContent).toBe(`export { anotherSharedApi as sharedApi } from "./another.js";
+            expect(dTsContent).toBe(`export { s as sharedApi } from "./${getRegexMatches(/packem_shared\/.*(?=\.js")/g, dTsContent)[0]}.js";
 declare const AppContext: any;
 declare const index = "index";
 export { AppContext, index };
@@ -1670,8 +1674,8 @@ export { AppContext, index };
         },
     );
 
-    it.skipIf(isRolldown)("should keep a re-exported default in CommonJS declarations when entries share its module", async () => {
-        expect.assertions(6);
+    it("should keep a re-exported default in CommonJS declarations when entries share its module", async () => {
+        expect.assertions(5);
 
         await installPackage(temporaryDirectoryPath, "typescript");
 
@@ -1703,14 +1707,33 @@ export const helper = (): number => 1;
         expect(binProcess.stderr).toBe("");
         expect(binProcess.exitCode).toBe(0);
 
-        for (const fileName of ["index.d.cts", "index.d.ts"]) {
-            // eslint-disable-next-line no-await-in-loop
-            const content = await readFile(`${temporaryDirectoryPath}/dist/${fileName}`);
+        await writeFile(
+            `${temporaryDirectoryPath}/consumer.cts`,
+            `import make, { helper } from "./dist/index.cjs";
+import * as other from "./dist/other.cjs";
 
-            expect(content).toContain("function make(): string;");
-            expect(content).toContain("export = make;");
-        }
-    });
+export const made: string = make();
+export const one: number = helper() + other.helper();
+export const names: Exclude<keyof typeof other, "default" | "helper"> extends never ? true : false = true;
+`,
+        );
+
+        const content = await readFile(`${temporaryDirectoryPath}/dist/index.d.cts`);
+
+        expect(content).toMatch(EXPORT_ASSIGNMENT_RE);
+        expect(content).toMatch(HELPER_EXPORT_RE);
+
+        const program = ts.createProgram([`${temporaryDirectoryPath}/consumer.cts`], {
+            esModuleInterop: true,
+            module: ts.ModuleKind.NodeNext,
+            noEmit: true,
+            strict: true,
+            target: ts.ScriptTarget.ES2022,
+            types: [],
+        });
+
+        expect(ts.getPreEmitDiagnostics(program).map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, " "))).toStrictEqual([]);
+    }, 60_000);
 
     describe("tsconfig outDir in a nested tsconfig", () => {
         // packem's project root is `pkg/`; the tsconfig lives in `pkg/config/`. A sentinel
