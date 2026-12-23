@@ -423,6 +423,25 @@ describe("`export * from` a file whose text another plugin supplies", () => {
         expect(code).not.toMatch(RE_HIDDEN_EXPORTED);
     });
 
+    it("bundles the file a resolver chose for the file that stars it", async () => {
+        expect.assertions(2);
+
+        const { code, warnings } = await build(
+            { "a.d.ts": IMPLICIT_A, "index.d.ts": "export * from './a';" },
+            {
+                plugins: [
+                    {
+                        name: "external-unless-from-index",
+                        resolveId: (source, importer) => (source.endsWith("a.d.ts") && importer?.startsWith("\0") ? { external: true, id: source } : null),
+                    },
+                ],
+            },
+        );
+
+        expect(code).toContain("declare const shown: 2;");
+        expect(warnings).toStrictEqual([]);
+    });
+
     it("finishes, without a view, when two files star each other", async () => {
         expect.assertions(2);
 

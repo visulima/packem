@@ -402,8 +402,12 @@ const createFakeJsPlugin = (
             emittedScriptFiles.clear();
         },
 
-        resolveId(source) {
-            return isExplicitViewId(source) ? { id: source } : undefined;
+        resolveId: {
+            handler(source, importer) {
+                // What a view re-exports was resolved for the file that stars it, and must not be decided anew.
+                return isExplicitViewId(source) || (importer !== undefined && explicitViewId(source) === importer) ? { id: source } : undefined;
+            },
+            order: "pre",
         },
 
         async transform(code: string, id: string) {
@@ -1705,7 +1709,7 @@ const createFakeJsPlugin = (
             // An alias of another file's declaration may turn out to lack this meaning. Then the reference is to the
             // file's own binding of that name, which has to be kept for it (see `resolveAliases`). For an external
             // module that never turns out, and keeping the binding leaves either reading of the name possible.
-            const isUndecided = wanted !== "any" && !used.meanings && !used.merged.has(wanted);
+            const isUndecided = wanted !== "any" && !used.meanings && !scopes.declaresMember(root.name, wanted);
 
             if (isUndecided && (declared.get(root.name)?.has(wanted) ?? importedNames.has(root.name))) addDependency(node, meaning, used);
         }

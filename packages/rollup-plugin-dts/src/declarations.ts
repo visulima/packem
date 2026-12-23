@@ -107,4 +107,4 @@ const wrapInExport = (declaration: t.ProgramStatement): t.ProgramStatement => {
 };
 
 export type { Meaning };
-export { declaredNames, getIdFromTSEntityName, idSegments, typeParametersOf, unwrapExport, wrapInExport };
+export { ALL_MEANINGS, declaredNames, getIdFromTSEntityName, idSegments, typeParametersOf, unwrapExport, wrapInExport };

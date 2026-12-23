@@ -1,6 +1,12 @@
+import { writeFileSync } from "node:fs";
+import path from "node:path";
+
+import type { RollupCache } from "rollup";
+import { rollup } from "rollup";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { build, removeProjects } from "./declaration-output-utils";
+import { dts } from "../src/index.js";
+import { build, createProject, removeProjects } from "./declaration-output-utils";
 
 afterAll(removeProjects);
 
@@ -470,6 +476,47 @@ describe("an alias of another file's declaration that lacks a meaning", () => {
         expect(separate.typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
     });
 
+    it.each([
+        ["another block of the namespace", "export declare namespace N { const Foo: 7 }\n", "N"],
+        ["an enclosing namespace", "", "O.N"],
+    ])("leaves it to a declaration of %s before a renamed one of the file", async (_, block, name) => {
+        expect.assertions(1);
+
+        const body = `${block}${NAMESPACE}`;
+        const { typeCheck } = await build({
+            ...FILES,
+            "index.d.ts": [
+                STAR,
+                "declare const Foo: 'mine';",
+                name === "N" ? body : `export declare namespace O { const Foo: 7; ${body.replace("export declare ", "")} }`,
+                "export { Foo as Mine };\nexport { Foo } from './other';",
+            ].join("\n"),
+            "other.d.ts": "export declare const Foo: 'other';",
+        });
+
+        expect(
+            typeCheck({
+                "consumer.ts": `import { ${name[0]}, Mine } from './index';\nexport const q: 7 = ${name}.q;\nexport const p: 1 = ${name}.p.l;\nexport const m: 'mine' = Mine;`,
+            }),
+        ).toStrictEqual([]);
+    });
+
+    it("keeps a type of another block next to an exported alias without one", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            "index.d.ts": [
+                "import * as L from './l';",
+                "export interface Foo { top: 1 }",
+                "export declare namespace N { export import Foo = L.Foo; }",
+                "export declare namespace N { export interface Foo { inner: 1 } export interface A { a: Foo } }",
+            ].join("\n"),
+            "l.d.ts": "export declare namespace Foo { const deep: 5 }",
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const a: N.A = { a: { inner: 1 } };" })).toStrictEqual([]);
+    });
+
     it("leaves it to a declaration of an enclosing namespace", async () => {
         expect.assertions(1);
 
@@ -494,6 +541,32 @@ describe("an alias of another file's declaration that lacks a meaning", () => {
         );
 
         expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+    });
+
+    it("gets back every meaning when a rebuild makes its target unknown", async () => {
+        expect.assertions(2);
+
+        const directory = createProject({ ...FILES, "index.d.ts": [STAR, OUTER, NAMESPACE].join("\n") });
+        let plugins = dts({ cwd: directory, dtsInput: true });
+        const generate = async (cache?: RollupCache) => {
+            const bundle = await rollup({ cache, external: ["external-package"], input: path.join(directory, "index.d.ts"), plugins });
+            const { output } = await bundle.generate({});
+
+            return { cache: bundle.cache, code: output[0].code };
+        };
+        const first = await generate();
+
+        writeFileSync(path.join(directory, "l.d.ts"), "export { Foo, val } from 'external-package';");
+
+        // The importer did not change, so the bundler does not transform it again.
+        const rebuilt = await generate(first.cache);
+
+        plugins = dts({ cwd: directory, dtsInput: true });
+
+        const clean = await generate();
+
+        expect(rebuilt.code).not.toBe(first.code);
+        expect(rebuilt.code).toBe(clean.code);
     });
 
     it("still serves the meaning it has", async () => {

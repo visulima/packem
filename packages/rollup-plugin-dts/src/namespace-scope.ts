@@ -10,7 +10,7 @@ import { b, bindingIdentifiers, nameOf, walk } from "yuku-ast";
 import type * as t from "yuku-parser";
 
 import type { Meaning } from "./declarations";
-import { declaredNames, idSegments, typeParametersOf, unwrapExport, wrapInExport } from "./declarations";
+import { ALL_MEANINGS, declaredNames, idSegments, typeParametersOf, unwrapExport, wrapInExport } from "./declarations";
 
 /** Names bound at one level, by a namespace or a type, with their meanings. */
 type Scope = Map<string, Set<Meaning>>;
@@ -21,8 +21,6 @@ interface Alias {
     chain: Scope[];
     /** What its target means, once that is known (see `narrowAliasMeanings`). */
     meanings?: Set<Meaning>;
-    /** What the declarations it merges with in its block mean. */
-    merged: Set<Meaning>;
     statement: t.TSImportEqualsDeclaration;
     /** The names of the entity it stands for, as written. */
     target: string[];
@@ -33,6 +31,8 @@ interface NamespaceScopes {
     aliases: Map<Scope, Map<string, Alias>>;
     /** The scopes around the inside of each namespace block or enum, those of the enclosing ones first. */
     blocks: Map<t.Node, Scope[]>;
+    /** What the declarations of each scope mean without its aliases, whose meanings can change between builds. */
+    declared: Map<Scope, Scope>;
     /** What the blocks of each top-level or nested namespace share, by its dotted path (`.A.B`). */
     members: Map<string, Scope>;
 }
@@ -46,7 +46,17 @@ const hasExportStatement = (block: t.TSModuleBlock): boolean =>
     block.body.some((statement) => statement.type === "TSExportAssignment" || (statement.type === "ExportNamedDeclaration" && !statement.declaration));
 
 const declareAlias = ({ aliases }: NamespaceScopes, scope: Scope, name: string, alias: Alias): void => {
+    declare(scope, name, ALL_MEANINGS);
     aliases.set(scope, (aliases.get(scope) ?? new Map<string, Alias>()).set(name, alias));
+};
+
+/** Declares a name that is not an alias. */
+const declareMember = ({ declared }: NamespaceScopes, scope: Scope, name: string, meanings: Meaning[]): void => {
+    const members = declared.get(scope) ?? new Map<string, Set<Meaning>>();
+
+    declared.set(scope, members);
+    declare(members, name, meanings);
+    declare(scope, name, meanings);
 };
 
 /** Declares what a block binds in its own scope, and in the shared one what the namespace's other blocks see. */
@@ -60,21 +70,21 @@ const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, scop
         // An `import =` is never exported implicitly, even where the other members are.
         const isShared = statement.type === "ExportNamedDeclaration" || (!isPrivateByDefault && declaration.type !== "TSImportEqualsDeclaration");
 
-        for (const [name, meanings] of declaredNames(statement)) {
-            declare(own, name, meanings);
-
-            if (isShared) declare(shared, name, meanings);
-        }
-
         if (declaration.type === "TSImportEqualsDeclaration" && declaration.moduleReference.type !== "TSExternalModuleReference") {
             const { name } = declaration.id;
-            const others = block.body.filter((other) => other !== statement).flatMap((other) => declaredNames(other));
-            const merged = new Set(others.flatMap(([other, meanings]) => (other === name ? meanings : [])));
-            const alias = { chain, merged, statement: declaration, target: idSegments(declaration.moduleReference) };
+            const alias = { chain, statement: declaration, target: idSegments(declaration.moduleReference) };
 
             declareAlias(scopes, own, name, alias);
 
             if (isShared) declareAlias(scopes, shared, name, alias);
+
+            continue;
+        }
+
+        for (const [name, meanings] of declaredNames(statement)) {
+            declareMember(scopes, own, name, meanings);
+
+            if (isShared) declareMember(scopes, shared, name, meanings);
         }
     }
 
@@ -123,16 +133,23 @@ const outwardTarget = (alias: Alias, scopes: NamespaceScopes, seen = new Set<Ali
  * meaning, and would hide an outer declaration of its name from a use it cannot serve.
  */
 const narrowAliasMeanings = (scopes: NamespaceScopes, meaningsOf: (target: string[]) => Set<Meaning> | undefined): void => {
-    for (const [scope, declared] of scopes.aliases) {
-        for (const [name, alias] of declared) {
-            const target = outwardTarget(alias, scopes);
-            const meanings = target && target.length > 1 ? meaningsOf(target) : undefined;
+    const setMeanings = (scope: Scope, name: string, alias: Alias, meanings?: Set<Meaning>): void => {
+        alias.meanings = meanings;
+        scope.set(name, new Set([...(meanings ?? ALL_MEANINGS), ...(scopes.declared.get(scope)?.get(name) ?? [])]));
+    };
+    const aliases = [...scopes.aliases].flatMap(([scope, declared]) =>
+        Array.from(declared, ([name, alias]) => {
+            return { alias, name, scope };
+        }),
+    );
 
-            if (!meanings) continue;
+    // The files the targets are in may have changed since the last build, while this one did not.
+    for (const { alias, name, scope } of aliases) setMeanings(scope, name, alias);
 
-            alias.meanings = meanings;
-            scope.set(name, new Set([...meanings, ...alias.merged]));
-        }
+    for (const { alias, name, scope } of aliases) {
+        const target = outwardTarget(alias, scopes);
+
+        if (target && target.length > 1) setMeanings(scope, name, alias, meaningsOf(target));
     }
 };
 
@@ -142,7 +159,7 @@ const narrowAliasMeanings = (scopes: NamespaceScopes, meaningsOf: (target: strin
  */
 const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScopes => {
     const byPath = new Map<string, Scope>();
-    const scopes: NamespaceScopes = { aliases: new Map(), blocks: new Map(), members: byPath };
+    const scopes: NamespaceScopes = { aliases: new Map(), blocks: new Map(), declared: new Map(), members: byPath };
 
     const sharedScope = (path: string): Scope => {
         let scope = byPath.get(path);
@@ -161,7 +178,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
             const members = sharedScope(`${parentPath}.${node.id.name}`);
 
             for (const { id } of node.body.members) {
-                if (id.type !== "TemplateLiteral") declare(members, nameOf(id), ["value"]);
+                if (id.type !== "TemplateLiteral") declareMember(scopes, members, nameOf(id), ["value"]);
             }
 
             scopes.blocks.set(node, [...outer, members]);
@@ -180,7 +197,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
 
             const scope = sharedScope(path);
 
-            if (index < segments.length - 1) declare(scope, segments[index + 1], ["namespace", "value"]);
+            if (index < segments.length - 1) declareMember(scopes, scope, segments[index + 1], ["namespace", "value"]);
 
             chain.push(scope);
         }
@@ -266,6 +283,8 @@ const createScopeTracker = (
     /** The scopes around the current node. */
     around: () => Scope[];
     declares: (name: string, meaning: Meaning | "any") => boolean;
+    /** Whether a namespace around the current node declares the name itself, and not only through an alias. */
+    declaresMember: (name: string, meaning: Meaning | "any") => boolean;
     enter: (node: t.Node, parent: t.Node | null | undefined) => void;
     isTypeParameter: (name: string) => boolean;
     leave: (node: t.Node) => void;
@@ -285,6 +304,12 @@ const createScopeTracker = (
         },
         around,
         declares: (name, meaning) => isDeclaredIn(around(), name, meaning),
+        declaresMember: (name, meaning) =>
+            isDeclaredIn(
+                around().flatMap((scope) => namespaceScopes.declared.get(scope) ?? []),
+                name,
+                meaning,
+            ),
         enter(node, parent) {
             for (const scope of namespaceScopes.blocks.get(node) ?? []) open(node, scope);
 
