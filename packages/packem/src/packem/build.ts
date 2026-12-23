@@ -17,6 +17,8 @@ import cloneReplaceOptions from "../utils/clone-replace-options";
 import isDeclarationOnlyName from "../utils/is-declaration-only";
 import resolveOutputDirectory from "../utils/resolve-output-directory";
 import brotliSize from "./utils/brotli-size";
+import type { FindBySuffix } from "./utils/create-suffix-lookup";
+import createSuffixLookup from "./utils/create-suffix-lookup";
 import groupByKeys from "./utils/group-by-keys";
 import gzipSize from "./utils/gzip-size";
 
@@ -115,7 +117,8 @@ const buildDeclarationTypesLine = (
     entry: SizeEntry,
     context: BuildContext<InternalBuildOptions>,
     rPath: (p: string) => string,
-    foundDtsEntries: string[],
+    foundDtsEntries: Set<string>,
+    findBySuffix: FindBySuffix<SizeEntry>,
 ): string => {
     const cjsJSExtension = getOutputExtension(context, "cjs");
     const esmJSExtension = getOutputExtension(context, "esm");
@@ -132,13 +135,13 @@ const buildDeclarationTypesLine = (
         dtsPath = entry.path.replace(new RegExp(String.raw`\.${esmJSExtension}$`), `.${esmDTSExtension}`);
     }
 
-    const foundDts = context.buildEntries.find((bEntry) => bEntry.path.endsWith(dtsPath));
+    const foundDts = findBySuffix(dtsPath);
 
     if (!foundDts) {
         return "";
     }
 
-    foundDtsEntries.push(foundDts.path);
+    foundDtsEntries.add(foundDts.path);
 
     let foundCompatibleDts: SizeEntry | undefined;
 
@@ -149,7 +152,7 @@ const buildDeclarationTypesLine = (
     if (!dtsPath.includes(".d.ts")) {
         dtsPath = dtsPath.replace(DTS_VARIANT_EXTENSION_REGEX, `.d.ts`);
 
-        foundCompatibleDts = context.buildEntries.find((bEntry) => bEntry.path.endsWith(dtsPath));
+        foundCompatibleDts = findBySuffix(dtsPath);
 
         if (!foundCompatibleDts) {
             return "";
@@ -157,7 +160,7 @@ const buildDeclarationTypesLine = (
     }
 
     if (foundCompatibleDts) {
-        foundDtsEntries.push(foundCompatibleDts.path);
+        foundDtsEntries.add(foundCompatibleDts.path);
     }
 
     if (type === "commonjs" && foundCompatibleDts) {
@@ -186,12 +189,18 @@ const buildDeclarationTypesLine = (
  * unchanged.
  * @internal
  */
-const buildEntryLine = (entry: SizeEntry, context: BuildContext<InternalBuildOptions>, rPath: (p: string) => string, foundDtsEntries: string[]): string => {
+const buildEntryLine = (
+    entry: SizeEntry,
+    context: BuildContext<InternalBuildOptions>,
+    rPath: (p: string) => string,
+    foundDtsEntries: Set<string>,
+    findBySuffix: FindBySuffix<SizeEntry>,
+): string => {
     let totalBytes = entry.size?.bytes ?? 0;
     let chunkBytes = 0;
 
     for (const chunk of entry.chunks ?? []) {
-        const bytes = context.buildEntries.find((bEntry) => bEntry.path.endsWith(chunk))?.size?.bytes ?? 0;
+        const bytes = findBySuffix(chunk)?.size?.bytes ?? 0;
 
         totalBytes += bytes;
         chunkBytes += bytes;
@@ -202,27 +211,7 @@ const buildEntryLine = (entry: SizeEntry, context: BuildContext<InternalBuildOpt
     line += entry.exports?.length ? `\n  exports: ${gray(entry.exports.join(", "))}` : "";
 
     if (entry.chunks?.length) {
-        line += `\n${entry.chunks
-            .map((p) => {
-                // The matched entry never carries a top-level `bytes`
-                // field (byte size lives under `.size.bytes`), so the
-                // original `chunk.bytes` access was always `undefined`
-                // and the size suffix was never emitted. Preserve that
-                // exact output while making the lookup type-safe.
-                const chunk = context.buildEntries.find((buildEntry) => buildEntry.path === p);
-                const matchedChunkBytes = (chunk as { bytes?: number } | undefined)?.bytes;
-
-                return gray(
-                    `  └─ ${rPath(p)}${bold(
-                        matchedChunkBytes
-                            ? ` (${formatBytes(matchedChunkBytes, {
-                                  decimals: 2,
-                              })})`
-                            : "",
-                    )}`,
-                );
-            })
-            .join("\n")}`;
+        line += `\n${entry.chunks.map((p) => gray(`  └─ ${rPath(p)}`)).join("\n")}`;
     }
 
     if (entry.dynamicImports && entry.dynamicImports.length > 0) {
@@ -251,7 +240,7 @@ const buildEntryLine = (entry: SizeEntry, context: BuildContext<InternalBuildOpt
     }
 
     if (context.options.declaration) {
-        line += buildDeclarationTypesLine(entry, context, rPath, foundDtsEntries);
+        line += buildDeclarationTypesLine(entry, context, rPath, foundDtsEntries, findBySuffix);
     }
 
     line += "\n\n";
@@ -264,14 +253,15 @@ const showSizeInformation = (logger: Logger, context: BuildContext<InternalBuild
 
     let isLoggedEntries = false;
 
-    const foundDtsEntries: string[] = [];
+    const foundDtsEntries = new Set<string>();
+    const findBySuffix = createSuffixLookup(context.buildEntries);
     const entries = context.buildEntries.filter((bEntry) => bEntry.type === "entry");
 
     if (entries.length > 0) {
         logger.raw("Entries:\n");
 
         for (const entry of entries) {
-            const line = buildEntryLine(entry, context, rPath, foundDtsEntries);
+            const line = buildEntryLine(entry, context, rPath, foundDtsEntries, findBySuffix);
 
             isLoggedEntries = true;
 
@@ -284,7 +274,7 @@ const showSizeInformation = (logger: Logger, context: BuildContext<InternalBuild
     if (assets.length > 0) {
         let line = "Assets:";
 
-        for (const asset of context.buildEntries.filter((bEntry) => bEntry.type === "asset" && !foundDtsEntries.includes(bEntry.path))) {
+        for (const asset of context.buildEntries.filter((bEntry) => bEntry.type === "asset" && !foundDtsEntries.has(bEntry.path))) {
             line += `${gray("\n  └─ ") + bold(rPath(asset.path))} (total size: ${cyan(
                 formatBytes(asset.size?.bytes ?? 0, {
                     decimals: 2,
