@@ -74,7 +74,7 @@ describe("source files shared by the programs of a build", () => {
         expect(new Set(sourceFiles("shared.ts")).size).toBe(2);
     });
 
-    it("should build when a package is installed twice", async () => {
+    it("should not take the stand-in for a second copy of a package from another program", async () => {
         expect.assertions(6);
 
         const manifest = JSON.stringify({ name: "pkg", types: "index.d.ts", version: "1.0.0" });
@@ -83,15 +83,21 @@ describe("source files shared by the programs of a build", () => {
             ["x", "y"].flatMap((parent) => [
                 write(`${parent}/node_modules/pkg/package.json`, manifest),
                 write(`${parent}/node_modules/pkg/index.d.ts`, "export interface Pkg { value: number }\n"),
+                write(`${parent}/index.ts`, `import type { Pkg } from "pkg";\nexport const ${parent} = (pkg: Pkg) => pkg.value;\n`),
             ]),
         );
-        await write("x/index.ts", 'import type { Pkg } from "pkg";\nexport const x = (pkg: Pkg) => pkg.value;\n');
-        await write("y/index.ts", 'import type { Pkg } from "pkg";\nexport const y = (pkg: Pkg) => pkg.value;\n');
         await write("one.ts", 'export { x } from "./x/index";\nexport { y } from "./y/index";\n');
-        await write("two.ts", 'export { y as second } from "./y/index";\nexport { x as first } from "./x/index";\n');
+        await write("two.ts", 'export { y } from "./y/index";\nexport { x } from "./x/index";\n');
 
-        expect(emit("one.ts")).toContain("./y/index");
-        expect(emit("two.ts")).toContain("./y/index");
-        expect(emit("y/index.ts")).toContain("(pkg: Pkg) => number");
+        emit("one.ts");
+        emit("two.ts");
+
+        // TypeScript keeps the copy it meets first and puts an object with `redirectInfo` in the place of the other.
+        const [first, second] = sourceFiles("y/node_modules/pkg/index.d.ts");
+
+        expect(first).toHaveProperty("redirectInfo");
+        expect(second).toBeDefined();
+        expect(second).not.toHaveProperty("redirectInfo");
+        expect(sourceFiles("x/node_modules/pkg/index.d.ts")[1]).toHaveProperty("redirectInfo");
     });
 });

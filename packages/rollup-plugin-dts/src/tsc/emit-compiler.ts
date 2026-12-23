@@ -40,6 +40,8 @@ const createReusingHost = (host: ts.CompilerHost, programs: ts.Program[]): ts.Co
                 const reusable = candidates.find(
                     (file) =>
                         file.text === text
+                        // A program gives a file the name it asked for, which can differ in case from the one it has.
+                        && file.fileName === fileName
                         && file.languageVersion === languageVersionOrOptions.languageVersion
                         && file.impliedNodeFormat === languageVersionOrOptions.impliedNodeFormat
                         // Stands for the same file of another copy of its package. TypeScript does not accept it from a host.
