@@ -10,7 +10,7 @@ type Meaning = "namespace" | "type" | "value";
 
 const ALL_MEANINGS: Meaning[] = ["namespace", "type", "value"];
 
-const unwrapExport = (node: t.ProgramStatement): t.Node => (node.type === "ExportNamedDeclaration" && node.declaration ? node.declaration : node);
+const unwrapExport = (node: t.Node): t.Node => (node.type === "ExportNamedDeclaration" && node.declaration ? node.declaration : node);
 
 /** `A.B.C` as `["A", "B", "C"]`; a string id (`declare module "x"`) is a single segment. */
 const idSegments = (id: t.Node): string[] => {
@@ -38,7 +38,7 @@ const isInstantiated = (node: t.TSModuleDeclaration): boolean =>
     });
 
 /** The names a statement declares, each with the declaration spaces it occupies. */
-const declaredNames = (statement: t.ProgramStatement): [string, Meaning[]][] => {
+const declaredNames = (statement: t.Node): [string, Meaning[]][] => {
     const node = unwrapExport(statement);
 
     switch (node.type) {

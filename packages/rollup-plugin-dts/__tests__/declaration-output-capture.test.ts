@@ -501,6 +501,27 @@ describe("an alias of another file's declaration that lacks a meaning", () => {
         ).toStrictEqual([]);
     });
 
+    it.each([
+        ["an import", "import * as L from './l';\nexport default L;", "import Ns from './d';", "Ns.Foo"],
+        ["a declaration", "export default interface Foo { l: 1 }", "import * as D from './d';", "D.default"],
+    ])("leaves it to a renamed declaration when the alias goes through a default export (%s)", async (_, target, statement, reference) => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            ...FILES,
+            "d.d.ts": target,
+            "index.d.ts": [
+                statement,
+                "declare const Foo: 7;",
+                NAMESPACE.replace("L.Foo", reference),
+                "export { Foo as Mine };\nexport { Foo } from './other';",
+            ].join("\n"),
+            "other.d.ts": "export declare const Foo: 'other';",
+        });
+
+        expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+    });
+
     it("keeps a type of another block next to an exported alias without one", async () => {
         expect.assertions(1);
 

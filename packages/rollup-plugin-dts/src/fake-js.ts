@@ -2212,13 +2212,20 @@ const collectBindings = async (
         return;
     }
 
-    const declaration = node.type === "ExportNamedDeclaration" ? node.declaration : node;
+    if (node.type === "ExportDefaultDeclaration" && node.declaration.type === "Identifier") {
+        info.exportLocals.set("default", node.declaration.name);
+
+        return;
+    }
+
+    const declaration = node.type === "ExportNamedDeclaration" || node.type === "ExportDefaultDeclaration" ? node.declaration : node;
 
     if (declaration) {
-        for (const [name, meanings] of declaredNames(node)) {
+        for (const [name, meanings] of declaredNames(declaration)) {
             info.declared.set(name, new Set([...(info.declared.get(name) ?? []), ...meanings]));
 
             if (node.type === "ExportNamedDeclaration") info.exportLocals.set(name, name);
+            else if (node.type === "ExportDefaultDeclaration") info.exportLocals.set("default", name);
         }
 
         return;
@@ -2316,6 +2323,9 @@ const collectLookedUpNames = (program: t.Program): Set<string> => {
     const names = new Set<string>();
 
     walk(program, {
+        ExportDefaultDeclaration({ declaration }) {
+            if (declaration.type === "Identifier") names.add(declaration.name);
+        },
         ExportNamedDeclaration({ source, specifiers }) {
             if (source) return;
 
