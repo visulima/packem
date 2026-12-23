@@ -9,8 +9,8 @@ import type { FilterPattern } from "@rollup/pluginutils";
 import { createFilter } from "@rollup/pluginutils";
 import type { Plugin } from "rollup";
 
-// eslint-disable-next-line import/no-namespace -- exposes the minifier as a namespace so consumers can reference both runtime fn & type
-import * as minify from "./lib/minify-html-literals.js";
+// eslint-disable-next-line import/no-namespace -- the options below reference the types of the minifier as a namespace
+import type * as minify from "./lib/minify-html-literals.js";
 
 /**
  * Plugin options.
@@ -54,9 +54,6 @@ export const minifyHTMLLiteralsPlugin = ({
 }: MinifyHTMLLiteralsOptions & {
     logger: Console;
 }): Plugin => {
-    // eslint-disable-next-line no-param-reassign
-    minifyHTMLLiterals ??= minify.minifyHTMLLiterals;
-
     const filter = createFilter(include, exclude);
 
     const minifyOptions = (options ?? {}) as minify.DefaultOptions;
@@ -74,6 +71,14 @@ export const minifyHTMLLiteralsPlugin = ({
 
             if (filter(id)) {
                 try {
+                    // Loaded on the first match: the HTML and CSS minifiers are slow to import.
+                    if (minifyHTMLLiterals === undefined) {
+                        const minifier = await import("./lib/minify-html-literals.js");
+
+                        // eslint-disable-next-line no-param-reassign
+                        minifyHTMLLiterals = minifier.minifyHTMLLiterals;
+                    }
+
                     const result = await minifyHTMLLiterals(code, {
                         ...minifyOptions,
                         fileName: id,

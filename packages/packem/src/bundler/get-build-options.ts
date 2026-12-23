@@ -501,7 +501,7 @@ export const createJsBuildOptions = async (context: BuildContext<InternalBuildOp
             context.options.rollup.license !== false
                 && context.options.rollup.license?.path
                 && typeof context.options.rollup.license.dependenciesTemplate === "function"
-                && licensePlugin({
+                && (await licensePlugin({
                     dtsMarker: context.options.rollup.license.dtsMarker ?? "TYPE_DEPENDENCIES",
                     licenseFilePath: context.options.rollup.license.path,
                     licenseTemplate: context.options.rollup.license.dependenciesTemplate,
@@ -509,7 +509,7 @@ export const createJsBuildOptions = async (context: BuildContext<InternalBuildOp
                     marker: context.options.rollup.license.dependenciesMarker ?? "DEPENDENCIES",
                     mode: "dependencies",
                     packageName: context.pkg.name,
-                }),
+                })),
 
             context.options.analyze
                 && context.options.rollup.visualizer !== false

@@ -1308,14 +1308,14 @@ export const getRollupDtsOptions = async (context: BuildContext<InternalBuildOpt
             context.options.rollup.license !== false
                 && context.options.rollup.license?.path
                 && typeof context.options.rollup.license.dtsTemplate === "function"
-                && licensePlugin({
+                && (await licensePlugin({
                     licenseFilePath: context.options.rollup.license.path,
                     licenseTemplate: context.options.rollup.license.dtsTemplate,
                     logger: getLogger(context),
                     marker: context.options.rollup.license.dtsMarker ?? "TYPE_DEPENDENCIES",
                     mode: "types",
                     packageName: context.pkg.name,
-                }),
+                })),
         ].filter(Boolean),
     };
 };

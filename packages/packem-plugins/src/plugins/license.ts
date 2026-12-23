@@ -8,7 +8,6 @@
 import { readFileSync, writeFileSync } from "@visulima/fs";
 import { replaceContentWithinMarker } from "@visulima/packem-share/utils";
 import type { Plugin } from "rollup";
-import rollupLicensePlugin from "rollup-plugin-license";
 
 const sortLicenses = (licenses: Set<string>): string[] => {
     const withParenthesis: string[] = [];
@@ -69,7 +68,7 @@ export interface LicenseOptions {
     path?: string;
 }
 
-export const licensePlugin = ({
+export const licensePlugin = async ({
     dtsMarker,
     licenseFilePath,
     licenseTemplate,
@@ -85,8 +84,11 @@ export const licensePlugin = ({
     marker: string;
     mode: "dependencies" | "types";
     packageName: string | undefined;
-}): Plugin =>
-    rollupLicensePlugin({
+}): Promise<Plugin> => {
+    // Loaded here because only builds with a license path need it.
+    const { default: rollupLicensePlugin } = await import("rollup-plugin-license");
+
+    return rollupLicensePlugin({
         thirdParty(dependencies) {
             const licenses = new Set<string>();
 
@@ -163,3 +165,4 @@ export const licensePlugin = ({
             }
         },
     });
+};
