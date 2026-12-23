@@ -36,6 +36,7 @@ jobs:
         if: "github.repository == 'visulima/packem'"
         runs-on: "ubuntu-latest"
         permissions:
+            actions: "read" # to see whether a newer commit has a release run
             contents: "write" # to be able to publish a GitHub release
             issues: "write" # to be able to comment on released issues
             pull-requests: "write" # to be able to comment on released pull requests
@@ -48,6 +49,8 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Wait for workflows to succeed"
+              id: "wait"
+              continue-on-error: true # the next step decides
               uses: "lewagon/wait-on-check-action@369769072fe522a3a8a85c03c96af1e5242a1994" # v1.9.1
               # The macOS legs and benches regularly queue for more than an hour behind the
               # organisation's shared runner limit.
@@ -60,7 +63,32 @@ jobs:
                   allowed-conclusions: "success,skipped,neutral" # all other checks must pass, being skipped or cancelled is not sufficient
                   ignore-checks: "lock-closed / lock-closed, Socket Security: Pull Request Alerts, Dependabot"
 
+            # A newer push cancels the checks of this commit, and its own run releases both. Without such a run
+            # (still the head of the branch, or replaced by a [skip ci] commit) this commit has to pass.
+            - name: "Decide whether to release"
+              id: "gate"
+              shell: "bash"
+              env:
+                  BRANCH: "${{ github.ref_name }}"
+                  GH_TOKEN: "${{ github.token }}"
+                  WAIT_OUTCOME: "${{ steps.wait.outcome }}"
+              run: |
+                  set -euo pipefail
+                  if [[ "${WAIT_OUTCOME}" == "success" ]]; then
+                      echo "release=true" >> "${GITHUB_OUTPUT}"
+                      exit 0
+                  fi
+                  head="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" --jq '.object.sha')"
+                  runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/semantic-release.yml/runs?head_sha=${head}" --jq '.total_count')"
+                  if [[ "${head}" != "${GITHUB_SHA}" && "${runs}" -gt 0 ]]; then
+                      echo "::notice::${GITHUB_SHA} was replaced by ${head}, whose run does the release."
+                      exit 0
+                  fi
+                  echo "::error::The checks of ${GITHUB_SHA} did not pass."
+                  exit 1
+
             - name: "Git checkout"
+              if: "steps.gate.outputs.release == 'true'"
               uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
               with:
                   fetch-depth: 0
@@ -73,6 +101,7 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
+              if: "steps.gate.outputs.release == 'true'"
               uses: "anolilab/workflows/step/setup@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   # Nothing restores an nx cache any more; vis's task cache is not kept between runs.
@@ -85,6 +114,7 @@ jobs:
                   run-signatures-audit: "false"
 
             - name: "Build Production"
+              if: "steps.gate.outputs.release == 'true'"
               run: "pnpm run build:prod:packages"
 
             # - name: "test and coverage"
@@ -100,7 +130,7 @@ jobs:
             #      codecov-token: "${{ secrets.CODECOV_TOKEN }}"
 
             - name: "Semantic Release"
-              if: "success()"
+              if: "steps.gate.outputs.release == 'true'"
               env:
                   GITHUB_TOKEN: "${{ secrets.SEMANTIC_RELEASE_GITHUB_TOKEN }}"
                   NPM_TOKEN: "${{ secrets.NPM_AUTH_TOKEN }}"
@@ -116,7 +146,7 @@ jobs:
             # lives at the root and drifts. Frozen-lockfile installs on the next push
             # then fail with ERR_PNPM_OUTDATED_LOCKFILE. Refresh here.
             - name: "Refresh pnpm-lock.yaml against released manifests"
-              if: "success()"
+              if: "steps.gate.outputs.release == 'true'"
               shell: "bash"
               # --no-frozen-lockfile is intentional here: this step exists precisely to
               # regenerate pnpm-lock.yaml after multi-semantic-release bumps versions.
@@ -128,7 +158,7 @@ jobs:
             # Checkout persists no credentials, so the token goes in as a per-command
             # auth header and never lands in .git/config.
             - name: "Commit refreshed lockfile"
-              if: "success()"
+              if: "steps.gate.outputs.release == 'true'"
               shell: "bash"
               env:
                   TOKEN: "${{ secrets.SEMANTIC_RELEASE_GITHUB_TOKEN }}"

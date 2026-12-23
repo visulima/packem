@@ -228,6 +228,8 @@ jobs:
         if: "always()"
         runs-on: "ubuntu-24.04"
         timeout-minutes: 5
+        permissions:
+            actions: "read" # to read the results of the other jobs
         steps:
             # If any jobs we depend on fail, we will fail since this is a required check
             # NOTE: A timeout is considered a failure
@@ -236,7 +238,22 @@ jobs:
               with:
                   egress-policy: "audit"
 
+            # Read the jobs instead of `needs.*.result`: when GitHub finds no runner for a matrix leg (macOS, out of
+            # capacity), that leg counts as cancelled and `needs` no longer reports the legs that failed.
             - name: "Check for failures"
-              if: "contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')"
+              shell: "bash"
+              env:
+                  GH_TOKEN: "${{ github.token }}"
               run: |
-                  echo "One of the dependent jobs have failed. You may need to re-run it." && exit 1
+                  set -euo pipefail
+                  failed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?filter=latest&per_page=100" --jq '
+                      .jobs[]
+                      | select(.name != "Check Test Run" and .name != "Test (typescript-7)")
+                      | select(.conclusion != "success" and .conclusion != "skipped")
+                      | "\(.name): \(.conclusion)"
+                  ')"
+                  if [[ -n "${failed}" ]]; then
+                      echo "These jobs did not pass. You may need to re-run them."
+                      echo "${failed}"
+                      exit 1
+                  fi
