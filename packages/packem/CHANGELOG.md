@@ -1,3 +1,36 @@
+## @visulima/packem [4.0.9](https://github.com/visulima/packem/compare/@visulima/packem@4.0.8...@visulima/packem@4.0.9) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** resolve the domutils audit findings ([#517](https://github.com/visulima/packem/issues/517)) ([f158393](https://github.com/visulima/packem/commit/f158393927454e7f68e29dba675904734a99fc03))
+* **deps:** update dependencies and clear audit findings ([#515](https://github.com/visulima/packem/issues/515)) ([005c1d8](https://github.com/visulima/packem/commit/005c1d818e60d3e0c97586b8f4bea2b8a97141bb))
+* **packem:** send declaration plugin messages to the build logger ([#508](https://github.com/visulima/packem/issues/508)) ([8731ce1](https://github.com/visulima/packem/commit/8731ce1ad09d6bd154173bd9d8d1672401601e8f))
+* **rollup-plugin-dts:** correct wrong and invalid declaration output ([#516](https://github.com/visulima/packem/issues/516)) ([c189e2b](https://github.com/visulima/packem/commit/c189e2bc04a18837368239cac18fb98905f50d4d))
+* **rollup-plugin-dts:** keep entries to their own declarations ([#509](https://github.com/visulima/packem/issues/509)) ([4a5535e](https://github.com/visulima/packem/commit/4a5535eeb740041539bd738ac431b166c6505239))
+
+### Performance Improvements
+
+* **packem:** look up packages and directories once per build when resolving ([#525](https://github.com/visulima/packem/issues/525)) ([c571e29](https://github.com/visulima/packem/commit/c571e29c6a96f56a4a875df0e8c17aba225b7e0d))
+* **packem:** speed up the size report of builds with many files ([#527](https://github.com/visulima/packem/issues/527)) ([19c1f97](https://github.com/visulima/packem/commit/19c1f9795b7bba634456fa3f5cfec6d621e3a567))
+* **packem:** start the CLI faster ([#526](https://github.com/visulima/packem/issues/526)) ([bbc7e02](https://github.com/visulima/packem/commit/bbc7e022604046e8a51e1827a746dfe426a17838))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.6
+* **@visulima/rollup-plugin-css:** upgraded to 3.0.7
+* **@visulima/rollup-plugin-dts:** upgraded to 2.1.4
+* **@visulima/packem-rollup:** upgraded to 1.2.7
+* **@rollup/pluginutils:** 5.6.0 → 5.6.1
+* **rollup-plugin-license:** 3.7.2 → 3.8.0
+* **@babel/core:** 8.1.5 → 8.1.9
+* **oxc-parser:** 0.157.0 → 0.163.0
+* **oxc-transform:** 0.157.0 → 0.163.0
+* **browserslist:** 4.29.6 → 4.30.0
+* **tinyexec:** 1.5.1 → 1.6.0
+* **magic-string:** 1.4.5 → 1.5.2
+* **@visulima/tsconfig:** 3.2.40 → 4.0.2
+
 ## @visulima/packem [4.0.8](https://github.com/visulima/packem/compare/@visulima/packem@4.0.7...@visulima/packem@4.0.8) (2026-12-08)
 
 ### Bug Fixes
