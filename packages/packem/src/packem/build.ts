@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { bold, cyan, gray, green } from "@visulima/colorize";
 import { walk } from "@visulima/fs";
@@ -17,6 +17,8 @@ import cloneReplaceOptions from "../utils/clone-replace-options";
 import isDeclarationOnlyName from "../utils/is-declaration-only";
 import resolveOutputDirectory from "../utils/resolve-output-directory";
 import brotliSize from "./utils/brotli-size";
+import type { FindBySuffix } from "./utils/create-suffix-lookup";
+import createSuffixLookup from "./utils/create-suffix-lookup";
 import groupByKeys from "./utils/group-by-keys";
 import gzipSize from "./utils/gzip-size";
 
@@ -115,7 +117,8 @@ const buildDeclarationTypesLine = (
     entry: SizeEntry,
     context: BuildContext<InternalBuildOptions>,
     rPath: (p: string) => string,
-    foundDtsEntries: string[],
+    foundDtsEntries: Set<string>,
+    findBySuffix: FindBySuffix<SizeEntry>,
 ): string => {
     const cjsJSExtension = getOutputExtension(context, "cjs");
     const esmJSExtension = getOutputExtension(context, "esm");
@@ -132,13 +135,13 @@ const buildDeclarationTypesLine = (
         dtsPath = entry.path.replace(new RegExp(String.raw`\.${esmJSExtension}$`), `.${esmDTSExtension}`);
     }
 
-    const foundDts = context.buildEntries.find((bEntry) => bEntry.path.endsWith(dtsPath));
+    const foundDts = findBySuffix(dtsPath);
 
     if (!foundDts) {
         return "";
     }
 
-    foundDtsEntries.push(foundDts.path);
+    foundDtsEntries.add(foundDts.path);
 
     let foundCompatibleDts: SizeEntry | undefined;
 
@@ -149,7 +152,7 @@ const buildDeclarationTypesLine = (
     if (!dtsPath.includes(".d.ts")) {
         dtsPath = dtsPath.replace(DTS_VARIANT_EXTENSION_REGEX, `.d.ts`);
 
-        foundCompatibleDts = context.buildEntries.find((bEntry) => bEntry.path.endsWith(dtsPath));
+        foundCompatibleDts = findBySuffix(dtsPath);
 
         if (!foundCompatibleDts) {
             return "";
@@ -157,7 +160,7 @@ const buildDeclarationTypesLine = (
     }
 
     if (foundCompatibleDts) {
-        foundDtsEntries.push(foundCompatibleDts.path);
+        foundDtsEntries.add(foundCompatibleDts.path);
     }
 
     if (type === "commonjs" && foundCompatibleDts) {
@@ -186,12 +189,18 @@ const buildDeclarationTypesLine = (
  * unchanged.
  * @internal
  */
-const buildEntryLine = (entry: SizeEntry, context: BuildContext<InternalBuildOptions>, rPath: (p: string) => string, foundDtsEntries: string[]): string => {
+const buildEntryLine = (
+    entry: SizeEntry,
+    context: BuildContext<InternalBuildOptions>,
+    rPath: (p: string) => string,
+    foundDtsEntries: Set<string>,
+    findBySuffix: FindBySuffix<SizeEntry>,
+): string => {
     let totalBytes = entry.size?.bytes ?? 0;
     let chunkBytes = 0;
 
     for (const chunk of entry.chunks ?? []) {
-        const bytes = context.buildEntries.find((bEntry) => bEntry.path.endsWith(chunk))?.size?.bytes ?? 0;
+        const bytes = findBySuffix(chunk)?.size?.bytes ?? 0;
 
         totalBytes += bytes;
         chunkBytes += bytes;
@@ -202,27 +211,7 @@ const buildEntryLine = (entry: SizeEntry, context: BuildContext<InternalBuildOpt
     line += entry.exports?.length ? `\n  exports: ${gray(entry.exports.join(", "))}` : "";
 
     if (entry.chunks?.length) {
-        line += `\n${entry.chunks
-            .map((p) => {
-                // The matched entry never carries a top-level `bytes`
-                // field (byte size lives under `.size.bytes`), so the
-                // original `chunk.bytes` access was always `undefined`
-                // and the size suffix was never emitted. Preserve that
-                // exact output while making the lookup type-safe.
-                const chunk = context.buildEntries.find((buildEntry) => buildEntry.path === p);
-                const matchedChunkBytes = (chunk as { bytes?: number } | undefined)?.bytes;
-
-                return gray(
-                    `  └─ ${rPath(p)}${bold(
-                        matchedChunkBytes
-                            ? ` (${formatBytes(matchedChunkBytes, {
-                                  decimals: 2,
-                              })})`
-                            : "",
-                    )}`,
-                );
-            })
-            .join("\n")}`;
+        line += `\n${entry.chunks.map((p) => gray(`  └─ ${rPath(p)}`)).join("\n")}`;
     }
 
     if (entry.dynamicImports && entry.dynamicImports.length > 0) {
@@ -251,7 +240,7 @@ const buildEntryLine = (entry: SizeEntry, context: BuildContext<InternalBuildOpt
     }
 
     if (context.options.declaration) {
-        line += buildDeclarationTypesLine(entry, context, rPath, foundDtsEntries);
+        line += buildDeclarationTypesLine(entry, context, rPath, foundDtsEntries, findBySuffix);
     }
 
     line += "\n\n";
@@ -264,14 +253,15 @@ const showSizeInformation = (logger: Logger, context: BuildContext<InternalBuild
 
     let isLoggedEntries = false;
 
-    const foundDtsEntries: string[] = [];
+    const foundDtsEntries = new Set<string>();
+    const findBySuffix = createSuffixLookup(context.buildEntries);
     const entries = context.buildEntries.filter((bEntry) => bEntry.type === "entry");
 
     if (entries.length > 0) {
         logger.raw("Entries:\n");
 
         for (const entry of entries) {
-            const line = buildEntryLine(entry, context, rPath, foundDtsEntries);
+            const line = buildEntryLine(entry, context, rPath, foundDtsEntries, findBySuffix);
 
             isLoggedEntries = true;
 
@@ -284,7 +274,7 @@ const showSizeInformation = (logger: Logger, context: BuildContext<InternalBuild
     if (assets.length > 0) {
         let line = "Assets:";
 
-        for (const asset of context.buildEntries.filter((bEntry) => bEntry.type === "asset" && !foundDtsEntries.includes(bEntry.path))) {
+        for (const asset of context.buildEntries.filter((bEntry) => bEntry.type === "asset" && !foundDtsEntries.has(bEntry.path))) {
             line += `${gray("\n  └─ ") + bold(rPath(asset.path))} (total size: ${cyan(
                 formatBytes(asset.size?.bytes ?? 0, {
                     decimals: 2,
@@ -870,9 +860,8 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
         return true;
     });
 
-    // Walk dist, then compute size metrics in parallel. The previous shape ran
-    // stat → brotli → gzip serially per file (brotli at quality 11 alone was
-    // the single largest non-rollup phase for small projects).
+    // Walk dist, then compute size metrics in parallel. Each file is read once and
+    // compressed in one call: a stream per file and format costs more than compressing.
     const distributionPath = resolveOutputDirectory(context.options.rootDir, context.options.outDir);
     const entryByOutputPath = new Map(context.buildEntries.map((bEntry) => [join(distributionPath, bEntry.path), bEntry]));
     const sizingTasks: Promise<void>[] = [];
@@ -903,17 +892,16 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
 
         sizingTasks.push(
             (async () => {
-                if (!capturedSize.bytes) {
-                    const awaitedStat = await stat(filePath);
+                const data = await readFile(filePath);
 
-                    capturedSize.bytes = awaitedStat.size;
+                // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an entry rendered from no code has 0 bytes here, but its file can have some
+                if (!capturedSize.bytes) {
+                    capturedSize.bytes = data.length;
                 }
 
                 // brotli/gzip never produce 0-byte output, so `??=` matches
-                // the prior falsy guard semantics. Run them in parallel —
-                // they each pipe the same file through zlib and don't share
-                // state.
-                const [brotli, gzip] = await Promise.all([capturedSize.brotli ?? brotliSize(filePath), capturedSize.gzip ?? gzipSize(filePath)]);
+                // the prior falsy guard semantics.
+                const [brotli, gzip] = await Promise.all([capturedSize.brotli ?? brotliSize(data), capturedSize.gzip ?? gzipSize(data)]);
 
                 capturedSize.brotli = brotli;
                 capturedSize.gzip = gzip;
