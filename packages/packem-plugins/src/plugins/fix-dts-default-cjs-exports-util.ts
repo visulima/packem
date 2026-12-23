@@ -160,6 +160,9 @@ interface CollectedDeclaration extends Span {
  * Represents a default export with its local name and span.
  */
 interface DefaultExport extends Span {
+    /** Whether the export statement takes the default from another module. */
+    isReexport: boolean;
+
     /** The local name of the default export. */
     local: string;
 }
@@ -226,11 +229,33 @@ const prepareDeclaration = (decls: Map<string, CollectedDeclaration>, decl: Decl
 };
 
 /**
+ * Exports a default that another module declares, such as a shared chunk. No namespace can be merged with it here, but
+ * TypeScript adds the named exports of a file to what its `export =` exports. It reports the two next to each other in
+ * the declaration file only, which the comment suppresses.
+ * @param code The code, in which the default has a local name.
+ * @param parsedExports Parsed export information.
+ * @param parsedExports.defaultExport The mlly ESMExport object for the default export.
+ * @param parsedExports.exports A list of other named exports.
+ * @returns A function that writes the export of the default under the given local name.
+ */
+const createImportedDefaultExport =
+    (code: string, { defaultExport, exports: exportList }: ParsedExports) =>
+    (local: string): string => {
+        const source = defaultExport.specifier === undefined ? "" : ` from '${defaultExport.specifier}'`;
+
+        return code.replace(
+            defaultExport.code.replace(TRAILING_SEMI_RE, ""),
+            () => `// @ts-ignore\nexport = ${local};\nexport { ${exportList.join(", ")} }${source}`,
+        );
+    };
+
+/**
  * Creates a CJS-compatible namespace for a default export, moving other declarations inside it.
  * @param code The original code of the chunk.
  * @param transformedCode The preamble code (e.g., import statements, initial export statements).
  * @param info Information about the file.
  * @param options Plugin options.
+ * @param exportImportedDefault Writes the code for a default that is imported, given its local name.
  * @returns The transformed code with the CJS namespace.
  */
 const createCjsNamespace = (
@@ -238,6 +263,7 @@ const createCjsNamespace = (
     transformedCode: string,
     info: CodeInfo,
     options: Options,
+    exportImportedDefault?: (local: string) => string,
     // eslint-disable-next-line sonarjs/cognitive-complexity
 ): string => {
     const parsed = parseSync(info.fileName, code, {
@@ -256,6 +282,7 @@ const createCjsNamespace = (
 
     const declarations = new Map<string, CollectedDeclaration>();
     const exportsMap = new Map<string, Export>();
+    const importedNames = new Set<string>();
     const { program } = parsed;
 
     for (const node of program.body) {
@@ -264,7 +291,7 @@ const createCjsNamespace = (
                 if (exp.exported.type === "Identifier") {
                     if (exp.exported.name === "default") {
                         if (exp.local.type === "Identifier") {
-                            defaultExport = { end: exp.end, local: exp.local.name, start: exp.start };
+                            defaultExport = { end: exp.end, isReexport: node.source !== null, local: exp.local.name, start: exp.start };
                         }
                     } else {
                         exportsMap.set(exp.exported.name, { type: exp.exportKind === "type" });
@@ -274,7 +301,9 @@ const createCjsNamespace = (
         } else if (node.type === "ImportDeclaration") {
             // Imports should remain top-level and are not part of the namespace content.
             // Do not add them to the declarations map.
-            // Skip to the next node
+            for (const { local } of node.specifiers) {
+                importedNames.add(local.name);
+            }
         } else {
             // eslint-disable-next-line default-case
             switch (node.type) {
@@ -337,6 +366,10 @@ const createCjsNamespace = (
     }
 
     const defaultLocalExport = declarations.get(defaultExport.local);
+
+    if (!defaultLocalExport && exportImportedDefault && (defaultExport.isReexport || importedNames.has(defaultExport.local))) {
+        return exportImportedDefault(defaultExport.local);
+    }
 
     if (!defaultLocalExport) {
         options.warn?.(`Cannot infer default export from the file: ${info.fileName}. Declaration for '${defaultExport.local}' not found.`);
@@ -478,6 +511,7 @@ const handleDefaultNamedCJSExport = (
                 preambleForNamespace,
                 info,
                 options,
+                createImportedDefaultExport(code, parsedExports),
             );
         }
 
@@ -520,6 +554,7 @@ const handleDefaultNamedCJSExport = (
             namespacePreamble,
             info,
             options,
+            createImportedDefaultExport(modifiedCode, parsedExports),
         );
     }
 
@@ -535,19 +570,12 @@ const handleDefaultNamedCJSExport = (
  * @param code The original code.
  * @param info Information about the file.
  * @param parsedExports Parsed export information (includes defaultAlias, defaultExport, and other exports).
- * @param parsedExports.defaultAlias The alias for the default export.
- * @param parsedExports.defaultExport The mlly ESMExport object for the default export.
- * @param parsedExports.exports A list of other named exports.
  * @param options Plugin options.
  * @returns The transformed code string, or undefined if transformation is not applicable or fails.
  */
 
-const handleNoSpecifierDefaultCJSExport = (
-    code: string,
-    info: CodeInfo,
-    { defaultAlias, defaultExport, exports: exportList }: ParsedExports,
-    options: Options,
-): string | undefined => {
+const handleNoSpecifierDefaultCJSExport = (code: string, info: CodeInfo, parsedExports: ParsedExports, options: Options): string | undefined => {
+    const { defaultAlias, defaultExport, exports: exportList } = parsedExports;
     const typeExports = exportList.filter((exp) => TYPE_PREFIX_RE.test(exp));
     const valueExports = exportList.filter((exp) => !TYPE_PREFIX_RE.test(exp));
 
@@ -569,7 +597,7 @@ const handleNoSpecifierDefaultCJSExport = (
             preamble += `export { ${valueExports.join(", ")} };\n`;
         }
 
-        return createCjsNamespace(code, preamble.trim(), info, options);
+        return createCjsNamespace(code, preamble.trim(), info, options, createImportedDefaultExport(code, parsedExports));
     }
 
     // Case 2: Default + Value exports (no type exports)
@@ -582,7 +610,7 @@ const handleNoSpecifierDefaultCJSExport = (
 
         preamble += `export { ${valueExports.join(", ")} };\n`;
 
-        return createCjsNamespace(code, preamble.trim(), info, options);
+        return createCjsNamespace(code, preamble.trim(), info, options, createImportedDefaultExport(code, parsedExports));
     }
 
     // Case 3: Only default export (no other type/value exports)

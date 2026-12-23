@@ -107,7 +107,7 @@ describe(validateEngines, () => {
 
         const context = createMockContext({
             engines: {
-                node: "^20.0.0 || ^21.0.0 || ^22.0.0 || ^24.0.0 || ^25.0.0", // This should satisfy Node.js 20.x+
+                node: `^18.0.0 || ^20.0.0 || ^${process.versions.node}`, // The last one is the running version
             },
             name: "test-package",
         });

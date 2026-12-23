@@ -1,10 +1,11 @@
-import type { StdioOptions } from "node:child_process";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
-import { createRequire } from "node:module";
+import nodeModule, { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
+import url from "node:url";
 import { styleText } from "node:util";
 
 import type { TsConfigJson } from "@visulima/tsconfig";
@@ -15,8 +16,12 @@ import type { Logger } from "./options";
 
 const debug = createDebug("rollup-plugin-dts:tsgo");
 
+// TypeScript 7.1 takes the Node builtins as an argument. 7.0 and `@typescript/native-preview`
+// declare no parameter, so passing them is harmless there.
+type GetExePath = (modules: { fs: typeof fs; module: typeof nodeModule; path: typeof path; url: typeof url }) => string;
+
 interface GetExePathModule {
-    default?: () => string;
+    default?: GetExePath;
 }
 
 // Resolving the binary shells out to the package's `getExePath`, so memoize it per process.
@@ -64,31 +69,34 @@ export const isTS70Installed = (): boolean => {
     }
 };
 
-export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<void> => {
-    await new Promise<void>((resolve, reject) => {
+/** Resolves with what the process wrote to each piped stream, or `undefined` when it wrote nothing. */
+export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<{ stderr: string; stdout: string } | undefined> =>
+    await new Promise((resolve, reject) => {
         const child = spawn(...args);
 
         // Capture stdout and stderr when they aren't inherited so a non-zero exit can surface the
         // cause. tsgo prints type diagnostics on stdout, so both streams are needed. stdout must be
         // drained even when unused, or a piped child can block on a full pipe.
-        let output = "";
+        let stdout = "";
+        let stderr = "";
 
-        child.stdout?.on("data", (chunk: Buffer | string) => {
-            output += chunk.toString();
+        // Decode as a stream: a chunk can end in the middle of a multi-byte character.
+        child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
+            stdout += chunk;
         });
-        child.stderr?.on("data", (chunk: Buffer | string) => {
-            output += chunk.toString();
+        child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+            stderr += chunk;
         });
 
         child.on("close", (code, signal) => {
             if (code === 0) {
-                resolve();
+                resolve(stdout || stderr ? { stderr, stdout } : undefined);
 
                 return;
             }
 
             const reason = code === null ? `was terminated by signal ${String(signal)}` : `exited with code ${String(code)}`;
-            const details = `tsgo ${reason}${output.trim() ? `\n${output.trim()}` : ""}`;
+            const details = [`tsgo ${reason}`, stdout.trim(), stderr.trim()].filter(Boolean).join("\n");
 
             reject(new Error(details));
         });
@@ -96,7 +104,6 @@ export const spawnAsync = async (...args: Parameters<typeof spawn>): Promise<voi
             reject(error);
         });
     });
-};
 
 export const getTsgoPathFromNodeModules = (logger: Logger = console): string => {
     if (tsgoPathCache) {
@@ -114,15 +121,15 @@ export const getTsgoPathFromNodeModules = (logger: Logger = console): string => 
 
     logger.info(`Emit types with ${styleText("underline", `${packageName}@${version}`)}`);
 
-    const loadedModule = projectRequire.require(path.join(pkgDirectory, "lib", "getExePath.js")) as (() => string) | GetExePathModule;
+    const loadedModule = projectRequire.require(path.join(pkgDirectory, "lib", "getExePath.js")) as GetExePath | GetExePathModule;
     // Handle both CJS and ESM interop (ESM default exports become `mod.default` via CJS require)
-    const getExePath: (() => string) | undefined = typeof loadedModule === "function" ? loadedModule : loadedModule.default;
+    const getExePath: GetExePath | undefined = typeof loadedModule === "function" ? loadedModule : loadedModule.default;
 
     if (!getExePath) {
         throw new Error(`Failed to resolve getExePath from ${packageName}`);
     }
 
-    tsgoPathCache = getExePath();
+    tsgoPathCache = getExePath({ fs, module: nodeModule, path, url });
 
     return tsgoPathCache;
 };
@@ -219,12 +226,19 @@ export const runTsgo = async (
 
     debug("[tsgo] args %o", args);
 
-    // With `check`, stdio is piped so the diagnostics tsgo prints can be folded into the build
-    // error. Without it, stdio stays inherited, as before.
-    const stdio: StdioOptions = check ? ["ignore", "pipe", "pipe"] : "inherit";
-
     try {
-        await spawnAsync(tsgo, args, { stdio });
+        // Piped so the diagnostics tsgo prints end up in the build error. Config and syntax errors
+        // are reported even with `--noCheck`.
+        const output = await spawnAsync(tsgo, args, { stdio: ["ignore", "pipe", "pipe"] });
+
+        // What a successful run prints (`listFiles`, `traceResolution`, …) still belongs on the terminal.
+        if (output?.stdout) {
+            process.stdout.write(output.stdout);
+        }
+
+        if (output?.stderr) {
+            process.stderr.write(output.stderr);
+        }
     } catch (error) {
         // the caller never receives the directory on failure, so nothing else would remove it
         await rm(tsgoDist, { force: true, recursive: true }).catch(() => {});

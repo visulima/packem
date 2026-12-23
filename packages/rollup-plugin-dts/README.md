@@ -36,6 +36,8 @@ export default {
 
 Declaration entries are emitted as chunks by this plugin, so rollup does not reserve their names before it names the shared chunks. With a `chunkFileNames` template that has no `[hash]` (for example `"[name].js"`), a shared chunk could therefore take an entry's name — entries `index` and `index2` that both re-export a module rollup also names `index2` would turn the `index2` entry into `index22.d.ts`. The plugin avoids this: a shared chunk whose name equals an entry's name is written as `<name>-shared.d.ts` (`index2-shared.d.ts`), and the entry keeps its own file name. Templates with `[hash]` (the default) never collide and are left alone. In `dtsInput` mode the entries are real rollup entries and keep their names regardless of the template.
 
+An entry that only re-exports from a module that another entry uses too gets those declarations from a shared chunk. Left to its default, rollup would merge the two, and one entry's declarations would export the other entry's names, so the plugin keeps declaration entries in chunks of their own. Declaration-only builds (`emitDtsOnly` or `dtsInput`) set `output.experimentalMinChunkSize` to `0` for this, unless you set it yourself; builds that also emit JavaScript keep the chunking of their JavaScript. A default that several entries share is then declared in a shared chunk: a tool that rewrites the default exports of CommonJS declarations to `export =` has to handle one that is imported.
+
 ## Options
 
 Configuration options for the plugin.
@@ -249,12 +251,7 @@ with the same object still shares. The caches keep a bounded number of programs
 together and drop the least recently used one beyond that, so alternating among
 more configurations only costs a rebuild.
 
-The `invalidateContextFile` API can be used to clear invalidated files from the context:
-
-```ts
-import { globalContext, invalidateContextFile } from "@visulima/rollup-plugin-dts/tsc";
-invalidateContextFile(globalContext, "src/foo.ts");
-```
+In watch mode, a changed file is dropped from these caches automatically.
 
 #### `emitJs`
 

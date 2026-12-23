@@ -1105,6 +1105,7 @@ const createDtsPlugin = async (context: BuildContext<InternalBuildOptions>, dtsR
         // the spread below takes precedence.
         banner: dtsBanner,
         footer: dtsFooter,
+        logger: context.logger,
         ...userDtsOptions,
         compilerOptions: {
             ...userDtsOptions.compilerOptions,

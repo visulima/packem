@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { createFilter } from "@rollup/pluginutils";
 import { createDebug } from "obug";
 import { isolatedDeclarationSync, transformSync } from "oxc-transform";
-import type { ExistingRawSourceMap, Plugin, SourceMapInput } from "rollup";
+import type { ExistingRawSourceMap, Plugin, PluginContext, SourceMapInput } from "rollup";
 import { is } from "yuku-ast";
 import type { TSPropertySignature } from "yuku-parser";
 import { parse } from "yuku-parser";
@@ -123,6 +123,7 @@ export const createGeneratePlugin = (
     // Chunk names of the declaration entries this plugin emits, shared with the fake-js plugin so a
     // shared chunk never takes an entry's file name.
     entryChunkNames: Set<string> = new Set<string>(),
+    entriesWithJavaScript: Set<string> = new Set<string>(),
 ): Plugin => {
     const filter = include || exclude ? createFilter(include, exclude) : null;
 
@@ -155,6 +156,10 @@ export const createGeneratePlugin = (
      * ])
      */
     const inputAliasMap = new Map<string, string>();
+
+    // The resolved input ids of each build. One plugin instance can serve several builds, so they are kept per build,
+    // identified by its `getModuleInfo` function, which rollup creates once per build.
+    const inputIdsByBuild = new WeakMap<PluginContext["getModuleInfo"], Set<string>>();
 
     // Rewrites inferred origin-package specifiers back to the dependency the source
     // imports (sxzz/rolldown-plugin-dts#227). Created once so its resolution/parse
@@ -278,6 +283,10 @@ export const createGeneratePlugin = (
                 ? options.input.map((id) => [undefined, id])
                 : Object.entries(options.input).map(([name, id]) => [name, id]);
 
+            const inputIds = new Set<string>();
+
+            inputIdsByBuild.set(this.getModuleInfo, inputIds);
+
             for (const [explicitName, id] of inputEntries) {
                 debug("resolving input %s (alias %s)", id, explicitName ?? "<derived>");
                 let resolved = await this.resolve(id);
@@ -291,6 +300,7 @@ export const createGeneratePlugin = (
 
                 debug("resolved input %s -> %s (%s)", id, resolvedId, name);
                 inputAliasMap.set(resolvedId, name);
+                inputIds.add(resolvedId);
             }
         },
 
@@ -522,6 +532,11 @@ export { __json_default_export as default }`;
 
                     return nameTemplate;
                 },
+                // An entry that only re-exports renders no code of its own, and rollup by default merges such an empty
+                // chunk into the chunk of the module it re-exports. That chunk then has to export the names of every
+                // entry merged into it, so one entry's declarations would expose another's. In a build that also emits
+                // JavaScript this would change its code splitting too, so there the entries are marked instead (see fake-js.ts).
+                ...(emitDtsOnly && { experimentalMinChunkSize: options.experimentalMinChunkSize ?? 0 }),
             };
         },
 
@@ -618,7 +633,10 @@ export { __json_default_export as default }`;
                     // `entry` only *filters* rollup's detected entry points — it never
                     // promotes a non-entry module to an entry (a broad glob like `**`
                     // must not turn internal/transitive modules into emitted chunks).
-                    const isRollupIsEntry = !!this.getModuleInfo(id)?.isEntry;
+                    // Rollup marks a module as an entry only once its entry resolution returns, which can be after the
+                    // module was already transformed as a dependency of another one, so the inputs count as entries too.
+                    // Rolldown resolves every entry before it loads a module, so `isEntry` alone is right there.
+                    const isRollupIsEntry = !!inputIdsByBuild.get(this.getModuleInfo)?.has(id) || !!this.getModuleInfo(id)?.isEntry;
                     const isEntry = entryMatcher ? isRollupIsEntry && entryMatcher(path.relative(cwd, id)) : isRollupIsEntry;
                     const dtsId = filenameToDts(id, languageContext);
 
@@ -627,6 +645,8 @@ export { __json_default_export as default }`;
 
                     if (isEntry) {
                         entryIds.add(id);
+
+                        if (!emitDtsOnly) entriesWithJavaScript.add(dtsId);
 
                         const name = inputAliasMap.get(id);
 
@@ -641,6 +661,7 @@ export { __json_default_export as default }`;
                         });
                     } else {
                         entryIds.delete(id);
+                        entriesWithJavaScript.delete(dtsId);
                     }
                 }
 
