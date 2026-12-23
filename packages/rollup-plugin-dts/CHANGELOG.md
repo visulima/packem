@@ -1,3 +1,25 @@
+## @visulima/rollup-plugin-dts [2.1.4](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.3...@visulima/rollup-plugin-dts@2.1.4) (2026-12-23)
+
+### Bug Fixes
+
+* **packem:** send declaration plugin messages to the build logger ([#508](https://github.com/visulima/packem/issues/508)) ([8731ce1](https://github.com/visulima/packem/commit/8731ce1ad09d6bd154173bd9d8d1672401601e8f))
+* **rollup-plugin-dts:** correct wrong and invalid declaration output ([#516](https://github.com/visulima/packem/issues/516)) ([c189e2b](https://github.com/visulima/packem/commit/c189e2bc04a18837368239cac18fb98905f50d4d))
+* **rollup-plugin-dts:** keep entries to their own declarations ([#509](https://github.com/visulima/packem/issues/509)) ([4a5535e](https://github.com/visulima/packem/commit/4a5535eeb740041539bd738ac431b166c6505239))
+* **rollup-plugin-dts:** support the TypeScript 7.1 native compiler ([#507](https://github.com/visulima/packem/issues/507)) ([866d2b5](https://github.com/visulima/packem/commit/866d2b5b31d9d3185420081a688a25b7918b015a))
+
+### Performance Improvements
+
+* **rollup-plugin-dts:** share parsed files between TypeScript programs ([#528](https://github.com/visulima/packem/issues/528)) ([da1bf1e](https://github.com/visulima/packem/commit/da1bf1e36e1d1370041b58a97151890efa48c634))
+
+
+### Dependencies
+
+* **@rollup/pluginutils:** 5.6.0 → 5.6.1
+* **oxc-transform:** 0.157.0 → 0.163.0
+* **magic-string:** 1.4.5 → 1.5.2
+* **@visulima/path:** 5.0.0 → 5.0.1
+* **@visulima/tsconfig:** 3.2.40 → 4.0.2
+
 ## @visulima/rollup-plugin-dts [2.1.3](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.2...@visulima/rollup-plugin-dts@2.1.3) (2026-12-08)
 
 ### Bug Fixes
