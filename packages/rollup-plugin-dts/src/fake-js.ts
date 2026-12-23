@@ -1049,7 +1049,10 @@ const createFakeJsPlugin = (
             [...moduleExportsMap.values()]
                 .flatMap(({ bareImports }) => bareImports)
                 // Rolldown leaves `paths` out of the options when it is not set.
-                .flatMap((source) => [source, typeof options.paths === "function" ? options.paths(source) : (options.paths?.[source] ?? source)]),
+                .flatMap((source) => [
+                    source,
+                    typeof options.paths === "function" ? options.paths(source, { attributes: {} }) : (options.paths?.[source] ?? source),
+                ]),
         );
         const isLeftoverImport = (node: t.ProgramStatement): boolean =>
             node.type === "ImportDeclaration"
