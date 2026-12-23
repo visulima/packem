@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { bold, cyan, gray, green } from "@visulima/colorize";
 import { walk } from "@visulima/fs";
@@ -870,9 +870,8 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
         return true;
     });
 
-    // Walk dist, then compute size metrics in parallel. The previous shape ran
-    // stat → brotli → gzip serially per file (brotli at quality 11 alone was
-    // the single largest non-rollup phase for small projects).
+    // Walk dist, then compute size metrics in parallel. Each file is read once and
+    // compressed in one call: a stream per file and format costs more than compressing.
     const distributionPath = resolveOutputDirectory(context.options.rootDir, context.options.outDir);
     const entryByOutputPath = new Map(context.buildEntries.map((bEntry) => [join(distributionPath, bEntry.path), bEntry]));
     const sizingTasks: Promise<void>[] = [];
@@ -903,17 +902,16 @@ const build = async (context: BuildContext<InternalBuildOptions>, fileCache: Fil
 
         sizingTasks.push(
             (async () => {
-                if (!capturedSize.bytes) {
-                    const awaitedStat = await stat(filePath);
+                const data = await readFile(filePath);
 
-                    capturedSize.bytes = awaitedStat.size;
+                // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an entry rendered from no code has 0 bytes here, but its file can have some
+                if (!capturedSize.bytes) {
+                    capturedSize.bytes = data.length;
                 }
 
                 // brotli/gzip never produce 0-byte output, so `??=` matches
-                // the prior falsy guard semantics. Run them in parallel —
-                // they each pipe the same file through zlib and don't share
-                // state.
-                const [brotli, gzip] = await Promise.all([capturedSize.brotli ?? brotliSize(filePath), capturedSize.gzip ?? gzipSize(filePath)]);
+                // the prior falsy guard semantics.
+                const [brotli, gzip] = await Promise.all([capturedSize.brotli ?? brotliSize(data), capturedSize.gzip ?? gzipSize(data)]);
 
                 capturedSize.brotli = brotli;
                 capturedSize.gzip = gzip;

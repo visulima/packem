@@ -1,59 +1,58 @@
-import { writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Transform } from "node:stream";
+import { constants, createBrotliCompress, createGzip } from "node:zlib";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import brotliSize from "../../../src/packem/utils/brotli-size";
 import gzipSize from "../../../src/packem/utils/gzip-size";
 
-let temporaryFile: string;
+/** Compressible, but not trivially so: numbered lines of code. */
+const createContent = (bytes: number): Buffer => {
+    const lines = Array.from(
+        { length: Math.ceil(bytes / 40) },
+        (_, index) => `export const value${String(index)} = compute(${String((index * 7919) % 10_007)}, "name-${String(index % 97)}");\n`,
+    );
 
-beforeEach(async () => {
-    temporaryFile = join(tmpdir(), `packem-size-test-${process.pid}.txt`);
-    await writeFile(temporaryFile, "hello packem size helper test content");
-});
+    return Buffer.from(lines.join("").slice(0, bytes));
+};
 
-afterEach(async () => {
-    const { unlink } = await import("node:fs/promises");
+let temporaryDirectory: string;
 
-    await unlink(temporaryFile).catch(() => {
-        /* already removed */
-    });
-});
+/** The size a file has when it is piped through the compressor. */
+const streamedSize = async (content: Buffer, compressor: Transform): Promise<number> => {
+    const file = join(temporaryDirectory, "content.js");
 
-describe("gzipSize", () => {
-    it("resolves to a positive number for a real file", async () => {
-        expect.assertions(1);
+    await writeFile(file, content);
 
-        const size = await gzipSize(temporaryFile);
+    let size = 0;
 
-        expect(size).toBeGreaterThan(0);
-    });
+    for await (const chunk of createReadStream(file).pipe(compressor)) {
+        size += (chunk as Buffer).length;
+    }
 
-    it("rejects when the file does not exist (regression: read-stream error must not crash process)", async () => {
-        expect.assertions(1);
+    return size;
+};
 
-        const missing = join(tmpdir(), `packem-does-not-exist-${process.pid}`);
-
-        await expect(gzipSize(missing)).rejects.toThrow();
-    });
-});
-
-describe("brotliSize", () => {
-    it("resolves to a positive number for a real file", async () => {
-        expect.assertions(1);
-
-        const size = await brotliSize(temporaryFile);
-
-        expect(size).toBeGreaterThan(0);
+describe("reported sizes", () => {
+    beforeEach(async () => {
+        temporaryDirectory = await mkdtemp(join(tmpdir(), "packem-size-"));
     });
 
-    it("rejects when the file does not exist (regression: read-stream error must not crash process)", async () => {
-        expect.assertions(1);
+    afterEach(async () => {
+        await rm(temporaryDirectory, { recursive: true });
+    });
 
-        const missing = join(tmpdir(), `packem-does-not-exist-brotli-${process.pid}`);
+    // 64 KiB is one chunk of a read stream; brotli picks another algorithm from 1 MiB on, if it knows the size.
+    it.each([0, 100, 64 * 1024, 64 * 1024 + 1, 1024 * 1024, 1024 * 1024 + 1])("should be those of the streamed file for %i bytes", async (bytes) => {
+        expect.assertions(2);
 
-        await expect(brotliSize(missing)).rejects.toThrow();
+        const content = createContent(bytes);
+
+        await expect(gzipSize(content)).resolves.toBe(await streamedSize(content, createGzip({ level: 9 })));
+        await expect(brotliSize(content)).resolves.toBe(await streamedSize(content, createBrotliCompress({ params: { [constants.BROTLI_PARAM_QUALITY]: 4 } })));
     });
 });
