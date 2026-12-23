@@ -123,6 +123,7 @@ export const createGeneratePlugin = (
     // Chunk names of the declaration entries this plugin emits, shared with the fake-js plugin so a
     // shared chunk never takes an entry's file name.
     entryChunkNames: Set<string> = new Set<string>(),
+    entriesWithJavaScript: Set<string> = new Set<string>(),
 ): Plugin => {
     const filter = include || exclude ? createFilter(include, exclude) : null;
 
@@ -533,14 +534,9 @@ export { __json_default_export as default }`;
                 },
                 // An entry that only re-exports renders no code of its own, and rollup by default merges such an empty
                 // chunk into the chunk of the module it re-exports. That chunk then has to export the names of every
-                // entry merged into it, so one entry's declarations would expose another's.
-                // Two kinds of output keep rollup's chunking and can still expose another entry's names, unless the
-                // build sets `experimentalMinChunkSize: 0`: builds that also emit JavaScript, whose code splitting this
-                // plugin must not change, and CommonJS output, where tools that rewrite a default export to `export =`
-                // need its declaration in the entry's own chunk.
-                ...(emitDtsOnly
-                    && options.format !== "cjs"
-                    && options.format !== "commonjs" && { experimentalMinChunkSize: options.experimentalMinChunkSize ?? 0 }),
+                // entry merged into it, so one entry's declarations would expose another's. In a build that also emits
+                // JavaScript this would change its code splitting too, so there the entries are marked instead (see fake-js.ts).
+                ...(emitDtsOnly && { experimentalMinChunkSize: options.experimentalMinChunkSize ?? 0 }),
             };
         },
 
@@ -650,6 +646,8 @@ export { __json_default_export as default }`;
                     if (isEntry) {
                         entryIds.add(id);
 
+                        if (!emitDtsOnly) entriesWithJavaScript.add(dtsId);
+
                         const name = inputAliasMap.get(id);
 
                         // rollup names an emitted chunk without an explicit name after the file
@@ -663,6 +661,7 @@ export { __json_default_export as default }`;
                         });
                     } else {
                         entryIds.delete(id);
+                        entriesWithJavaScript.delete(dtsId);
                     }
                 }
 

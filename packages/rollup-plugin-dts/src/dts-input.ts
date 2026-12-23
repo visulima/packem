@@ -96,7 +96,7 @@ const createDtsInputPlugin = ({ entry, sideEffects }: Pick<OptionsResolved, "ent
                     return "[name].d.ts";
                 },
                 // Keeps each entry to its own exports, see the same setting in the generate plugin.
-                ...(options.format !== "cjs" && options.format !== "commonjs" && { experimentalMinChunkSize: options.experimentalMinChunkSize ?? 0 }),
+                experimentalMinChunkSize: options.experimentalMinChunkSize ?? 0,
             };
         },
     };
