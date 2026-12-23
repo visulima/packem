@@ -11,6 +11,8 @@ import type { OXCResolveOptions } from "./types";
 // never resolvable on disk.
 const VIRTUAL_ID_RE = /^\0/;
 
+const hasSideEffects = (_: string): boolean => true;
+
 /**
  * Derives the `moduleSideEffects` predicate for a resolved module from the owning
  * package.json `sideEffects` field. Extracted from the resolver handler to keep the
@@ -41,7 +43,7 @@ const buildSideEffectsPredicate = (packageSideEffects: boolean | string[] | unde
         return createFilter(finalPackageSideEffects, undefined, { resolve: packageRoot });
     }
 
-    return (_: string) => true;
+    return hasSideEffects;
 };
 
 const oxcResolvePlugin = (options: OXCResolveOptions, rootDirectory: string, logger: Console, tsconfigPath?: string): Plugin => {
@@ -56,6 +58,38 @@ const oxcResolvePlugin = (options: OXCResolveOptions, rootDirectory: string, log
     // decisions across builds. Keep both scoped to the plugin instance.
     const packageJsonCache: FindPackageJsonCache = new Map();
 
+    // The owning package of a directory, and with it the side-effects predicate, is the
+    // same for every import that resolves into that directory. `packageJsonCache` only
+    // skips parsing: `findPackageJson` still walks up from the directory on every call,
+    // with several `stat`s per level. Cleared together with it in `buildStart`, so a
+    // package.json that changes in watch mode is read again by the next build.
+    const sideEffectsByDirectory = new Map<string, Promise<(location: string) => boolean>>();
+
+    const loadSideEffects = async (directory: string): Promise<(location: string) => boolean> => {
+        const { packageJson, path } = await findPackageJson(directory, {
+            cache: packageJsonCache,
+        });
+
+        const packageRoot = dirname(path);
+
+        if (ignoreSideEffectsForRoot && rootDirectory === packageRoot) {
+            return hasSideEffects;
+        }
+
+        return buildSideEffectsPredicate(packageJson.sideEffects, packageRoot);
+    };
+
+    const getSideEffects = (directory: string): Promise<(location: string) => boolean> => {
+        let sideEffects = sideEffectsByDirectory.get(directory);
+
+        if (sideEffects === undefined) {
+            sideEffects = loadSideEffects(directory);
+            sideEffectsByDirectory.set(directory, sideEffects);
+        }
+
+        return sideEffects;
+    };
+
     const resolver = new ResolverFactory({
         ...userOptions,
         roots: [...(userOptions.roots ?? []), rootDirectory],
@@ -63,6 +97,10 @@ const oxcResolvePlugin = (options: OXCResolveOptions, rootDirectory: string, log
     });
 
     return <Plugin>{
+        buildStart() {
+            packageJsonCache.clear();
+            sideEffectsByDirectory.clear();
+        },
         name: "oxc-resolve",
         resolveId: {
             // Virtual ids (`\0...`) are owned by the emitting plugin (commonjs interop,
@@ -101,18 +139,10 @@ const oxcResolvePlugin = (options: OXCResolveOptions, rootDirectory: string, log
                 }
 
                 // See buildSideEffectsPredicate for the default-to-true rationale.
-                let hasModuleSideEffects: (location: string) => boolean = (_: string) => true;
+                let hasModuleSideEffects: (location: string) => boolean = hasSideEffects;
 
                 try {
-                    const { packageJson, path } = await findPackageJson(dirname(id as string), {
-                        cache: packageJsonCache,
-                    });
-
-                    const packageRoot = dirname(path);
-
-                    if (!ignoreSideEffectsForRoot || rootDirectory !== packageRoot) {
-                        hasModuleSideEffects = buildSideEffectsPredicate(packageJson.sideEffects, packageRoot);
-                    }
+                    hasModuleSideEffects = await getSideEffects(dirname(id as string));
                 } catch (catchError: unknown) {
                     const errorMessage = catchError instanceof Error ? catchError.message : String(catchError);
 
