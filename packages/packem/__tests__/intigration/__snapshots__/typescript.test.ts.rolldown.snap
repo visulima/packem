@@ -588,6 +588,7 @@ exports[`packem typescript > should compile only a type file > .d.ts type code o
 "declare global {
   interface String {}
 }
+export {};
 "
 `;
 

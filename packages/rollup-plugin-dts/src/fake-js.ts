@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-use-before-define, no-param-reassign, @typescript-eslint/no-shadow, func-style, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-non-null-assertion, unicorn/no-null, sonarjs/cognitive-complexity, jsdoc/match-description, @typescript-eslint/prefer-nullish-coalescing, no-plusplus, @typescript-eslint/restrict-template-expressions, sonarjs/function-return-type, sonarjs/different-types-comparison, no-return-assign, consistent-return, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-dynamic-delete, sonarjs/no-nested-assignment, sonarjs/no-empty-collection, no-secrets/no-secrets, no-await-in-loop, default-case -- this file implements a yuku-based AST transform; helper functions are hoisted as expressions to match the data flow, params are mutated for in-place rewriting, and several SonarJS / TS-strict rules clash with the in-place ESTree node rewriting this transform relies on */
+/* eslint-disable @typescript-eslint/no-use-before-define, no-param-reassign, @typescript-eslint/no-shadow, func-style, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-non-null-assertion, unicorn/no-null, sonarjs/cognitive-complexity, jsdoc/match-description, @typescript-eslint/prefer-nullish-coalescing, no-plusplus, @typescript-eslint/restrict-template-expressions, sonarjs/function-return-type, sonarjs/different-types-comparison, no-return-assign, consistent-return, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-dynamic-delete, sonarjs/no-empty-collection, no-secrets/no-secrets, no-await-in-loop, default-case -- this file implements a yuku-based AST transform; helper functions are hoisted as expressions to match the data flow, params are mutated for in-place rewriting, and several SonarJS / TS-strict rules clash with the in-place ESTree node rewriting this transform relies on */
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -14,17 +14,38 @@ import type {
     TransformPluginContext,
     TransformResult,
 } from "rollup";
-import { b, is, isIdentifierName, nameOf, walk } from "yuku-ast";
+import { b, bindingIdentifiers, is, isIdentifierName, nameOf, walk } from "yuku-ast";
 import { generate } from "yuku-codegen";
 // eslint-disable-next-line import/no-namespace -- the ESTree/TS-ESTree node types are a large flat namespace; importing them one by one would add ~40 named type imports
 import type * as t from "yuku-parser";
 import type { ParseResult } from "yuku-parser";
 import { parse } from "yuku-parser";
 
+import type { OuterReference, ReferenceSite } from "./capture";
+import { chooseCaptureRenames, renameChunkBindings, targetServes } from "./capture";
+import type { Meaning } from "./declarations";
+import { declaredNames, getIdFromTSEntityName, typeParametersOf, unwrapExport } from "./declarations";
+import createDefaultExportRange from "./default-export-mapping";
+import { createViewCheck, explicitExportsMeta, explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
+import type { Alias, NamespaceScopes } from "./namespace-scope";
+import {
+    collectNamespaceScopes,
+    createScopeTracker,
+    declaredScope,
+    lookupMeaning,
+    memberMeanings,
+    narrowAliasMeanings,
+    outwardAlias,
+    rewriteNamespaceAliases,
+    rootIdentifier,
+    setPastAlias,
+} from "./namespace-scope";
+import { exportImplicitDeclarations, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
 import type { InlinableScript } from "./reference-directives";
-import { appendInlinedScripts, loadReferencedScript } from "./reference-directives";
+import { appendInlinedScripts, clearPositions, isModuleStatement, loadReferencedScript, REFERENCE_PATH_RE, wrapInGlobal } from "./reference-directives";
+import { isRuntimeChunkImport, removeRuntimeImports } from "./rolldown-runtime";
 
 // input:
 // export declare function x(xx: X): void
@@ -57,6 +78,7 @@ const stripTypeParamPrefix = (name: string): string => (name.startsWith(TYPE_PAR
 const restoreTypeParamName = (node: t.Node): void => {
     if (node.type === "Identifier") node.name = stripTypeParamPrefix(node.name);
 };
+
 const RE_FILE_DOC_TAG = /@(?:module|packageDocumentation|fileoverview|file)\b/;
 const SOURCE_MAPPING_URL_MARKER = "//# sourceMappingURL=";
 
@@ -102,6 +124,15 @@ type TypeParams = {
     typeParams: t.Identifier[];
 }[];
 
+/** A use of a namespace alias that stands for an outer entity. */
+interface AliasUse {
+    /** The alias of the outer entity, which `used` may reach through other aliases. */
+    alias: Alias;
+    reference: Dependency;
+    site: ReferenceSite;
+    used: Alias;
+}
+
 interface OverloadInfo {
     children: t.Node[];
     childrenOffset: number;
@@ -130,19 +161,29 @@ interface DeclarationInfo {
     resolvedModuleId?: string;
 }
 
-/** What a top-level declaration introduces: a type, a value, or both (class, enum, merged). */
-type DeclarationMeaning = "both" | "type" | "value";
-
 interface ModuleExports {
+    /** Uses of namespace aliases, for the ones that turn out to lack the meaning they are used in. */
+    aliasUses: AliasUse[];
+    /** The modules imported without binding anything (`import "x"`), by written source and resolved id. */
+    bareImports: string[];
     /** Top-level declarations and what they mean. */
-    declared: Map<string, DeclarationMeaning>;
+    declared: Map<string, Set<Meaning>>;
     exportAlls: ExportAllInfo[];
     /** Exported name → the local binding it exports. */
     exportLocals: Map<string, string>;
     exports: Map<string, boolean>;
-    /** Named/default imports: local name → what they import and from which resolved module. */
+    /** The local names of all imports, looked up or not. */
+    importedNames: Set<string>;
+    /** Local name → what it imports (`*` for the whole module) and from which resolved module. */
     imports: Map<string, { imported: string; source?: string }>;
+    /** `export * as name`: the name and the resolved module. */
+    namespaceExports: Map<string, string>;
+    namespaces: NamespaceScopes;
     reExports: ReExportInfo[];
+    /** What a script-style module (no import or export) declares. */
+    scriptDeclarations: string[];
+    /** The statements of such a module as they were written, when they can be the output of an entry as they are. */
+    scriptStatements?: t.ProgramStatement[];
     typeOnlyLocals: Set<string>;
 }
 
@@ -200,6 +241,8 @@ const createFakeJsPlugin = (
     const fileCommentsMap = new Map<string /* filename */, t.AttachedComment[]>();
     const moduleExportsMap = new Map<string /* filename */, ModuleExports>();
     const warnedCjsDtsInputs = new Set<string>();
+    // The references of each declaration to outer bindings, to find the ones a name declared around them hides.
+    const outerReferences = new WeakMap<Dependency, OuterReference>();
     // `typeof X` operands (plain identifiers) with the name they were written with. Rollup links
     // them to whatever `X` is bound to in the module, which for an import that is the imported
     // declaration — but if that declaration is only a type, `typeof X` can only have meant a
@@ -209,6 +252,16 @@ const createFakeJsPlugin = (
     // the chunk, so it is computed once per render and shared across all chunks
     // (reset in `renderStart` to stay correct in watch mode).
     let resolvedExportsByModule: Map<string, Map<string, boolean>> | undefined;
+    const needsExplicitView = createViewCheck();
+
+    /** The view of a specifier's explicit exports, when it points at a local declaration file that has implicit ones. */
+    const explicitViewOf = async (context: TransformPluginContext, source: t.StringLiteral, importer: string): Promise<string | undefined> => {
+        const target = await context.resolve(source.value, importer);
+
+        if (!target || target.external || !RE_DTS.test(target.id)) return undefined;
+
+        return (await needsExplicitView(context, importer, target)) ? explicitViewId(target.id) : undefined;
+    };
 
     return {
         generateBundle(_options, bundle) {
@@ -270,6 +323,8 @@ const createFakeJsPlugin = (
                 }
             }
 
+            removeRuntimeImports(bundle);
+
             for (const chunk of Object.values(bundle)) {
                 if (!RE_DTS_MAP.test(chunk.fileName)) continue;
 
@@ -284,6 +339,16 @@ const createFakeJsPlugin = (
                     delete bundle[chunk.fileName];
                 }
             }
+        },
+
+        async load(id) {
+            if (!isExplicitViewId(id)) return undefined;
+
+            const { code, file } = await loadExplicitView(this, id);
+
+            this.addWatchFile(file);
+
+            return { code, map: { mappings: "" } };
         },
 
         name: "rollup-plugin-dts:fake-js",
@@ -334,8 +399,17 @@ const createFakeJsPlugin = (
             // Invalidate the per-render type-only propagation cache so watch-mode
             // rebuilds recompute it from the freshly-populated moduleExportsMap.
             resolvedExportsByModule = undefined;
+            resolveAliases();
             scriptPlacements = undefined;
             emittedScriptFiles.clear();
+        },
+
+        resolveId: {
+            handler(source, importer) {
+                // What a view re-exports was resolved for the file that stars it, and must not be decided anew.
+                return isExplicitViewId(source) || (importer !== undefined && explicitViewId(source) === importer) ? { id: source } : undefined;
+            },
+            order: "pre",
         },
 
         async transform(code: string, id: string) {
@@ -377,11 +451,59 @@ const createFakeJsPlugin = (
             );
         }
 
+        // Both the written source and what it resolves to, as another plugin may give an external its own id.
+        const bareImports = await Promise.all(
+            program.body.map(async (node) => {
+                const isImport = node.type === "ImportDeclaration" || (node.type === "ExportNamedDeclaration" && !node.declaration);
+
+                if (!isImport || !node.source || node.specifiers.length > 0) return [];
+
+                const resolved = await this.resolve(node.source.value, id);
+
+                return resolved ? [node.source.value, resolved.id] : [node.source.value];
+            }),
+        );
+        // `declare global` and `declare module "…"` are kept, so only named declarations count.
+        let scriptDeclarations = program.body.some((node) => isModuleStatement(node))
+            ? []
+            : program.body.flatMap((node) => declaredNames(node).map(([name]) => name));
+        const augmentations = program.body.flatMap((node) =>
+            node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)) ? [node] : [],
+        );
+        let scriptStatements: t.ProgramStatement[] | undefined;
+        let isWrappedScript = false;
+
+        // `declare global` and a relative `declare module` are for modules only, so a file with one is meant to be a module.
+        const isScript =
+            program.body.every((node) => !isModuleStatement(node))
+            && augmentations.every((node) => node.kind !== "global" && !(is.StringLiteral(node.id) && node.id.value.startsWith(".")));
+
+        if (isScript) {
+            if (!(await importsLocalTypes(this, program, id))) {
+                scriptStatements = structuredClone(program.body);
+            } else if (augmentations.length === 0) {
+                // The types it imports are bundled with it, which takes a module. That can still declare globals.
+                program.body = [wrapInGlobal(program.body)];
+                scriptDeclarations = [];
+                isWrappedScript = true;
+            }
+        }
+
+        const meta = explicitExportsMeta(program);
+
+        exportImplicitDeclarations(program);
+        await redirectImplicitStarExports(program, async (source) => explicitViewOf(this, source, id));
+        mergeAliasedValueExports(program);
+
         // Collect export metadata up-front (before the loop below rewrites
         // `exportKind`/`importKind` to `value`) so renderChunk can later decide
         // which exports must be emitted as `export type`.
         fileCommentsMap.delete(id);
-        moduleExportsMap.set(id, await collectModuleExports(this, program.body, id, collectTypeofNames(program)));
+        const fileFacts = { bareImports: bareImports.flat(), scriptDeclarations, scriptStatements };
+
+        const moduleExports = await collectModuleExports(this, program.body, id, collectLookedUpNames(program), fileFacts);
+
+        moduleExportsMap.set(id, moduleExports);
 
         const directives = collectReferenceDirectives(file.comments);
         const scripts: InlinableScript[] = [];
@@ -423,6 +545,9 @@ const createFakeJsPlugin = (
         const namespaceStatements: NamespaceMap = new Map();
         // Track binding names to their declaration IDs for function overload merging
         const bindingToDeclarationId = new Map<string, number>();
+        // What the declarations export so far, so a merged one only adds what is still missing.
+        const namedExports = new Set<string>();
+        const defaultExports = new Set<string>();
         const statementsToRemove = new Set<number>();
         // `declare global` and `declare module "…"` augment another declaration. Nothing imports a binding
         // from them, so tree-shaking would drop the module; `moduleSideEffects` is set on the result instead.
@@ -468,6 +593,14 @@ const createFakeJsPlugin = (
                 requireAsDefault.add(importEquals);
             }
         }
+
+        const namespaces = collectNamespaceScopes(program.body);
+        // Where aliases of outer entities are used.
+        const { aliasUses } = moduleExports;
+
+        moduleExports.namespaces = namespaces;
+
+        const defaultExportRange = sourcemap ? createDefaultExportRange(program.body, code, () => this.getCombinedSourcemap().mappings) : undefined;
 
         for (const [i, statement] of program.body.entries()) {
             const setStatement = (statement_: t.ProgramStatement) => (program.body[i] = statement_);
@@ -550,7 +683,7 @@ const createFakeJsPlugin = (
             const bindings: t.Identifier[] = [];
 
             if (declaration.type === "VariableDeclaration") {
-                bindings.push(...declaration.declarations.map((declaration) => declaration.id as t.Identifier));
+                bindings.push(...declaration.declarations.flatMap((declaration) => bindingIdentifiers(declaration.id)));
             } else if ("id" in declaration && declaration.id) {
                 let binding: t.Node = declaration.id;
 
@@ -558,12 +691,12 @@ const createFakeJsPlugin = (
                     binding = getIdFromTSEntityName(binding);
                 }
 
-                // Only rename when the original id can't be used as a JS identifier
-                // (e.g. `declare module './foo'` — a string literal). `declare global { }`
-                // and `declare module Foo { }` already have valid Identifier ids and
-                // must keep their names so renderChunk emits the correct keyword.
-                if (isSideEffect && binding.type !== "Identifier") {
-                    binding = b.Identifier({ name: `_${getIdentifierIndex(identifierMap, "")}` });
+                // Augmentations get a binding of their own when the id can't be used as one: `declare module './foo'`
+                // has a string literal id, and `global` is a keyword, so bundling several `declare global` blocks
+                // must not rename it (`declare global$1`). `declare module Foo { }` keeps its name.
+                if (isSideEffect && (binding.type !== "Identifier" || (declaration.type === "TSModuleDeclaration" && declaration.kind === "global"))) {
+                    // Never printed, but it must not merge with a declaration of the file.
+                    binding = b.Identifier({ name: `_$augmentation${getIdentifierIndex(identifierMap, "")}` });
                 }
 
                 if (binding.type !== "Identifier") {
@@ -589,12 +722,23 @@ const createFakeJsPlugin = (
                 childrenSet,
                 identifierMap,
                 preserveImportTypeCache,
-                new Set(params.map(({ name }) => name)),
+                moduleExports,
             );
             const children = [...childrenSet].filter((child) => bindings.every((b) => child !== b));
 
             if (declaration !== statement) {
                 declaration.comments = statement.comments;
+            }
+
+            let exportedNames: Set<string> | undefined;
+
+            if (isDefaultExport) exportedNames = defaultExports;
+            else if (statement.type === "ExportNamedDeclaration") exportedNames = namedExports;
+
+            const isAlreadyExported = bindings.length === 1 && exportedNames?.has(bindings[0].name);
+
+            if (exportedNames) {
+                for (const { name } of bindings) exportedNames.add(name);
             }
 
             // Handle TypeScript declaration merging: a later declaration with the
@@ -638,6 +782,20 @@ const createFakeJsPlugin = (
                 // overload's placeholders have to be appended for `renderChunk` to find them.
                 existing.childrenNode!.elements.push(...childPlaceholders(overloadChildren));
                 statementsToRemove.add(i);
+
+                // The statement goes, so an export that only this declaration carries has to stay behind.
+                if (exportedNames && !isAlreadyExported) {
+                    const { name } = bindings[0];
+
+                    appendStatements.push(
+                        exportNamedDeclaration([
+                            b.ExportSpecifier({
+                                exported: b.Identifier({ name: isDefaultExport ? "default" : name }),
+                                local: b.Identifier({ name }),
+                            }),
+                        ]),
+                    );
+                }
 
                 continue;
             }
@@ -691,7 +849,7 @@ const createFakeJsPlugin = (
                     b.VariableDeclarator({
                         id: b.ArrayPattern({
                             elements: bindings.map((binding) => {
-                                return { ...binding, typeAnnotation: null };
+                                return { ...binding, ...defaultExportRange?.(binding), typeAnnotation: null };
                             }),
                         }),
                         init: runtimeArrayNode,
@@ -709,6 +867,16 @@ const createFakeJsPlugin = (
                 // replace declaration, keep `export`
                 setDeclaration(runtimeAssignment);
             }
+        }
+
+        // The bundler may write an alias's target where the alias is used, so it must not be hidden there either.
+        for (const { alias, site } of aliasUses) {
+            const target = outerReferences.get(alias.statement.moduleReference as unknown as Dependency);
+
+            if (!target) continue;
+
+            target.aliasUses ??= [];
+            target.aliasUses.push(site);
         }
 
         // Rollup merges the chunk of an entry that renders nothing of its own into another entry's (see generate.ts),
@@ -739,7 +907,10 @@ const createFakeJsPlugin = (
         return {
             code: result.code,
             map: (result.map ?? null) as SourceMapInput | null,
-            ...(hasAugmentation && { moduleSideEffects: true }),
+            meta,
+            // A script is kept for being an entry, which needs no side effects, and not for being imported.
+            ...(hasAugmentation && (!isWrappedScript || sideEffects) && { moduleSideEffects: true }),
+            ...(isWrappedScript && !sideEffects && { moduleSideEffects: false }),
         };
     }
 
@@ -847,6 +1018,20 @@ const createFakeJsPlugin = (
 
         resolvedExportsByModule ??= resolveAllModuleExports(moduleExportsMap);
 
+        const entryId = chunk.isEntry && chunk.facadeModuleId ? chunk.facadeModuleId : undefined;
+        const entryFacts = entryId === undefined ? undefined : moduleExportsMap.get(entryId);
+        // A script that has its chunk to itself is written as it is: the bundler would drop or rename its globals.
+        const isAlone = (): boolean => Object.entries(chunk.modules).every(([id, { code: rendered }]) => id === entryId || !rendered);
+        const scriptStatements = entryFacts?.scriptStatements && isAlone() ? entryFacts.scriptStatements : undefined;
+
+        if (entryFacts && !scriptStatements && entryFacts.scriptDeclarations.length > 0) {
+            this.warn(
+                `${chunk.facadeModuleId!} has no import or export, so it declares globals that this bundled entry cannot carry. `
+                    + `These are missing from ${chunk.fileName}: ${entryFacts.scriptDeclarations.join(", ")}. `
+                    + "Export what should be public, or reference the file with `/// <reference path>` from a module entry.",
+            );
+        }
+
         const exportInfo = collectChunkExportInfo(chunk, moduleExportsMap, resolvedExportsByModule);
 
         let file: ParseResult;
@@ -869,11 +1054,32 @@ const createFakeJsPlugin = (
         program.body = patchTsNamespace(program.body);
         program.body = patchReExport(program.body);
 
+        const renames = collectCaptureRenames(program.body);
+
+        renameChunkBindings(program.body, renames);
+
+        // The bundler leaves a bare import behind when it drops everything imported from an external module.
+        const writtenBareImports = new Set(
+            [...moduleExportsMap.values()]
+                .flatMap(({ bareImports }) => bareImports)
+                // Rolldown leaves `paths` out of the options when it is not set.
+                .flatMap((source) => [
+                    source,
+                    typeof options.paths === "function" ? options.paths(source, { attributes: {} }) : (options.paths?.[source] ?? source),
+                ]),
+        );
+        const isLeftoverImport = (node: t.ProgramStatement): boolean =>
+            node.type === "ImportDeclaration"
+            && node.specifiers.length === 0
+            && !node.source.value.startsWith(".")
+            && !path.isAbsolute(node.source.value)
+            && !writtenBareImports.has(node.source.value);
+
         if (cjsDefault) program.body = importReexportedDefault(program.body);
 
         program.body = program.body
             .flatMap((node) => {
-                if (isHelperImport(node)) return [];
+                if (isHelperImport(node) || isRuntimeChunkImport(node, chunk, meta.chunks) || isLeftoverImport(node)) return [];
 
                 if (node.type === "ExpressionStatement") return [];
 
@@ -910,13 +1116,17 @@ const createFakeJsPlugin = (
                 // The bindings now live as elements of the declarator's array pattern (see the
                 // `runtimeAssignment` construction above), which is what rolldown has renamed.
                 for (const [i, id] of runtimeDeclarator.id.elements.entries()) {
+                    const { name } = id as t.Identifier;
                     const transformedBinding = {
                         ...id,
+                        name: renames.get(name) ?? name,
                         typeAnnotation: declaration.bindings[i].typeAnnotation,
                     };
 
                     overwriteNode(declaration.bindings[i], transformedBinding);
                 }
+
+                expandRenamedShorthands(declaration.decl);
 
                 const primaryChildrenCount = declaration.primaryChildrenCount ?? declaration.children.length;
                 const primaryParamsCount = declaration.primaryParamsCount ?? declaration.params.length;
@@ -947,30 +1157,7 @@ const createFakeJsPlugin = (
                 const transformedDependencies = (dependenciesFunction.body as t.ArrayExpression).elements as t.Expression[];
 
                 for (let i = 0; i < primaryDependenciesCount; i++) {
-                    const originalDependency = declaration.deps[i];
-                    let transformedDependency = transformedDependencies[i];
-
-                    if (!transformedDependency) continue;
-
-                    if (transformedDependency.type === "UnaryExpression" && transformedDependency.operator === "void") {
-                        const undefinedDependency = b.Identifier({ name: "undefined" });
-
-                        undefinedDependency.start = transformedDependency.start;
-                        undefinedDependency.end = transformedDependency.end;
-                        transformedDependency = undefinedDependency;
-                    } else if (isInfer(transformedDependency)) {
-                        transformedDependency.name = "__Infer";
-                    } else {
-                        restoreTypeParamName(transformedDependency);
-                    }
-
-                    restoreGlobalTypeofName(originalDependency, transformedDependency);
-
-                    if (originalDependency.replace) {
-                        originalDependency.replace(transformedDependency);
-                    } else {
-                        Object.assign(originalDependency, transformedDependency);
-                    }
+                    restoreDependency(declaration.deps[i], transformedDependencies[i], renames);
                 }
 
                 // Rewrite local `declare module` specifier → placeholder for generateBundle
@@ -992,10 +1179,21 @@ const createFakeJsPlugin = (
                             });
                         }
 
-                        // Use the transformed binding name from the primary declaration
-                        if ("id" in overload.decl && overload.decl.id) {
-                            overwriteNode(overload.decl.id, { ...declaration.bindings[0] });
+                        // Use the transformed binding name from the primary declaration. Only the name: the primary
+                        // may be a variable, whose binding carries a type annotation.
+                        const overloadId =
+                            overload.decl.type === "VariableDeclaration"
+                                ? bindingIdentifiers(overload.decl.declarations[0].id)[0]
+                                : "id" in overload.decl && overload.decl.id;
+
+                        if (overloadId) {
+                            // Only the first name of a dotted id (`namespace A.B`) is the binding.
+                            const name = overloadId.type === "TSQualifiedName" ? getIdFromTSEntityName(overloadId) : overloadId;
+
+                            (name as t.Identifier).name = declaration.bindings[0].name;
                         }
+
+                        expandRenamedShorthands(overload.decl);
 
                         // Patch overload children locations from the merged children array
                         if (sourcemap) {
@@ -1021,29 +1219,7 @@ const createFakeJsPlugin = (
 
                         // Patch overload deps from the merged deps array
                         for (const [i, originalDependency] of overload.deps.entries()) {
-                            let transformedDependency = transformedDependencies[overload.depsOffset + i];
-
-                            if (!transformedDependency) continue;
-
-                            if (transformedDependency.type === "UnaryExpression" && transformedDependency.operator === "void") {
-                                const undefinedDependency = b.Identifier({ name: "undefined" });
-
-                                undefinedDependency.start = transformedDependency.start;
-                                undefinedDependency.end = transformedDependency.end;
-                                transformedDependency = undefinedDependency;
-                            } else if (isInfer(transformedDependency)) {
-                                transformedDependency.name = "__Infer";
-                            } else {
-                                restoreTypeParamName(transformedDependency);
-                            }
-
-                            restoreGlobalTypeofName(originalDependency, transformedDependency);
-
-                            if (originalDependency.replace) {
-                                originalDependency.replace(transformedDependency);
-                            } else {
-                                Object.assign(originalDependency, transformedDependency);
-                            }
+                            restoreDependency(originalDependency, transformedDependencies[overload.depsOffset + i], renames);
                         }
 
                         overloadDeclarations.push(overload.decl);
@@ -1054,19 +1230,23 @@ const createFakeJsPlugin = (
             })
             .filter((node) => !!node);
 
+        if (scriptStatements) {
+            // Copies, as the output is changed below and may be generated again.
+            program.body = scriptStatements.map((statement) => dropDirectives(structuredClone(statement)));
+
+            if (sourcemap) clearPositions(program.body);
+        }
+
         if (program.body.length === 0) {
             return { code: "export { };", map: null };
         }
 
-        // Ensure files with `declare module '...'` augmentations retain an `export {}`
-        // so TypeScript treats them as modules. Without it, module augmentations are ignored.
-        // `declare global` does NOT require this — it works in both scripts and modules.
-        const hasExport = program.body.some(
-            (node) => node.type === "ExportNamedDeclaration" || node.type === "ExportDefaultDeclaration" || node.type === "ExportAllDeclaration",
-        );
-        const hasModuleAugmentation = program.body.some((node) => node.type === "TSModuleDeclaration" && is.StringLiteral(node.id));
+        // Ensure files with augmentations retain an `export {}` so TypeScript treats them as modules. Without
+        // it `declare module '...'` declares a module instead of augmenting one, and `declare global` is an error.
+        const hasModuleStatement = program.body.some((node) => isModuleStatement(node));
+        const hasAugmentation = program.body.some((node) => node.type === "TSModuleDeclaration" && (node.kind === "global" || is.StringLiteral(node.id)));
 
-        if (!hasExport && hasModuleAugmentation) {
+        if (!hasModuleStatement && hasAugmentation && !scriptStatements) {
             program.body.push(exportNamedDeclaration([]));
         }
 
@@ -1098,7 +1278,8 @@ const createFakeJsPlugin = (
         // A script lands in a chunk the referencing chunks share, or in a file of its own (see `getScriptPlacements`).
         const placements = getScriptPlacements(meta.chunks);
 
-        for (const id of chunk.moduleIds) {
+        // The bundler lists no modules for an entry it found nothing to include from.
+        for (const id of scriptStatements && entryId !== undefined ? [entryId] : chunk.moduleIds) {
             const preserveComments = commentsMap.get(id);
 
             if (preserveComments) {
@@ -1168,6 +1349,15 @@ const createFakeJsPlugin = (
             );
         }
 
+        for (const id of chunk.moduleIds) {
+            for (const { reference, site, used } of moduleExportsMap.get(id)?.aliasUses ?? []) {
+                const root = rootIdentifier(reference);
+
+                if (root) setPastAlias(root, !targetServes(used, site.meaning));
+            }
+        }
+
+        rewriteNamespaceAliases(program);
         appendInlinedScripts(program, [...inlinedScripts.values()], sourcemap);
 
         const result = generate(program, {
@@ -1183,24 +1373,96 @@ const createFakeJsPlugin = (
         };
     }
 
-    function restoreGlobalTypeofName(original: Dependency, transformed: t.Node): void {
-        const operand = typeofOperands.get(original);
-
-        if (!operand || transformed.type !== "Identifier" || transformed.name === operand.name) return;
-
-        const imported = moduleExportsMap.get(operand.moduleId)?.imports.get(operand.name);
-
-        if (imported?.source && resolveExportMeaning(moduleExportsMap, imported.source, imported.imported, new Set()) === "type") {
-            transformed.name = operand.name;
+    /** Finds out what aliases of declarations in other files mean, which takes every file to have been transformed. */
+    function resolveAliases(): void {
+        for (const [id, { namespaces }] of moduleExportsMap) {
+            narrowAliasMeanings(namespaces, (target) => resolveLocalMeanings(moduleExportsMap, id, target, new Set()));
         }
     }
 
-    function getIdentifierIndex(identifierMap: Record<string, number>, name: string) {
-        if (name in identifierMap) {
-            return identifierMap[name]++;
+    /** Whether an outer binding of the name was only kept in case the alias around the reference lacks its meaning. */
+    function isAliasReference({ alias, meaning }: OuterReference, node: t.Node): boolean {
+        return alias !== undefined && targetServes(alias, lookupMeaning(node, meaning));
+    }
+
+    /** The new names for the chunk bindings that a namespace member or type parameter hides somewhere. */
+    function collectCaptureRenames(statements: t.ProgramStatement[]): Map<string, string> {
+        const declarations = statements.flatMap((statement) => {
+            if (statement.type !== "VariableDeclaration" || !isRuntimeBindingVariableDeclaration(statement)) return [];
+
+            const [declarationId, dependencies] = statement.declarations[0].init.elements;
+
+            return [{ declaration: getDeclaration(declarationId.value), rendered: (dependencies.body as t.ArrayExpression).elements }];
+        });
+        const isGlobalBlock = (node: t.Declaration): node is t.TSModuleDeclaration => node.type === "TSModuleDeclaration" && node.kind === "global";
+        // A member of `declare global` is seen by every such block of the chunk, not only by its own file's.
+        const globalMembers = declaredScope(declarations.flatMap(({ declaration: { decl } }) => (isGlobalBlock(decl) ? (decl.body?.body ?? []) : [])));
+        const references = declarations.flatMap(({ declaration: { decl, deps }, rendered }) =>
+            rendered.flatMap((node, index) => {
+                const reference = deps[index] && outerReferences.get(deps[index]);
+
+                if (!reference || !node || isAliasReference(reference, deps[index])) return [];
+
+                return [{ node, reference: isGlobalBlock(decl) ? { ...reference, scopes: [...reference.scopes, globalMembers] } : reference }];
+            }),
+        );
+
+        return chooseCaptureRenames(references, new Set(statements.flatMap((statement) => declaredNames(statement).map(([name]) => name))));
+    }
+
+    /** Puts what the bundler made of a dependency back into the declaration. */
+    function restoreDependency(original: Dependency, rendered: t.Expression | null | undefined, renames: Map<string, string>): void {
+        const reference = outerReferences.get(original);
+
+        if (!rendered || (reference && isAliasReference(reference, original))) return;
+
+        let dependency = rendered;
+
+        if (dependency.type === "UnaryExpression" && dependency.operator === "void") {
+            const undefinedDependency = b.Identifier({ name: "undefined" });
+
+            undefinedDependency.start = dependency.start;
+            undefinedDependency.end = dependency.end;
+            dependency = undefinedDependency;
+        } else if (isInfer(dependency)) {
+            dependency.name = "__Infer";
+        } else {
+            restoreTypeParamName(dependency);
         }
 
-        return (identifierMap[name] = 0);
+        const isGlobal = restoreGlobalTypeofName(original, dependency);
+        const root = !isGlobal && reference ? rootIdentifier(dependency) : undefined;
+
+        if (root) root.name = renames.get(root.name) ?? root.name;
+
+        if (original.replace) {
+            original.replace(dependency);
+        } else {
+            Object.assign(original, dependency);
+        }
+    }
+
+    function restoreGlobalTypeofName(original: Dependency, transformed: t.Node): boolean {
+        const operand = typeofOperands.get(original);
+
+        // Even where the bundler kept the name: the capture renames come after this, and must leave a global alone.
+        if (!operand || transformed.type !== "Identifier") return false;
+
+        const imported = moduleExportsMap.get(operand.moduleId)?.imports.get(operand.name);
+        const meanings = imported?.source ? resolveExportMeanings(moduleExportsMap, imported.source, [imported.imported], new Set()) : undefined;
+        const isGlobal = meanings !== undefined && !meanings.has("value");
+
+        if (isGlobal) transformed.name = operand.name;
+
+        return isGlobal;
+    }
+
+    function getIdentifierIndex(identifierMap: Record<string, number>, name: string) {
+        const index = identifierMap[name] ?? 0;
+
+        identifierMap[name] = index + 1;
+
+        return index;
     }
 
     function registerDeclaration(info: DeclarationInfo) {
@@ -1229,9 +1491,7 @@ const createFakeJsPlugin = (
 
         walk(node, {
             leave(node) {
-                if ("typeParameters" in node && (node.typeParameters as t.TSTypeParameterDeclaration | null)?.type === "TSTypeParameterDeclaration") {
-                    typeParams.push(...(node.typeParameters as t.TSTypeParameterDeclaration).params.map(({ name }) => name));
-                }
+                typeParams.push(...(typeParametersOf(node) ?? []).map(({ name }) => name));
             },
         });
 
@@ -1256,20 +1516,6 @@ const createFakeJsPlugin = (
         });
     }
 
-    function collectInferredNames(node: t.Node): string[] {
-        const inferred: string[] = [];
-
-        walk(node, {
-            enter(node) {
-                if (node.type === "TSInferType" && node.typeParameter) {
-                    inferred.push(node.typeParameter.name.name);
-                }
-            },
-        });
-
-        return inferred;
-    }
-
     async function collectDependencies(
         context: TransformPluginContext,
         node: t.Node,
@@ -1280,7 +1526,7 @@ const createFakeJsPlugin = (
         // Module-scoped cache (keyed by import specifier, shared across all declarations of the
         // same module/importer) so `context.resolve` for `import("x").T` runs once per specifier.
         preserveImportTypeCache: Map<string, boolean>,
-        typeParamNames: Set<string>,
+        { aliasUses, declared, importedNames, namespaces }: ModuleExports,
     ): Promise<Dependency[]> {
         const dependencies = new Set<Dependency>();
         const seen = new Set<t.Node>();
@@ -1308,52 +1554,34 @@ const createFakeJsPlugin = (
             );
         }
 
-        const inferredStack: string[][] = [];
-        let currentInferred = new Set<string>();
-
-        function isInferred(node: t.Node): boolean {
-            return node.type === "Identifier" && currentInferred.has(node.name);
-        }
+        const scopes = createScopeTracker(namespaces);
 
         walk(node, {
-            enter(node) {
-                if (node.type !== "TSConditionalType") {
-                    return;
-                }
-
-                const inferred = collectInferredNames(node.extendsType);
-
-                inferredStack.push(inferred);
+            enter(node, context) {
+                scopes.enter(node, context.parent);
             },
             leave(node, context) {
                 const { parent } = context;
 
-                if (node.type === "TSConditionalType") {
-                    inferredStack.pop();
-                } else if (parent?.type === "TSConditionalType") {
-                    const isTrueBranch = parent.trueType === node;
-
-                    currentInferred = new Set<string>((isTrueBranch ? inferredStack : inferredStack.slice(0, -1)).flat());
-                } else {
-                    currentInferred = new Set<string>();
-                }
-
                 if (node.type === "ExportNamedDeclaration") {
                     for (const specifier of node.specifiers) {
-                        if (specifier.type === "ExportSpecifier") {
-                            addDependency(specifier.local);
-                        }
+                        if (specifier.type !== "ExportSpecifier") continue;
+
+                        // Renaming the local reference must not rename the export, and the two can be one node.
+                        if (specifier.exported === specifier.local) specifier.exported = { ...specifier.local };
+
+                        addReference(specifier.local, "any");
                     }
                 } else if (node.type === "TSInterfaceDeclaration" && node.extends) {
                     for (const heritage of node.extends || []) {
-                        addDependency(heritage.expression);
+                        addReference(heritage.expression, "type");
                     }
                 } else if (node.type === "ClassDeclaration") {
-                    if (node.superClass) addDependency(node.superClass);
+                    if (node.superClass) addReference(node.superClass, "value");
 
                     if (node.implements) {
                         for (const implement of node.implements) {
-                            addDependency(implement.expression);
+                            addReference(implement.expression, "type");
                         }
                     }
                 } else if (
@@ -1368,36 +1596,60 @@ const createFakeJsPlugin = (
                     ])
                 ) {
                     if (node.computed && isReferenceId(node.key)) {
-                        addDependency(node.key);
+                        addReference(node.key, "value");
                     }
 
-                    if ("value" in node && isReferenceId(node.value)) {
-                        addDependency(node.value);
+                    // In a binding pattern the value is the name being declared, not a reference.
+                    if ("value" in node && parent?.type !== "ObjectPattern" && isReferenceId(node.value)) {
+                        addReference(node.value, "value");
+                    }
+                } else if (node.type === "VariableDeclarator" || node.type === "TSEnumMember") {
+                    // An ambient initializer can combine enum members and constants, such as `Color.Red | Flag`.
+                    const initializer = node.type === "VariableDeclarator" ? node.init : node.initializer;
+
+                    if (initializer) {
+                        walk(initializer, {
+                            Identifier(reference) {
+                                addReference(reference, "value");
+                            },
+                            MemberExpression(reference, memberContext) {
+                                addReference(reference, "value");
+                                memberContext.skip();
+                            },
+                        });
                     }
                 } else {
                     switch (node.type) {
+                        case "TSImportEqualsDeclaration": {
+                            // `import x = a.b` inside a namespace; the top-level ones became type aliases.
+                            if (node.moduleReference.type === "TSExternalModuleReference") break;
+
+                            const reference = TSEntityNameToRuntime(node.moduleReference);
+
+                            addReference(reference, "any");
+
+                            break;
+                        }
                         case "TSImportType": {
                             seen.add(node);
 
                             const { qualifier, source } = node;
                             const dependency = importNamespace(node, qualifier, source, namespaceStatements, identifierMap, preserveImportTypeCache);
 
-                            if (dependency) addDependency(dependency);
+                            if (dependency) addDependency(dependency, "any");
 
                             break;
                         }
                         case "TSTypeQuery": {
-                            if (seen.has(node.exprName)) return;
-
-                            if (node.exprName.type === "TSImportType") break;
+                            if (seen.has(node.exprName) || node.exprName.type === "TSImportType") break;
 
                             const operand = TSEntityNameToRuntime(node.exprName);
 
-                            if (operand.type === "Identifier" && !typeParamNames.has(operand.name)) {
+                            if (operand.type === "Identifier" && !scopes.declares(operand.name, "value")) {
                                 typeofOperands.set(operand, { moduleId: importer, name: operand.name });
                             }
 
-                            addDependency(operand);
+                            addReference(operand, "value");
 
                             break;
                         }
@@ -1406,13 +1658,12 @@ const createFakeJsPlugin = (
 
                             // Only a bare identifier reference can name a type parameter; as the left
                             // of a qualified name, a `typeof` operand or an import type it resolves
-                            // in the namespace/value meaning instead. `isInferred` compares by name,
-                            // so it has to run before the rename.
-                            if (reference.type === "Identifier" && !isInferred(reference) && typeParamNames.has(reference.name)) {
+                            // in the namespace/value meaning instead.
+                            if (reference.type === "Identifier" && scopes.isTypeParameter(reference.name)) {
                                 reference.name = `${TYPE_PARAM_PREFIX}${reference.name}`;
                             }
 
-                            addDependency(reference);
+                            addReference(reference, "type");
 
                             break;
                         }
@@ -1422,15 +1673,51 @@ const createFakeJsPlugin = (
                 if (parent && !dependencies.has(node as Dependency) && isChildSymbol(node, parent)) {
                     children.add(node);
                 }
+
+                // Last, as the node's own references are looked up in what it binds.
+                scopes.leave(node);
             },
         });
 
         return [...dependencies];
 
-        function addDependency(node: Dependency) {
-            if (isThisExpression(node) || isInferred(node)) return;
+        // Adds a reference to an outer binding. Called directly for one that means the outer module whatever is
+        // declared around it, such as an import type.
+        function addDependency(node: Dependency, meaning: Meaning | "any", alias?: Alias) {
+            if (isThisExpression(node)) return;
+
+            // A type parameter reference stays inside its declaration, so nothing outside can hide it.
+            if (!rootIdentifier(node)?.name.startsWith(TYPE_PARAM_PREFIX)) outerReferences.set(node, { alias, meaning, scopes: scopes.around() });
 
             dependencies.add(node);
+        }
+
+        function addReference(node: Dependency, meaning: Meaning | "any") {
+            if (isThisExpression(node)) return;
+
+            const root = rootIdentifier(node);
+            const wanted = lookupMeaning(node, meaning);
+
+            if (!root || !scopes.declares(root.name, wanted)) {
+                addDependency(node, meaning);
+
+                return;
+            }
+
+            const used = scopes.aliasFor(root.name, wanted);
+            const alias = used && outwardAlias(used, namespaces);
+
+            if (!alias) return;
+
+            // What can hide the target written here is whatever can hide this name: a namespace, for `alias.member`.
+            aliasUses.push({ alias, reference: node, site: { meaning: wanted, scopes: scopes.around() }, used });
+
+            // An alias of another file's declaration may turn out to lack this meaning. Then the reference is to the
+            // file's own binding of that name, which has to be kept for it (see `resolveAliases`). For an external
+            // module that never turns out, and keeping the binding leaves either reading of the name possible.
+            const isUndecided = wanted !== "any" && !used.meanings && !scopes.declaresMember(root.name, wanted);
+
+            if (isUndecided && (declared.get(root.name)?.has(wanted) ?? importedNames.has(root.name))) addDependency(node, meaning, used);
         }
     }
 
@@ -1510,7 +1797,8 @@ function isChildSymbol(node: t.Node, parent: t.Node): boolean {
     return false;
 }
 
-const REFERENCE_RE = /\/\s*<reference\s+(?:path|types)=/;
+// Directives that are hoisted to the top of the chunk. The attribute may follow others, such as `preserve`.
+const REFERENCE_RE = /^\/\s*<reference\s(?:[^>]*\s)?(?:path|types|lib)\s*=/;
 
 const collectReferenceDirectives = (comment: t.Comment[], negative = false) => comment.filter((c) => REFERENCE_RE.test(c.value) !== negative);
 
@@ -1519,9 +1807,6 @@ const collectReferenceDirectives = (comment: t.Comment[], negative = false) => c
 const SOURCE_MAP_PRAGMA_RE = /^#\s*source(?:Mapping)?URL=/;
 
 const isSourceMapPragma = (comment: { value: string }): boolean => SOURCE_MAP_PRAGMA_RE.test(comment.value);
-
-// Matches the `path="..."` (or single-quoted) attribute of a triple-slash reference directive.
-const REFERENCE_PATH_RE = /(\/\s*<reference\s+path=)(["'])(.+?)\2/;
 
 // Directory of the output that holds the scripts no chunk could take. The name starts with an underscore so it reads as
 // generated, and is stable per build.
@@ -1796,59 +2081,21 @@ const collectTypeOnlyLocals = (node: t.ProgramStatement, typeOnlyLocals: Set<str
     }
 };
 
-// Walks a binding pattern (array / object / rest / default) and returns the bound names.
-const collectPatternNames = (node: t.Node | null | undefined): string[] => {
-    if (!node) {
-        return [];
+/** A shorthand property (`{ c }`) whose binding was renamed has to spell out the property name again (`{ c: c$1 }`). */
+const expandRenamedShorthands = (declaration: t.Declaration): void => {
+    if (declaration.type !== "VariableDeclaration") {
+        return;
     }
 
-    if (node.type === "Identifier") {
-        return [node.name];
-    }
-
-    if (node.type === "RestElement") {
-        return collectPatternNames(node.argument);
-    }
-
-    if (node.type === "AssignmentPattern") {
-        return collectPatternNames(node.left);
-    }
-
-    if (node.type === "ArrayPattern") {
-        return node.elements.flatMap((element) => collectPatternNames(element));
-    }
-
-    if (node.type === "ObjectPattern") {
-        return node.properties.flatMap((property) => {
-            if (property.type === "RestElement") {
-                return collectPatternNames(property.argument);
-            }
-
-            return collectPatternNames(property.value);
+    for (const { id } of declaration.declarations) {
+        walk(id, {
+            Property(node) {
+                if (node.shorthand && node.key.type === "Identifier" && node.value.type === "Identifier" && node.key.name !== node.value.name) {
+                    node.shorthand = false;
+                }
+            },
         });
     }
-
-    return [];
-};
-
-const collectDeclarationNames = (node: t.Node): string[] => {
-    if (node.type === "VariableDeclaration") {
-        return node.declarations.flatMap((declaration) => collectPatternNames(declaration.id));
-    }
-
-    if ("id" in node && node.id) {
-        const nodeId = node.id as t.Node;
-
-        if (nodeId.type !== "Identifier" && nodeId.type !== "TSQualifiedName") {
-            return [];
-        }
-
-        const id = getIdFromTSEntityName(nodeId);
-
-        return id.type === "Identifier" ? [id.name] : [];
-    }
-
-    return [];
 };
 
 const isTypeOnlyExport = (node: t.ExportNamedDeclaration, specifier: t.ExportSpecifier): boolean =>
@@ -1890,7 +2137,7 @@ const resolveExportSource = async (
 const collectExportInfo = async (context: TransformPluginContext, node: t.ProgramStatement, id: string, info: ModuleExports): Promise<void> => {
     if (node.type === "ExportNamedDeclaration") {
         if (node.declaration) {
-            for (const name of collectDeclarationNames(node.declaration)) {
+            for (const [name] of declaredNames(node)) {
                 info.exports.set(name, false);
             }
 
@@ -1915,7 +2162,8 @@ const collectExportInfo = async (context: TransformPluginContext, node: t.Progra
     }
 
     if (node.type === "ExportDefaultDeclaration") {
-        info.exports.set("default", false);
+        // `export default X` of a type-only import exports the type only, like `export { X }` does.
+        info.exports.set("default", node.declaration.type === "Identifier" && info.typeOnlyLocals.has(node.declaration.name));
 
         return;
     }
@@ -1924,7 +2172,11 @@ const collectExportInfo = async (context: TransformPluginContext, node: t.Progra
         // `export * as ns from "..."` is a named export of the namespace object, not a
         // star re-export (babel modelled this as an ExportNamespaceSpecifier instead).
         if (node.exported) {
+            const source = await resolveExportSource(context, node.source, id);
+
             info.exports.set(nameOf(node.exported), node.exportKind === "type");
+
+            if (source) info.namespaceExports.set(nameOf(node.exported), source);
 
             return;
         }
@@ -1937,26 +2189,11 @@ const collectExportInfo = async (context: TransformPluginContext, node: t.Progra
     }
 };
 
-const declarationMeaning = (node: t.Node): DeclarationMeaning | undefined => {
-    switch (node.type) {
-        case "ClassDeclaration":
-        case "TSEnumDeclaration":
-        case "TSModuleDeclaration": {
-            return "both";
-        }
-        case "FunctionDeclaration":
-        case "TSDeclareFunction":
-        case "VariableDeclaration": {
-            return "value";
-        }
-        case "TSInterfaceDeclaration":
-        case "TSTypeAliasDeclaration": {
-            return "type";
-        }
-        default: {
-            return undefined;
-        }
-    }
+/** What `export default x` or `export = x` exports. */
+const defaultExportOf = (node: t.Node): t.Node | undefined => {
+    if (node.type === "ExportDefaultDeclaration") return node.declaration;
+
+    return node.type === "TSExportAssignment" ? node.expression : undefined;
 };
 
 /** Records what the top level binds: declarations with their meaning, imports, and local exports. */
@@ -1965,11 +2202,13 @@ const collectBindings = async (
     node: t.ProgramStatement,
     id: string,
     info: ModuleExports,
-    typeofNames: Set<string>,
+    lookedUpNames: Set<string>,
 ): Promise<void> => {
     if (node.type === "ImportDeclaration") {
-        // Only imports used as a `typeof` operand are ever looked up again, so only those pay for a resolve.
-        if (node.specifiers.every((specifier) => !typeofNames.has(specifier.local.name))) return;
+        for (const { local } of node.specifiers) info.importedNames.add(local.name);
+
+        // Only some imports are ever looked up again, so only those pay for a resolve.
+        if (node.specifiers.every((specifier) => !lookedUpNames.has(specifier.local.name))) return;
 
         const source = await resolveExportSource(context, node.source, id);
 
@@ -1978,25 +2217,49 @@ const collectBindings = async (
                 info.imports.set(specifier.local.name, { imported: nameOf(specifier.imported), source });
             } else if (specifier.type === "ImportDefaultSpecifier") {
                 info.imports.set(specifier.local.name, { imported: "default", source });
+            } else {
+                info.imports.set(specifier.local.name, { imported: "*", source });
             }
         }
 
         return;
     }
 
-    const declaration = node.type === "ExportNamedDeclaration" ? node.declaration : node;
+    const importEquals = unwrapExport(node);
+
+    if (importEquals.type === "TSImportEqualsDeclaration" && importEquals.moduleReference.type === "TSExternalModuleReference") {
+        const { name } = importEquals.id;
+        const { expression } = importEquals.moduleReference;
+
+        info.importedNames.add(name);
+
+        if (node.type === "ExportNamedDeclaration") info.exportLocals.set(name, name);
+        else if (!lookedUpNames.has(name)) return;
+
+        info.imports.set(name, {
+            imported: (await usesExportAssignment(context, expression, id)) ? "default" : "*",
+            source: await resolveExportSource(context, expression, id),
+        });
+
+        return;
+    }
+
+    const defaultExport = defaultExportOf(node);
+
+    if (defaultExport?.type === "Identifier") {
+        info.exportLocals.set("default", defaultExport.name);
+
+        return;
+    }
+
+    const declaration = node.type === "ExportNamedDeclaration" || node.type === "ExportDefaultDeclaration" ? node.declaration : node;
 
     if (declaration) {
-        const meaning = declarationMeaning(declaration);
+        for (const [name, meanings] of declaredNames(declaration)) {
+            info.declared.set(name, new Set([...(info.declared.get(name) ?? []), ...meanings]));
 
-        if (meaning) {
-            for (const name of collectDeclarationNames(declaration)) {
-                const previous = info.declared.get(name);
-
-                info.declared.set(name, previous && previous !== meaning ? "both" : meaning);
-
-                if (node.type === "ExportNamedDeclaration") info.exportLocals.set(name, name);
-            }
+            if (node.type === "ExportNamedDeclaration") info.exportLocals.set(name, name);
+            else if (node.type === "ExportDefaultDeclaration") info.exportLocals.set("default", name);
         }
 
         return;
@@ -2009,19 +2272,43 @@ const collectBindings = async (
     }
 };
 
+const MODULE_MEANINGS: Meaning[] = ["namespace", "value"];
+
 /**
- * What an exported name means in a module, followed through local bindings, imports and
- * re-exports. `undefined` when it cannot be told (external module, namespace, cycle), which
- * callers must treat as "possibly anything".
+ * What a name of a module means at its top level, or a member of it (`["Name", "member"]`). `undefined` when it cannot
+ * be told (external module, cycle), which callers must treat as "possibly anything".
  */
-const resolveExportMeaning = (
+const resolveLocalMeanings = (
     moduleExportsMap: Map<string, ModuleExports>,
     moduleId: string,
-    name: string,
+    path: string[],
     visited: Set<string>,
-): DeclarationMeaning | undefined => {
-    const key = `${moduleId}\0${name}`;
+): Set<Meaning> | undefined => {
     const info = moduleExportsMap.get(moduleId);
+    const [name, ...rest] = path;
+    const declared = info?.declared.get(name);
+
+    if (!info || declared) return rest.length === 0 ? declared : info && memberMeanings(info.namespaces, path);
+
+    const imported = info.imports.get(name);
+
+    if (!imported?.source) return undefined;
+
+    if (imported.imported !== "*") return resolveExportMeanings(moduleExportsMap, imported.source, [imported.imported, ...rest], visited);
+
+    return rest.length === 0 ? new Set(MODULE_MEANINGS) : resolveExportMeanings(moduleExportsMap, imported.source, rest, visited);
+};
+
+/** What an export of a module means, or a member of it, followed through local bindings, imports and re-exports. */
+const resolveExportMeanings = (
+    moduleExportsMap: Map<string, ModuleExports>,
+    moduleId: string,
+    path: string[],
+    visited: Set<string>,
+): Set<Meaning> | undefined => {
+    const key = `${moduleId}\0${path.join(".")}`;
+    const info = moduleExportsMap.get(moduleId);
+    const [name, ...rest] = path;
 
     if (!info || visited.has(key)) return undefined;
 
@@ -2029,36 +2316,65 @@ const resolveExportMeaning = (
 
     const local = info.exportLocals.get(name);
 
-    if (local) {
-        const declared = info.declared.get(local);
+    if (local) return resolveLocalMeanings(moduleExportsMap, moduleId, [local, ...rest], visited);
 
-        if (declared) return declared;
+    const namespaceExport = info.namespaceExports.get(name);
 
-        const imported = info.imports.get(local);
-
-        return imported?.source ? resolveExportMeaning(moduleExportsMap, imported.source, imported.imported, visited) : undefined;
-    }
+    if (namespaceExport) return rest.length === 0 ? new Set(MODULE_MEANINGS) : resolveExportMeanings(moduleExportsMap, namespaceExport, rest, visited);
 
     const reExport = info.reExports.find((candidate) => candidate.exported === name && candidate.source);
 
-    if (reExport?.source) return resolveExportMeaning(moduleExportsMap, reExport.source, reExport.local, visited);
+    if (reExport?.source) return resolveExportMeanings(moduleExportsMap, reExport.source, [reExport.local, ...rest], visited);
 
     if (name !== "default") {
         for (const exportAll of info.exportAlls) {
-            const meaning = exportAll.source ? resolveExportMeaning(moduleExportsMap, exportAll.source, name, visited) : undefined;
+            const meanings = exportAll.source ? resolveExportMeanings(moduleExportsMap, exportAll.source, path, visited) : undefined;
 
-            if (meaning) return meaning;
+            if (meanings) return meanings;
         }
     }
 
     return undefined;
 };
 
-/** Names used as a bare `typeof X` operand anywhere in the module. */
-const collectTypeofNames = (program: t.Program): Set<string> => {
-    const names = new Set<string>();
+/** Whether a file has `import("x")` types of files that are bundled with it. */
+const importsLocalTypes = async (context: TransformPluginContext, program: t.Program, importer: string): Promise<boolean> => {
+    const sources = new Set<t.StringLiteral>();
 
     walk(program, {
+        TSImportType({ source }) {
+            sources.add(source);
+        },
+    });
+
+    const targets = await Promise.all(Array.from(sources, async (source) => resolveExportSource(context, source, importer)));
+
+    return targets.some((target) => target !== undefined);
+};
+
+/** Names whose meaning may be asked for: bare `typeof X` operands, targets of namespace aliases, and exported locals. */
+const collectLookedUpNames = (program: t.Program): Set<string> => {
+    const names = new Set<string>();
+
+    for (const statement of program.body) {
+        const defaultExport = defaultExportOf(statement);
+
+        if (defaultExport?.type === "Identifier") names.add(defaultExport.name);
+    }
+
+    walk(program, {
+        ExportNamedDeclaration({ source, specifiers }) {
+            if (source) return;
+
+            for (const { local } of specifiers) names.add(nameOf(local));
+        },
+        TSImportEqualsDeclaration({ moduleReference }) {
+            if (moduleReference.type === "TSExternalModuleReference") return;
+
+            const root = getIdFromTSEntityName(moduleReference);
+
+            if (root.type === "Identifier") names.add(root.name);
+        },
         TSTypeQuery(node) {
             if (node.exprName.type === "Identifier") names.add(node.exprName.name);
         },
@@ -2071,21 +2387,27 @@ const collectModuleExports = async (
     context: TransformPluginContext,
     nodes: t.ProgramStatement[],
     id: string,
-    typeofNames: Set<string>,
+    lookedUpNames: Set<string>,
+    fileFacts: Pick<ModuleExports, "bareImports" | "scriptDeclarations" | "scriptStatements">,
 ): Promise<ModuleExports> => {
     const info: ModuleExports = {
+        ...fileFacts,
+        aliasUses: [],
         declared: new Map(),
         exportAlls: [],
         exportLocals: new Map(),
         exports: new Map(),
+        importedNames: new Set(),
         imports: new Map(),
+        namespaceExports: new Map(),
+        namespaces: collectNamespaceScopes([]),
         reExports: [],
         typeOnlyLocals: new Set(),
     };
 
     for (const node of nodes) {
         collectTypeOnlyLocals(node, info.typeOnlyLocals);
-        await collectBindings(context, node, id, info, typeofNames);
+        await collectBindings(context, node, id, info, lookedUpNames);
     }
 
     for (const node of nodes) {
@@ -2193,46 +2515,46 @@ const resolveAllModuleExports = (moduleExportsMap: Map<string, ModuleExports>): 
     return exportsByModule;
 };
 
+/**
+ * The external modules a chunk star-exports for their types only: every `export * from` path leading to them,
+ * through any number of local modules, has a `type` somewhere on it.
+ */
+const collectTypeOnlyExportAllSources = (roots: string[], moduleExportsMap: Map<string, ModuleExports>): Set<string> => {
+    const typeOnlyBySource = new Map<string, boolean>();
+    const visited = new Set<string>();
+
+    const visit = (moduleId: string, isTypeOnlyPath: boolean): void => {
+        const key = `${String(isTypeOnlyPath)}\0${moduleId}`;
+
+        if (visited.has(key)) return;
+
+        visited.add(key);
+
+        for (const { rawSource, source, typeOnly } of moduleExportsMap.get(moduleId)?.exportAlls ?? []) {
+            if (source) {
+                visit(source, isTypeOnlyPath || typeOnly);
+            } else {
+                typeOnlyBySource.set(rawSource, (typeOnlyBySource.get(rawSource) ?? true) && (isTypeOnlyPath || typeOnly));
+            }
+        }
+    };
+
+    for (const root of roots) visit(root, false);
+
+    return new Set([...typeOnlyBySource].flatMap(([source, typeOnly]) => (typeOnly ? [source] : [])));
+};
+
 const collectChunkExportInfo = (
     chunk: RenderedChunk,
     moduleExportsMap: Map<string, ModuleExports>,
     exportsByModule: Map<string, Map<string, boolean>>,
 ): ChunkExportInfo => {
-    const roots = chunk.facadeModuleId && moduleExportsMap.has(chunk.facadeModuleId) ? [chunk.facadeModuleId] : chunk.moduleIds;
-    const mergedExports = new Map<string, boolean>();
-    const typeOnlyExportAllSources = new Set<string>();
-
-    for (const root of roots) {
-        const rootExports = exportsByModule.get(root);
-
-        if (rootExports) {
-            for (const [name, typeOnly] of rootExports) {
-                setExportTypeOnly(mergedExports, name, typeOnly);
-            }
-        }
-
-        const moduleExports = moduleExportsMap.get(root);
-
-        if (!moduleExports) {
-            continue;
-        }
-
-        for (const exportAll of moduleExports.exportAlls) {
-            if (!exportAll.typeOnly || exportAll.source) {
-                continue;
-            }
-
-            typeOnlyExportAllSources.add(exportAll.rawSource);
-        }
-    }
-
-    const typeOnlyNames = new Set<string>();
-
-    for (const [name, typeOnly] of mergedExports) {
-        if (typeOnly) {
-            typeOnlyNames.add(name);
-        }
-    }
+    const facade = chunk.facadeModuleId && moduleExportsMap.has(chunk.facadeModuleId) ? chunk.facadeModuleId : undefined;
+    const typeOnlyExportAllSources = collectTypeOnlyExportAllSources(facade ? [facade] : chunk.moduleIds, moduleExportsMap);
+    // A chunk without a facade is internal: the bundler picks the names it exports, and a short alias of a value
+    // can equal the name of a type. The chunks that import from it mark their own exports.
+    const facadeExports = (facade ? exportsByModule.get(facade) : undefined) ?? new Map<string, boolean>();
+    const typeOnlyNames = new Set([...facadeExports].flatMap(([name, typeOnly]) => (typeOnly ? [name] : [])));
 
     return { typeOnlyExportAllSources, typeOnlyNames };
 };
@@ -2366,14 +2688,6 @@ const TSEntityNameToRuntime = (node: t.TSTypeName): t.Identifier | t.MemberExpre
         property: node.right,
         type: "MemberExpression",
     }) as unknown as t.MemberExpression;
-};
-
-const getIdFromTSEntityName = (node: t.TSTypeName): t.Identifier | t.ThisExpression => {
-    if (node.type === "Identifier" || node.type === "ThisExpression") {
-        return node;
-    }
-
-    return getIdFromTSEntityName(node.left);
 };
 
 const isReferenceId = (node?: t.Node | null): node is t.Identifier | t.MemberExpression => is.oneOf(node, ["Identifier", "MemberExpression"]);
@@ -2531,7 +2845,8 @@ const patchTsNamespace = (nodes: t.ProgramStatement[]) => {
             init.type === "CallExpression"
             && init.callee.type === "Identifier"
             && (init.callee.name === "__export" || init.callee.name === "__exportAll")
-            && init.arguments.length === 1
+            // Newer rolldown versions add a flags argument for a module with an external `export *`.
+            && init.arguments.length > 0
             && init.arguments[0].type === "ObjectExpression"
         ) {
             return [
@@ -2773,6 +3088,13 @@ const overwriteNode = <T>(node: t.Node, newNode: T): T => {
     return node as T;
 };
 
+/** Removes the comments that are written for the chunk as a whole: reference directives and source map pragmas. */
+const dropDirectives = <T extends t.Node>(node: T): T => {
+    node.comments = node.comments?.filter((comment) => !REFERENCE_RE.test(comment.value) && !isSourceMapPragma(comment));
+
+    return node;
+};
+
 const inheritNodeComments = <T extends t.Node>(oldNode: t.Node, newNode: T): T => {
     newNode.comments ||= [];
 
@@ -2782,9 +3104,7 @@ const inheritNodeComments = <T extends t.Node>(oldNode: t.Node, newNode: T): T =
         newNode.comments.unshift(...pragmas);
     }
 
-    newNode.comments = newNode.comments.filter((comment) => !REFERENCE_RE.test(comment.value) && !isSourceMapPragma(comment));
-
-    return newNode;
+    return dropDirectives(newNode);
 };
 
 export default createFakeJsPlugin;

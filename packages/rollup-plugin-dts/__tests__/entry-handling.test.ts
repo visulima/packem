@@ -147,6 +147,22 @@ describe("entry handling", () => {
             expect(javaScript(chunks)).toStrictEqual(javaScript(withoutDeclarations));
         });
 
+        it("keeps the globals of a script-style entry in a build that also emits JavaScript", async () => {
+            expect.assertions(3);
+
+            const directory = await createProject({
+                "extra.ts": "export { b } from './shared';",
+                "globals.ts": "interface Glob { a: 1 }\ndeclare const VERSION: Glob;",
+                "index.ts": "export { a } from './shared';",
+                "shared.ts": "export const a: number = 1;\nexport const b: number = 2;",
+            });
+            const chunks = await buildChunks(directory, ["index.ts", "extra.ts", "globals.ts"]);
+
+            expect(chunks.get("globals.d.ts")?.code.trim()).toBe("interface Glob {\n  a: 1;\n}\ndeclare const VERSION: Glob;");
+            expect(chunks.get("index.d.ts")?.exports).toStrictEqual(["a"]);
+            expect(chunks.get("extra.d.ts")?.exports).toStrictEqual(["b"]);
+        });
+
         it("keeps each entry to its own exports for declaration inputs", async () => {
             expect.assertions(2);
 
