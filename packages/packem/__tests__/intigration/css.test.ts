@@ -202,7 +202,9 @@ describe.skipIf(process.env.PACKEM_PRODUCTION_BUILD)("css", () => {
         const files: string[] = foundFiles
             .filter((dirent) => dirent.isFile())
             // @TODO: Change this readdir to @visulima/fs readdir
-            .map((dirent) => join(dirent.parentPath, dirent.name));
+            .map((dirent) => join(dirent.parentPath, dirent.name))
+            // readdir order depends on the file system (APFS vs ext4), and the snapshots are numbered by position.
+            .toSorted((a, b) => a.localeCompare(b));
 
         const css = files.filter((file) => file.endsWith(".css"));
         const cssMap = files.filter((file) => file.endsWith(".css.map"));

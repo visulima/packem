@@ -8,7 +8,7 @@ const createLogger = () => ({ debug: vi.fn(), error: vi.fn(), info: vi.fn(), log
 const NON_EMPTY_ARRAY_REGEX = /non-empty array/;
 
 type TransformContext = {
-    parse: typeof parseAst;
+    parse: (code: string) => ReturnType<typeof parseAst>;
     warn: (warning: { code: string; message: string }) => void;
 };
 
@@ -23,7 +23,7 @@ const callTransform = (plugin: ReturnType<typeof jsxRemoveAttributes>, code: str
 };
 
 type RenderChunkContext = {
-    parse: typeof parseAst;
+    parse: (code: string) => ReturnType<typeof parseAst>;
     warn: (warning: { code: string; message: string }) => void;
 };
 

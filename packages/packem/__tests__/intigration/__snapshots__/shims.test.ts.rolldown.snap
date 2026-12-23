@@ -5,7 +5,6 @@ exports[`packem shims > should include esm shim for node >20.11, if dirname, fil
 function getDirname() {
 	return __dirname;
 }
-
 exports.getDirname = getDirname;
 "
 `;
@@ -15,7 +14,6 @@ exports[`packem shims > should include esm shim for node >20.11, if dirname, fil
 function getDirname() {
 	return __dirname;
 }
-
 export { getDirname };
 "
 `;
@@ -25,7 +23,6 @@ exports[`packem shims > should include esm shim for node >20.11, if dirname, fil
 function getFilename() {
 	return __filename;
 }
-
 exports.getFilename = getFilename;
 "
 `;
@@ -35,7 +32,6 @@ exports[`packem shims > should include esm shim for node >20.11, if dirname, fil
 function getFilename() {
 	return __filename;
 }
-
 export { getFilename };
 "
 `;
@@ -48,7 +44,6 @@ function getRequireModule() {
 function esmImport() {
 	return require('url').pathToFileURL(__filename).href;
 }
-
 exports.esmImport = esmImport;
 exports.getRequireModule = getRequireModule;
 "
@@ -59,14 +54,12 @@ exports[`packem shims > should include esm shim for node >20.11, if dirname, fil
 	if (typeof require !== "undefined") return require.apply(this, arguments);
 	throw Error("Calling \`require\` for \\"" + x + "\\" in an environment that doesn't expose the \`require\` function. See https://rolldown.rs/in-depth/bundling-cjs#require-external-modules for more details.");
 });
-
 function getRequireModule() {
 	return __require("node:fs");
 }
 function esmImport() {
 	return import.meta.url;
 }
-
 export { esmImport, getRequireModule };
 "
 `;
@@ -74,14 +67,12 @@ export { esmImport, getRequireModule };
 exports[`packem shims > should include esm shim, if dirname, filename or require are found > custom-require.cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const a = 1;
-
 exports.a = a;
 "
 `;
 
 exports[`packem shims > should include esm shim, if dirname, filename or require are found > custom-require.mjs output 1`] = `
 "const a = 1;
-
 export { a };
 "
 `;
@@ -91,7 +82,6 @@ exports[`packem shims > should include esm shim, if dirname, filename or require
 function getDirname() {
 	return __dirname;
 }
-
 exports.getDirname = getDirname;
 "
 `;
@@ -104,7 +94,6 @@ const __dirname = __cjs_path__.dirname(__filename);
 function getDirname() {
 	return __dirname;
 }
-
 export { getDirname };
 "
 `;
@@ -114,7 +103,6 @@ exports[`packem shims > should include esm shim, if dirname, filename or require
 function getFilename() {
 	return __filename;
 }
-
 exports.getFilename = getFilename;
 "
 `;
@@ -125,7 +113,6 @@ const __filename = __cjs_url__.fileURLToPath(import.meta.url);
 function getFilename() {
 	return __filename;
 }
-
 export { getFilename };
 "
 `;
@@ -138,7 +125,6 @@ function getRequireModule() {
 function esmImport() {
 	return require('url').pathToFileURL(__filename).href;
 }
-
 exports.esmImport = esmImport;
 exports.getRequireModule = getRequireModule;
 "
@@ -149,21 +135,18 @@ exports[`packem shims > should include esm shim, if dirname, filename or require
 	if (typeof require !== "undefined") return require.apply(this, arguments);
 	throw Error("Calling \`require\` for \\"" + x + "\\" in an environment that doesn't expose the \`require\` function. See https://rolldown.rs/in-depth/bundling-cjs#require-external-modules for more details.");
 });
-
 function getRequireModule() {
 	return __require("node:fs");
 }
 function esmImport() {
 	return import.meta.url;
 }
-
 export { esmImport, getRequireModule };
 "
 `;
 
 exports[`packem shims > should not include esm shim, if dirname, filename or require are not found 1`] = `
 "const test = "this should be in final bundle";
-
 export { test as default };
 "
 `;

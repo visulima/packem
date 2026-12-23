@@ -2,42 +2,36 @@
 
 exports[`packem package.json exports > should allow to have folder name the same like file for export 1`] = `
 "var config_default = () => "config";
-
 module.exports = config_default;
 "
 `;
 
 exports[`packem package.json exports > should allow to have folder name the same like file for export 2`] = `
 "var config_default = () => "config";
-
 export { config_default as default };
 "
 `;
 
 exports[`packem package.json exports > should export dual package for type commonjs 1`] = `
 "var src_default = () => "index";
-
 module.exports = src_default;
 "
 `;
 
 exports[`packem package.json exports > should export dual package for type commonjs 2`] = `
 "var src_default = () => "index";
-
 export { src_default as default };
 "
 `;
 
 exports[`packem package.json exports > should export dual package for type module 1`] = `
 "var src_default = () => "index";
-
 module.exports = src_default;
 "
 `;
 
 exports[`packem package.json exports > should export dual package for type module 2`] = `
 "var src_default = () => "index";
-
 export { src_default as default };
 "
 `;
@@ -49,10 +43,8 @@ exports[`packem package.json exports > should generate different files for mts a
 		text: "hello world"
 	};
 };
-
 const result = Colorize();
 const { text, color } = result;
-
 export { color, result as default, text };
 "
 `;
@@ -64,16 +56,13 @@ exports[`packem package.json exports > should generate different files for mts a
 		text: "hello world"
 	};
 };
-
 const result = Colorize();
-
 module.exports = result;
 "
 `;
 
 exports[`packem package.json exports > should generate different files, if file with same name, but with cts and mts ending was found 1`] = `
 "const result = "mts";
-
 export { result };
 "
 `;
@@ -81,33 +70,26 @@ export { result };
 exports[`packem package.json exports > should generate different files, if file with same name, but with cts and mts ending was found 2`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const result = "cts";
-
 exports.result = result;
 "
 `;
 
 exports[`packem package.json exports > should generate output with all cjs exports > cjs output 1`] = `
-"//#region src/index.js
-const index = "index";
-//#endregion
+"const index = "index";
 export { index };
 "
 `;
 
 exports[`packem package.json exports > should generate output with all cjs exports > cjs output 2`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/index.react-server.js
 const index = "index.react-server";
-//#endregion
 exports.index = index;
 "
 `;
 
 exports[`packem package.json exports > should generate output with all cjs exports > cjs output 3`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/foo.js
 const foo = "foo";
-//#endregion
 exports.foo = foo;
 "
 `;
@@ -115,17 +97,15 @@ exports.foo = foo;
 exports[`packem package.json exports > should generate output with all cjs exports > cjs output 4`] = `
 "#!/usr/bin/env node
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/bin/cli.js
 const cli = "cli";
-//#endregion
 exports.cli = cli;
 "
 `;
 
 exports[`packem package.json exports > should generate proper assets for each exports for server components 1`] = `
-"import { Client } from './packem_shared/Client-BBMqEblW.mjs';
-import { Button } from './ui.mjs';
-import { action } from './packem_shared/action-DKFcx1Vi.mjs';
+"import { Button } from './ui.mjs';
+import { action } from './packem_shared/action-DmbJto3g.mjs';
+import { Client } from './packem_shared/Client-C4Nw0P0u.mjs';
 export { Button, Client, Client as UIClient, action };
 "
 `;
@@ -135,7 +115,6 @@ exports[`packem package.json exports > should generate proper assets for each ex
 async function action() {
 	return "server-action";
 }
-
 export { action };
 "
 `;
@@ -145,16 +124,15 @@ exports[`packem package.json exports > should generate proper assets for each ex
 function Client() {
 	return "client-module";
 }
-
 export { Client };
 "
 `;
 
 exports[`packem package.json exports > should generate proper assets for each exports for server components 4`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-const require_Client = require('./packem_shared/Client-C9ddnDzS.cjs');
 const require_ui = require('./ui.cjs');
-const require_action = require('./packem_shared/action-PXD57KE3.cjs');
+const require_action = require('./packem_shared/action-CzDDd9VW.cjs');
+const require_Client = require('./packem_shared/Client-65hGAVV8.cjs');
 exports.Button = require_ui.Button;
 exports.Client = require_Client.Client;
 exports.UIClient = require_Client.Client;
@@ -167,7 +145,6 @@ exports[`packem package.json exports > should generate proper assets for each ex
 async function action() {
 	return "server-action";
 }
-
 exports.action = action;
 "
 `;
@@ -177,21 +154,18 @@ exports[`packem package.json exports > should generate proper assets for each ex
 function Client() {
 	return "client-module";
 }
-
 exports.Client = Client;
 "
 `;
 
 exports[`packem package.json exports > should generate proper assets for each exports for server components with same layer 1`] = `
 "'use client';
-import { Client } from './packem_shared/Client-BBMqEblW.mjs';
 import React, { useState } from 'react';
-
+import { Client } from './packem_shared/Client-C4Nw0P0u.mjs';
 function Button() {
 	const [count] = useState(0);
 	return React.createElement("button", \`count: \${count}\`);
 }
-
 export { Button, Client };
 "
 `;
@@ -201,7 +175,6 @@ exports[`packem package.json exports > should generate proper assets for each ex
 function Client() {
 	return "client-module";
 }
-
 export { Client };
 "
 `;
@@ -216,12 +189,14 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -229,15 +204,13 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 	value: mod,
 	enumerable: true
 }) : target, mod));
-
-const require_Client = require('./packem_shared/Client-C9ddnDzS.cjs');
 let react = require('react');
+const require_Client = require('./packem_shared/Client-65hGAVV8.cjs');
 react = __toESM(react);
 function Button() {
 	const [count] = (0, react.useState)(0);
 	return react.default.createElement("button", \`count: \${count}\`);
 }
-
 exports.Button = Button;
 exports.Client = require_Client.Client;
 "
@@ -248,16 +221,13 @@ exports[`packem package.json exports > should generate proper assets for each ex
 function Client() {
 	return "client-module";
 }
-
 exports.Client = Client;
 "
 `;
 
 exports[`packem package.json exports > should generate proper assets with custom extensions from outputExtensionMap > cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/index.ts
 const value = "index";
-//#endregion
 exports.value = value;
 "
 `;
@@ -269,9 +239,7 @@ export { value };
 `;
 
 exports[`packem package.json exports > should generate proper assets with custom extensions from outputExtensionMap > mjs output 1`] = `
-"//#region src/index.ts
-const value = "index";
-//#endregion
+"const value = "index";
 export { value };
 "
 `;
@@ -281,7 +249,6 @@ exports[`packem package.json exports > should generate proper assets with js bas
 	__esModule: { value: true },
 	[Symbol.toStringTag]: { value: "Module" }
 });
-//#region \\0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -289,12 +256,14 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -302,15 +271,12 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 	value: mod,
 	enumerable: true
 }) : target, mod));
-//#endregion
 let my_mod = require("my-mod");
 my_mod = __toESM(my_mod);
-//#region src/index.js
 var src_default = "exports-sugar-default";
 function method() {
 	return my_mod.default.test();
 }
-//#endregion
 exports.default = src_default;
 exports.method = method;
 "
@@ -318,19 +284,16 @@ exports.method = method;
 
 exports[`packem package.json exports > should generate proper assets with js based on the package.json exports default > mjs output 1`] = `
 "import myMod from "my-mod";
-//#region src/index.js
 var src_default = "exports-sugar-default";
 function method() {
 	return myMod.test();
 }
-//#endregion
 export { src_default as default, method };
 "
 `;
 
 exports[`packem package.json exports > should support wildcard subpath exports 1`] = `
 "var src_default = () => "index";
-
 module.exports = src_default;
 "
 `;
@@ -340,7 +303,6 @@ exports[`packem package.json exports > should support wildcard subpath exports 2
 function render() {
 	console.log("Page A");
 }
-
 exports.render = render;
 "
 `;
@@ -349,7 +311,6 @@ exports[`packem package.json exports > should support wildcard subpath exports 3
 "function render() {
 	console.log("Page A");
 }
-
 export { render };
 "
 `;
@@ -359,7 +320,6 @@ exports[`packem package.json exports > should support wildcard subpath exports 4
 function render() {
 	console.log("Page B");
 }
-
 exports.render = render;
 "
 `;
@@ -368,45 +328,37 @@ exports[`packem package.json exports > should support wildcard subpath exports 5
 "function render() {
 	console.log("Page B");
 }
-
 export { render };
 "
 `;
 
 exports[`packem package.json exports > should work with ESM package with CJS main field > cjs output 1`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/index.js
 const value = "cjs";
-//#endregion
 exports.value = value;
 "
 `;
 
 exports[`packem package.json exports > should work with ESM package with CJS main field > mjs output 1`] = `
-"//#region src/index.js
-const value = "cjs";
-//#endregion
+"const value = "cjs";
 export { value };
 "
 `;
 
 exports[`packem package.json exports > should work with edge export condition 1`] = `
 "const isEdge = false;
-
 export { isEdge };
 "
 `;
 
 exports[`packem package.json exports > should work with edge export condition 2`] = `
 "const isEdge = true;
-
 export { isEdge };
 "
 `;
 
 exports[`packem package.json exports > should work with multi entries 1`] = `
 "var src_default = "index";
-
 module.exports = src_default;
 "
 `;
@@ -416,14 +368,12 @@ exports[`packem package.json exports > should work with multi entries 2`] = `
 function client(c) {
 	return "client" + c;
 }
-
 module.exports = client;
 "
 `;
 
 exports[`packem package.json exports > should work with multi types 1`] = `
 "const index = "index";
-
 export { index };
 "
 `;
@@ -437,14 +387,12 @@ export { index };
 exports[`packem package.json exports > should work with multi types 3`] = `
 "Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const index = "index";
-
 exports.index = index;
 "
 `;
 
 exports[`packem package.json exports > should work with single entry 1`] = `
 "var src_default = () => "index";
-
 module.exports = src_default;
 "
 `;

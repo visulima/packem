@@ -492,13 +492,6 @@ console.log(css);
 exports[`css > code-splitting > should work with processed inline-multi-entry css > js 3`] = `
 "'use strict';
 
-console.log("sub");
-"
-`;
-
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 4`] = `
-"'use strict';
-
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 var css = ".partial {\\n    color: rosybrown;\\n}\\n.first {\\n  color: red;\\n}\\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbInNyYy9wYXJ0aWFsLmNzcyIsInNyYy9maXJzdC5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0lBQ0ksZ0JBQWdCO0FBQ3BCO0FDREE7RUFDRSxVQUFVO0FBQ1oiLCJzb3VyY2VzQ29udGVudCI6WyIucGFydGlhbCB7XG4gICAgY29sb3I6IHJvc3licm93bjtcbn1cbiIsIkBpbXBvcnQgXCIuL3BhcnRpYWwuY3NzXCI7XG4uZmlyc3Qge1xuICBjb2xvcjogcmVkO1xufSJdfQ== */";
@@ -508,7 +501,7 @@ exports.default = css;
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 5`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 4`] = `
 "'use strict';
 
 var css = ".nondynamic2 {\\n  color: deeppink;\\n}\\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbInNyYy9ub25keW5hbWljMi5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0UsZUFBZTtBQUNqQiIsInNvdXJjZXNDb250ZW50IjpbIi5ub25keW5hbWljMiB7XG4gIGNvbG9yOiBkZWVwcGluaztcbn0iXX0= */";
@@ -517,14 +510,14 @@ console.log(css);
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 6`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 5`] = `
 "'use strict';
 
 console.log("noncss");
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 7`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 6`] = `
 "'use strict';
 
 (async () => {
@@ -535,7 +528,7 @@ exports[`css > code-splitting > should work with processed inline-multi-entry cs
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 8`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 7`] = `
 "'use strict';
 
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
@@ -544,6 +537,13 @@ var css = ".second {\\n  color: royalblue;\\n}\\n/*# sourceMappingURL=data:appli
 
 exports.css = css;
 exports.default = css;
+"
+`;
+
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 8`] = `
+"'use strict';
+
+console.log("sub");
 "
 `;
 
@@ -578,30 +578,25 @@ console.log(css);
 `;
 
 exports[`css > code-splitting > should work with processed inline-multi-entry css > js 11`] = `
-"console.log("sub");
-"
-`;
-
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 12`] = `
 "var css = ".partial {\\n    color: rosybrown;\\n}\\n.first {\\n  color: red;\\n}\\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbInNyYy9wYXJ0aWFsLmNzcyIsInNyYy9maXJzdC5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0lBQ0ksZ0JBQWdCO0FBQ3BCO0FDREE7RUFDRSxVQUFVO0FBQ1oiLCJzb3VyY2VzQ29udGVudCI6WyIucGFydGlhbCB7XG4gICAgY29sb3I6IHJvc3licm93bjtcbn1cbiIsIkBpbXBvcnQgXCIuL3BhcnRpYWwuY3NzXCI7XG4uZmlyc3Qge1xuICBjb2xvcjogcmVkO1xufSJdfQ== */";
 
 export { css, css as default };
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 13`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 12`] = `
 "var css = ".nondynamic2 {\\n  color: deeppink;\\n}\\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbInNyYy9ub25keW5hbWljMi5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0UsZUFBZTtBQUNqQiIsInNvdXJjZXNDb250ZW50IjpbIi5ub25keW5hbWljMiB7XG4gIGNvbG9yOiBkZWVwcGluaztcbn0iXX0= */";
 
 console.log(css);
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 14`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 13`] = `
 "console.log("noncss");
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 15`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 14`] = `
 "(async () => {
   await import('./noncss.mjs');
   const nestedScript = await import('./nested-script.mjs');
@@ -610,10 +605,15 @@ exports[`css > code-splitting > should work with processed inline-multi-entry cs
 "
 `;
 
-exports[`css > code-splitting > should work with processed inline-multi-entry css > js 16`] = `
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 15`] = `
 "var css = ".second {\\n  color: royalblue;\\n}\\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbInNyYy9zZWNvbmQuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFLGdCQUFnQjtBQUNsQiIsInNvdXJjZXNDb250ZW50IjpbIi5zZWNvbmQge1xuICBjb2xvcjogcm95YWxibHVlO1xufSJdfQ== */";
 
 export { css, css as default };
+"
+`;
+
+exports[`css > code-splitting > should work with processed inline-multi-entry css > js 16`] = `
+"console.log("sub");
 "
 `;
 
@@ -708,13 +708,6 @@ console.log(css);
 exports[`css > code-splitting > should work with processed multi-entry css > js 3`] = `
 "'use strict';
 
-console.log("sub");
-"
-`;
-
-exports[`css > code-splitting > should work with processed multi-entry css > js 4`] = `
-"'use strict';
-
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 var css = ".partial {\\n    color: rosybrown;\\n}\\n.first {\\n  color: red;\\n}";
@@ -724,7 +717,7 @@ exports.default = css;
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 5`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 4`] = `
 "'use strict';
 
 var css = ".nondynamic2 {\\n  color: deeppink;\\n}";
@@ -733,14 +726,14 @@ console.log(css);
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 6`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 5`] = `
 "'use strict';
 
 console.log("noncss");
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 7`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 6`] = `
 "'use strict';
 
 (async () => {
@@ -751,7 +744,7 @@ exports[`css > code-splitting > should work with processed multi-entry css > js 
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 8`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 7`] = `
 "'use strict';
 
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
@@ -760,6 +753,13 @@ var css = ".second {\\n  color: royalblue;\\n}";
 
 exports.css = css;
 exports.default = css;
+"
+`;
+
+exports[`css > code-splitting > should work with processed multi-entry css > js 8`] = `
+"'use strict';
+
+console.log("sub");
 "
 `;
 
@@ -794,30 +794,25 @@ console.log(css);
 `;
 
 exports[`css > code-splitting > should work with processed multi-entry css > js 11`] = `
-"console.log("sub");
-"
-`;
-
-exports[`css > code-splitting > should work with processed multi-entry css > js 12`] = `
 "var css = ".partial {\\n    color: rosybrown;\\n}\\n.first {\\n  color: red;\\n}";
 
 export { css, css as default };
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 13`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 12`] = `
 "var css = ".nondynamic2 {\\n  color: deeppink;\\n}";
 
 console.log(css);
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 14`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 13`] = `
 "console.log("noncss");
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 15`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 14`] = `
 "(async () => {
   await import('./noncss.mjs');
   const nestedScript = await import('./nested-script.mjs');
@@ -826,10 +821,15 @@ exports[`css > code-splitting > should work with processed multi-entry css > js 
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry css > js 16`] = `
+exports[`css > code-splitting > should work with processed multi-entry css > js 15`] = `
 "var css = ".second {\\n  color: royalblue;\\n}";
 
 export { css, css as default };
+"
+`;
+
+exports[`css > code-splitting > should work with processed multi-entry css > js 16`] = `
+"console.log("sub");
 "
 `;
 
@@ -922,13 +922,6 @@ console.log(css);
 exports[`css > code-splitting > should work with processed multi-entry-single css > js 3`] = `
 "'use strict';
 
-console.log("sub");
-"
-`;
-
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 4`] = `
-"'use strict';
-
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 var css = ".partial {\\n    color: rosybrown;\\n}\\n.first {\\n  color: red;\\n}";
@@ -938,7 +931,7 @@ exports.default = css;
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 5`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 4`] = `
 "'use strict';
 
 var css = ".nondynamic2 {\\n  color: deeppink;\\n}";
@@ -947,14 +940,14 @@ console.log(css);
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 6`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 5`] = `
 "'use strict';
 
 console.log("noncss");
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 7`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 6`] = `
 "'use strict';
 
 (async () => {
@@ -965,7 +958,7 @@ exports[`css > code-splitting > should work with processed multi-entry-single cs
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 8`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 7`] = `
 "'use strict';
 
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
@@ -974,6 +967,13 @@ var css = ".second {\\n  color: royalblue;\\n}";
 
 exports.css = css;
 exports.default = css;
+"
+`;
+
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 8`] = `
+"'use strict';
+
+console.log("sub");
 "
 `;
 
@@ -1008,30 +1008,25 @@ console.log(css);
 `;
 
 exports[`css > code-splitting > should work with processed multi-entry-single css > js 11`] = `
-"console.log("sub");
-"
-`;
-
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 12`] = `
 "var css = ".partial {\\n    color: rosybrown;\\n}\\n.first {\\n  color: red;\\n}";
 
 export { css, css as default };
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 13`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 12`] = `
 "var css = ".nondynamic2 {\\n  color: deeppink;\\n}";
 
 console.log(css);
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 14`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 13`] = `
 "console.log("noncss");
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 15`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 14`] = `
 "(async () => {
   await import('./noncss.mjs');
   const nestedScript = await import('./nested-script.mjs');
@@ -1040,10 +1035,15 @@ exports[`css > code-splitting > should work with processed multi-entry-single cs
 "
 `;
 
-exports[`css > code-splitting > should work with processed multi-entry-single css > js 16`] = `
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 15`] = `
 "var css = ".second {\\n  color: royalblue;\\n}";
 
 export { css, css as default };
+"
+`;
+
+exports[`css > code-splitting > should work with processed multi-entry-single css > js 16`] = `
+"console.log("sub");
 "
 `;
 

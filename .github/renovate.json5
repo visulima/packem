@@ -2,10 +2,10 @@
     extends: ["github>anolilab/renovate-config"],
     packageRules: [
         {
-            // rolldown 1.2.15 removed the `//#region` markers packem relies on (rolldown#11235);
-            // keep it on 1.2.14 until that is resolved. See the note above `rolldown` in pnpm-workspace.yaml.
-            matchPackageNames: ["rolldown"],
-            allowedVersions: "<=1.2.14",
+            // TypeScript 7.1 changed the native compiler package and rollup-plugin-dts cannot
+            // load it yet (visulima/packem#507). Drop this once that has landed.
+            matchPackageNames: ["typescript"],
+            allowedVersions: "<7.1",
         },
         {
             // vue-tsc 3.4 emits no fallthrough attributes in declarations even with

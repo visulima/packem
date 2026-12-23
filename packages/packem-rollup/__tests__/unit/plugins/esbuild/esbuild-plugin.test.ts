@@ -21,15 +21,9 @@ const baseConfig = (overrides: Partial<EsbuildPluginConfig> = {}): EsbuildPlugin
 
 const callTransform = async (plugin: ReturnType<typeof esbuildPlugin>, code: string, id: string, context_: Partial<PluginContext> = {}) => {
     const transform = plugin.transform as {
-        filter: { id: RegExp };
         handler: (this: PluginContext, code: string, id: string) => Promise<{ code: string; map?: unknown } | undefined>;
     };
     const context: PluginContext = { warn: vi.fn(), ...context_ } as PluginContext;
-
-    // eslint-disable-next-line vitest/no-conditional-tests -- this is a test helper, not a test body
-    if (!transform.filter.id.test(id)) {
-        return undefined;
-    }
 
     return transform.handler.call(context, code, id);
 };
@@ -43,15 +37,23 @@ describe("esbuildPlugin", () => {
         expect(plugin.name).toBe("packem:esbuild");
     });
 
-    it("should expose a transform filter that matches the default loader extensions", () => {
+    it("should only transform ids that match the default loader extensions", async () => {
         expect.assertions(3);
 
         const plugin = esbuildPlugin(baseConfig());
-        const { filter } = plugin.transform as { filter: { id: RegExp } };
 
-        expect(filter.id.test("/foo.ts")).toBe(true);
-        expect(filter.id.test("/foo.tsx")).toBe(true);
-        expect(filter.id.test("/foo.css")).toBe(false);
+        await expect(callTransform(plugin, "export const a = 1;", "/foo.ts")).resolves.toBeDefined();
+        await expect(callTransform(plugin, "export const a = 1;", "/foo.tsx")).resolves.toBeDefined();
+        await expect(callTransform(plugin, "export const a = 1;", "/foo.css")).resolves.toBeUndefined();
+    });
+
+    it("should transform virtual modules", async () => {
+        expect.assertions(1);
+
+        const plugin = esbuildPlugin(baseConfig());
+        const result = await callTransform(plugin, "const x: number = 1;\nexport { x };", "\0virtual.ts");
+
+        expect(result?.code).toContain("const x = 1");
     });
 
     it("should strip type annotations from a .ts file via real esbuild transform", async () => {
@@ -121,15 +123,12 @@ describe("esbuildPlugin", () => {
         expect(result?.code).toContain("const x = 1");
     });
 
-    it("should remove a loader from the registry when its mapped value is false", () => {
+    it("should remove a loader from the registry when its mapped value is false", async () => {
         expect.assertions(1);
 
         const plugin = esbuildPlugin(baseConfig({ loaders: { ".ts": false } }));
-        // The filter regex is computed from the loader keys at construction time,
-        // so the filter should now exclude `.ts` files entirely.
-        const { filter } = plugin.transform as { filter: { id: RegExp } };
 
-        expect(filter.id.test("/foo.ts")).toBe(false);
+        await expect(callTransform(plugin, "const x: number = 1;", "/foo.ts")).resolves.toBeUndefined();
     });
 
     it("should call PluginContext.warn for each esbuild warning surfaced during transform", async () => {

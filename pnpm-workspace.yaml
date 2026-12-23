@@ -36,70 +36,66 @@ autoInstallPeers: true
 catalogs:
   build:
     "@rollup/plugin-alias": 6.1.0
-    "@rollup/plugin-commonjs": 29.1.0
-    "@rollup/plugin-dynamic-import-vars": 2.1.5
-    "@rollup/plugin-inject": 5.0.5
+    "@rollup/plugin-commonjs": 29.1.2
+    "@rollup/plugin-dynamic-import-vars": 2.2.0
+    "@rollup/plugin-inject": 5.1.0
     "@rollup/plugin-json": 6.2.0
-    "@rollup/plugin-node-resolve": 16.0.3
-    "@rollup/plugin-replace": 6.0.3
+    "@rollup/plugin-node-resolve": 16.1.0
+    "@rollup/plugin-replace": 6.1.0
     "@rollup/plugin-wasm": 6.3.0
-    "@rollup/pluginutils": 5.6.0
+    "@rollup/pluginutils": 5.6.1
     "@visulima/packem-rollup": 1.2.6
-    "@visulima/rollup-plugin-css": 2.0.0
+    "@visulima/rollup-plugin-css": 3.0.6
     esbuild: 0.28.2
-    # Held at 1.2.14: 1.2.15 replaced the `//#region`/`//#endregion` module markers with bare
-    # `// <module id>` comments (rolldown#11235). packem's stripRolldownRegionCommentsPlugin, the
-    # integration-test normalizer and the rolldown output layout all rely on the region pairs, so
-    # taking 1.2.15 is a backend migration (likely `attachDebugInfo: "none"`), not a bump.
-    rolldown: 1.2.14
-    rollup: 4.70.1
+    rolldown: 1.5.1
+    rollup: 5.1.0
     rollup-plugin-dts: 6.5.1
     rollup-plugin-import-trace: 1.0.1
-    rollup-plugin-license: 3.7.2
+    rollup-plugin-license: 3.8.0
     rollup-plugin-lit-css: 6.0.3
     rollup-plugin-polyfill-node: 0.13.0
     rollup-plugin-pure: ^0.4.0
     rollup-plugin-svelte: ^7.2.3
     rollup-plugin-visualizer: 7.3.0
     unplugin-vue: 8.0.1
-    vite: 8.4.2
+    vite: 8.4.5
   cli:
-    "@anolilab/multi-semantic-release": 4.6.4
-    "@anolilab/semantic-release-pnpm": 8.1.37
-    "@anolilab/semantic-release-preset": 13.4.40
-    commitizen: ^4.3.2
-    semantic-release: 25.0.9
+    "@anolilab/multi-semantic-release": 4.6.7
+    "@anolilab/semantic-release-pnpm": 8.1.39
+    "@anolilab/semantic-release-preset": 13.4.43
+    commitizen: ^6.1.0
+    semantic-release: 26.0.3
   dev:
-    "@arethetypeswrong/cli": ^0.18.5
-    "@babel/core": 8.1.5
-    "@babel/parser": 8.1.5
+    "@arethetypeswrong/cli": ^0.18.6
+    "@babel/core": 8.1.9
+    "@babel/parser": 8.1.9
     "@mozilla/readability": ^0.6.0
-    "@oxc-parser/binding-linux-x64-gnu": 0.157.0
-    "@oxc-project/types": 0.157.0
+    "@oxc-parser/binding-linux-x64-gnu": 0.163.0
+    "@oxc-project/types": 0.163.0
     "@svgr/core": ^8.1.0
-    "@swc/core": 1.16.30
+    "@swc/core": 1.16.32
     "@swc/helpers": 0.5.24
     "@swc/types": 0.1.28
     babel-plugin-transform-hook-names: ^1.0.2
     babel-preset-solid: 1.9.19
-    conventional-changelog-conventionalcommits: 10.4.1
-    deeks: ^3.2.1
-    detect-indent: ^7.0.2
+    conventional-changelog-conventionalcommits: 10.4.3
+    deeks: ^3.2.2
+    detect-indent: ^8.0.0
     diff: 9.0.0
     estree-walker: ^3.0.3
     hookable: 6.1.2
     lit: 3.3.3
     mime: ^4.1.2
     nodehun: ^3.0.2
-    oxc-parser: 0.157.0
-    oxc-transform: 0.157.0
+    oxc-parser: 0.163.0
+    oxc-transform: 0.163.0
     p-queue: 10.0.0
-    package-manager-detector: ^1.9.0
+    package-manager-detector: ^1.10.0
     picocolors: ^1.1.1
-    postgraphile: 5.2.2
+    postgraphile: 5.3.0
     rs-module-lexer: 2.9.0
     safe-stable-stringify: ^3.0.1
-    sort-package-json: 4.1.0
+    sort-package-json: 4.2.0
     stylus: ^0.64.0
     sucrase: ^3.35.1
     sugarss: 5.0.2
@@ -108,17 +104,17 @@ catalogs:
     typedoc: 0.28.20
     typedoc-plugin-rename-defaults: 0.7.3
   frontend:
-    "@babel/preset-react": ^8.0.1
-    "@radix-ui/react-tooltip": ^1.4.4
+    "@babel/preset-react": ^8.1.5
+    "@radix-ui/react-tooltip": ^1.5.1
     "@vue/language-core": 3.3.14
     babel-plugin-react-compiler: 1.0.0
     preact: 11.3.0
     react: 19.3.1
     react-dom: 19.3.1
-    svelte: 5.57.3
-    vue: 3.5.47
+    svelte: 5.63.0
+    vue: 3.5.48
   icons:
-    lucide-static: 1.88.0
+    lucide-static: 1.94.0
   lint:
     "@anolilab/commitlint-config": 11.0.0
     "@anolilab/eslint-config": 31.0.3
@@ -128,15 +124,14 @@ catalogs:
     "@commitlint/cli": 21.3.0
     "@commitlint/config-conventional": 21.3.0
     "@eslint/css": 2.0.1
-    "@secretlint/secretlint-rule-preset-recommend": 13.1.0
-    eslint: 10.16.0
+    eslint: 10.17.0
     husky: ^9.1.7
-    lint-staged: 17.7.0
-    prettier: 3.10.2
+    lint-staged: 17.7.1
+    prettier: 3.10.3
     publint: 0.3.25
-    secretlint: 13.1.0
-    tailwind-csstree: 0.4.3
-    textlint: 15.8.0
+    secretlint: 15.1.0
+    tailwind-csstree: 0.4.4
+    textlint: 16.1.4
   markdown:
     turndown: 7.2.5
     turndown-plugin-gfm: ^1.0.2
@@ -144,33 +139,33 @@ catalogs:
   monorepo:
     "@visulima/vis": 6.8.0
   network:
-    browserslist: 4.29.6
+    browserslist: 4.30.0
     browserslist-config-anolilab: 10.0.0
   node:
     "@antfu/install-pkg": 2.1.0
-    "@babel/preset-env": 8.0.7
+    "@babel/preset-env": 8.1.5
     "@clack/prompts": 1.9.0
     cac: 7.1.1
     cross-env: ^10.1.0
     dts-resolver: 3.0.0
     execa: ^10.2.1
-    glob-parent: 6.0.2
+    glob-parent: 7.0.0
     oxc-resolver: 11.25.0
-    pkg-pr-new: 0.0.95
-    rimraf: 6.1.4
-    tinyexec: 1.5.1
+    pkg-pr-new: 0.0.96
+    rimraf: 6.1.6
+    tinyexec: 1.6.0
     tinyglobby: 0.2.17
   peer:
     package-manager-detector: ^1.9.0
   prod:
     "@arethetypeswrong/core": ^0.18.5
-    "@babel/parser": 8.1.5
+    "@babel/parser": 8.1.9
     "@visulima/packem-share": 1.1.5
-    audit-ci: ^7.1.1
+    audit-ci: ^8.1.0
     cjs-module-lexer: 2.3.0
     clsx: ^2.1.1
     fastest-levenshtein: 1.0.16
-    get-tsconfig: 4.14.7
+    get-tsconfig: 4.14.8
     gpt-tokenizer: ^4.1.2
     happy-dom: 21.0.4
     hookable: 6.1.2
@@ -179,15 +174,15 @@ catalogs:
     micromatch: ^4.0.8
     mlly: 1.8.2
     obug: 3.0.0
-    oxc-parser: 0.157.0
+    oxc-parser: 0.163.0
     p-queue: 10.0.0
     picomatch: 4.0.7
     plop: 4.0.5
     preline: 5.1.0
     rs-module-lexer: 2.9.0
     safe-stable-stringify: ^3.0.1
-    solid-js: 1.9.20
-    sort-package-json: 4.1.0
+    solid-js: 1.9.21
+    sort-package-json: 4.2.0
     source-map-js: ^1.3.0
     tailwind-merge: 3.7.3
     workerpool: 10.0.3
@@ -196,7 +191,7 @@ catalogs:
     yuku-parser: ^0.19.0
   script:
     jiti: 2.7.0
-    tsx: 4.23.15
+    tsx: 4.23.16
   style:
     "@csstools/css-parser-algorithms": 4.0.3
     "@csstools/css-tokenizer": 4.0.3
@@ -204,16 +199,16 @@ catalogs:
     "@tailwindcss/forms": 0.5.11
     "@tailwindcss/node": 4.3.5
     "@tailwindcss/oxide": 4.3.5
-    "@tailwindcss/postcss": 4.3.4
+    "@tailwindcss/postcss": 4.3.5
     "@tailwindcss/typography": ^0.5.20
     "@visulima/css-style-inject": 1.1.1
     clean-css: ^5.3.3
-    cssnano: 9.9.0
+    cssnano: 10.2.0
     icss-utils: ^5.1.0
     less: 4.9.1
     lightningcss: 1.33.0
     minireset.css: 0.0.7
-    postcss: 8.5.34
+    postcss: 8.5.35
     postcss-custom-properties: 15.0.5
     postcss-load-config: ^6.0.1
     postcss-modules: 9.1.4
@@ -222,8 +217,8 @@ catalogs:
     postcss-modules-scope: ^3.2.1
     postcss-modules-values: ^4.0.0
     postcss-value-parser: ^4.2.0
-    sass: 1.108.2
-    sass-embedded: 1.108.2
+    sass: 2.2.0
+    sass-embedded: 2.2.0
     tailwindcss: 4.3.5
   test:
     "@codspeed/vitest-plugin": ^6.1.1
@@ -233,11 +228,11 @@ catalogs:
     "@vitest/ui": 5.1.2
     vitest: 5.1.2
   tsc:
-    "@astrojs/ts-plugin": 1.11.0
-    "@babel/preset-typescript": ^8.0.7
+    "@astrojs/ts-plugin": 1.11.1
+    "@babel/preset-typescript": ^8.1.8
     "@total-typescript/ts-reset": ^0.6.1
     "@ts-macro/tsc": 0.3.7
-    "@volar/typescript": 2.4.33
+    "@volar/typescript": 2.4.36
     # The workspace uses the classic TypeScript compiler (5/6 API): the `tsc` dts backend,
     # vue-tsc, @volar/typescript and @ts-macro/tsc all wrap it. TypeScript 7 is the native
     # (Go) compiler with a different, minimal API those tools cannot use, so it must NOT be
@@ -247,8 +242,8 @@ catalogs:
     vue-tsc: 3.3.14
   types:
     "@types/babel__core": ^7.20.5
-    "@types/babel__generator": ^7.27.0
-    "@types/bun": 1.4.5
+    "@types/babel__generator": ^7.27.1
+    "@types/bun": 1.5.0
     "@types/clean-css": 4.2.11
     "@types/debug": 4.1.13
     "@types/estree": 1.0.11
@@ -257,11 +252,11 @@ catalogs:
     "@types/is-glob": ^4.0.4
     "@types/less": 3.0.8
     "@types/micromatch": ^4.0.10
-    "@types/node": 26.6.11
+    "@types/node": 26.6.12
     "@types/picomatch": ^4.0.3
     "@types/postcss-modules-local-by-default": ^4.0.2
     "@types/postcss-modules-scope": ^3.0.4
-    "@types/react": 19.3.3
+    "@types/react": 19.3.4
     "@types/react-dom": ^19.3.0
     "@types/semver": ^7.8.0
     "@types/stylus": ^0.48.43
@@ -271,28 +266,32 @@ catalogs:
   utils:
     cheerio: 1.2.0
     defu: 6.1.7
-    magic-string: 1.4.5
+    magic-string: 1.5.2
     semver: 7.8.6
   visulima:
     "@visulima/cerebro": 4.0.3
     "@visulima/colorize": 3.0.0
     "@visulima/find-cache-dir": 4.0.0
-    "@visulima/fs": 7.0.1
-    "@visulima/humanizer": 4.0.1
-    "@visulima/package": 6.0.1
+    "@visulima/fs": 7.0.3
+    "@visulima/humanizer": 4.0.3
+    "@visulima/package": 6.0.3
     # Bootstrap builder: the packages build with the published packem from the registry. It must
     # differ from the workspace packem version, or linkWorkspacePackages links packages/packem
     # (even through an `npm:` alias) and a clean checkout has no dist/ to build anything with.
     # The same applies to its internal deps (packem-rollup, packem-share, rollup-plugin-css,
     # rollup-plugin-dts): they are exact pins, so any that match a workspace version get linked
-    # to an unbuilt workspace package. Workspace packem is 4.0.7, and 4.0.6 pins none of the
+    # to an unbuilt workspace package. Workspace packem is 4.0.8, and 4.0.7 pins none of the
     # current workspace versions, so it is the newest usable builder.
-    "@visulima/packem": 4.0.6
+    "@visulima/packem": 4.0.7
     "@visulima/pail": 6.0.1
-    "@visulima/path": 5.0.0
+    "@visulima/path": 5.0.1
     "@visulima/source-map": 3.0.1
     "@visulima/tabular": 4.1.0
-    "@visulima/tsconfig": 3.2.40
+    "@visulima/tsconfig": 4.0.2
+  conflicts_style_ge10_2_0:
+    cssnano: ">=10.2.0"
+  conflicts_style_ge8_5_35:
+    postcss: ">=8.5.35"
 dedupeInjectedDeps: true
 dedupePeerDependents: true
 disallowWorkspaceCycles: false
@@ -334,15 +333,15 @@ minimumReleaseAgeExclude:
   # @visulima/* is our own org — we publish these and adopt them immediately, so exempt the
   # whole family by name rather than pinning each version (which every renovate/lockfile bump churns).
   - "@visulima/*"
-  - '@vue/compiler-core@3.5.40'
-  - '@vue/compiler-dom@3.5.40'
-  - '@vue/compiler-sfc@3.5.40'
-  - '@vue/compiler-ssr@3.5.40'
-  - '@vue/reactivity@3.5.40'
-  - '@vue/runtime-core@3.5.40'
-  - '@vue/runtime-dom@3.5.40'
-  - '@vue/server-renderer@3.5.40'
-  - '@vue/shared@3.5.40'
+  - "@vue/compiler-core@3.5.40"
+  - "@vue/compiler-dom@3.5.40"
+  - "@vue/compiler-sfc@3.5.40"
+  - "@vue/compiler-ssr@3.5.40"
+  - "@vue/reactivity@3.5.40"
+  - "@vue/runtime-core@3.5.40"
+  - "@vue/runtime-dom@3.5.40"
+  - "@vue/server-renderer@3.5.40"
+  - "@vue/shared@3.5.40"
   - rolldown@1.2.0
   - vue@3.5.40
   - axios@1.18.0
@@ -351,7 +350,7 @@ minimumReleaseAgeExclude:
   - shell-quote@1.8.5
   - body-parser@2.3.0
   - hono@4.12.27 || 4.13.1
-  - '@hono/node-server@2.0.5 || 2.0.10'
+  - "@hono/node-server@2.0.5 || 2.0.10"
   - immutable@5.1.8
   - svgo@4.0.2
   - fast-uri@3.1.3 || 3.1.4 || 3.1.5
@@ -359,55 +358,55 @@ minimumReleaseAgeExclude:
   - ip-address@10.4.0
   - nanoid@3.3.17
   - undici@8.10.0
-  - '@mui/core-downloads-tracker@9.4.0'
-  - '@mui/material@9.4.0'
-  - '@mui/private-theming@9.4.0'
-  - '@mui/styled-engine@9.4.0'
-  - '@mui/system@9.4.0'
-  - '@mui/types@9.4.0'
-  - '@mui/utils@9.4.0'
-  - '@rollup/rollup-android-arm-eabi@4.63.1 || 4.70.1'
-  - '@rollup/rollup-android-arm64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-darwin-arm64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-darwin-x64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-freebsd-arm64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-freebsd-x64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-arm-gnueabihf@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-arm-musleabihf@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-arm64-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-arm64-musl@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-loong64-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-loong64-musl@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-ppc64-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-ppc64-musl@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-riscv64-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-riscv64-musl@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-s390x-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-x64-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-linux-x64-musl@4.63.1 || 4.70.1'
-  - '@rollup/rollup-openbsd-x64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-openharmony-arm64@4.63.1 || 4.70.1'
-  - '@rollup/rollup-win32-arm64-msvc@4.63.1 || 4.70.1'
-  - '@rollup/rollup-win32-ia32-msvc@4.63.1 || 4.70.1'
-  - '@rollup/rollup-win32-x64-gnu@4.63.1 || 4.70.1'
-  - '@rollup/rollup-win32-x64-msvc@4.63.1 || 4.70.1'
-  - '@rspack/binding-darwin-arm64@2.2.1 || 2.3.7'
-  - '@rspack/binding-darwin-x64@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-arm64-gnu@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-arm64-musl@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-ppc64-gnu@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-riscv64-gnu@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-riscv64-musl@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-s390x-gnu@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-x64-gnu@2.2.1 || 2.3.7'
-  - '@rspack/binding-linux-x64-musl@2.2.1 || 2.3.7'
-  - '@rspack/binding-wasm32-wasi@2.2.1 || 2.3.7'
-  - '@rspack/binding-win32-arm64-msvc@2.2.1 || 2.3.7'
-  - '@rspack/binding-win32-ia32-msvc@2.2.1 || 2.3.7'
-  - '@rspack/binding-win32-x64-msvc@2.2.1 || 2.3.7'
-  - '@rspack/binding@2.2.1 || 2.3.7'
-  - '@rspack/core@2.2.1 || 2.3.7'
-  - '@vitejs/plugin-react@6.1.1'
+  - "@mui/core-downloads-tracker@9.4.0"
+  - "@mui/material@9.4.0"
+  - "@mui/private-theming@9.4.0"
+  - "@mui/styled-engine@9.4.0"
+  - "@mui/system@9.4.0"
+  - "@mui/types@9.4.0"
+  - "@mui/utils@9.4.0"
+  - "@rollup/rollup-android-arm-eabi@4.63.1 || 4.70.1"
+  - "@rollup/rollup-android-arm64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-darwin-arm64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-darwin-x64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-freebsd-arm64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-freebsd-x64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-arm-gnueabihf@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-arm-musleabihf@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-arm64-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-arm64-musl@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-loong64-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-loong64-musl@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-ppc64-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-ppc64-musl@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-riscv64-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-riscv64-musl@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-s390x-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-x64-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-linux-x64-musl@4.63.1 || 4.70.1"
+  - "@rollup/rollup-openbsd-x64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-openharmony-arm64@4.63.1 || 4.70.1"
+  - "@rollup/rollup-win32-arm64-msvc@4.63.1 || 4.70.1"
+  - "@rollup/rollup-win32-ia32-msvc@4.63.1 || 4.70.1"
+  - "@rollup/rollup-win32-x64-gnu@4.63.1 || 4.70.1"
+  - "@rollup/rollup-win32-x64-msvc@4.63.1 || 4.70.1"
+  - "@rspack/binding-darwin-arm64@2.2.1 || 2.3.7"
+  - "@rspack/binding-darwin-x64@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-arm64-gnu@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-arm64-musl@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-ppc64-gnu@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-riscv64-gnu@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-riscv64-musl@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-s390x-gnu@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-x64-gnu@2.2.1 || 2.3.7"
+  - "@rspack/binding-linux-x64-musl@2.2.1 || 2.3.7"
+  - "@rspack/binding-wasm32-wasi@2.2.1 || 2.3.7"
+  - "@rspack/binding-win32-arm64-msvc@2.2.1 || 2.3.7"
+  - "@rspack/binding-win32-ia32-msvc@2.2.1 || 2.3.7"
+  - "@rspack/binding-win32-x64-msvc@2.2.1 || 2.3.7"
+  - "@rspack/binding@2.2.1 || 2.3.7"
+  - "@rspack/core@2.2.1 || 2.3.7"
+  - "@vitejs/plugin-react@6.1.1"
   - cssnano-preset-default@9.0.0
   - cssnano-utils@7.0.0
   - cssnano@9.0.0
@@ -443,35 +442,24 @@ minimumReleaseAgeExclude:
   - rollup@4.63.1 || 4.70.1
   - stylehacks@9.0.0
   - webpack@5.110.1
-  - '@secretlint/config-creator@13.1.0'
-  - '@secretlint/config-loader@13.1.0'
-  - '@secretlint/core@13.1.0'
-  - '@secretlint/formatter@13.1.0'
-  - '@secretlint/node@13.1.0'
-  - '@secretlint/profiler@13.1.0'
-  - '@secretlint/resolver@13.1.0'
-  - '@secretlint/secretlint-rule-preset-recommend@13.1.0'
-  - '@secretlint/source-creator@13.1.0'
-  - '@secretlint/types@13.1.0'
-  - '@secretlint/walker@13.1.0'
+  - "@secretlint/config-creator@13.1.0"
+  - "@secretlint/config-loader@13.1.0"
+  - "@secretlint/core@13.1.0"
+  - "@secretlint/formatter@13.1.0"
+  - "@secretlint/node@13.1.0"
+  - "@secretlint/profiler@13.1.0"
+  - "@secretlint/resolver@13.1.0"
+  - "@secretlint/secretlint-rule-preset-recommend@13.1.0"
+  - "@secretlint/source-creator@13.1.0"
+  - "@secretlint/types@13.1.0"
+  - "@secretlint/walker@13.1.0"
   - secretlint@13.1.0
-  - '@rollup/rollup-android-x64@4.70.1'
+  - "@rollup/rollup-android-x64@4.70.1"
   - rolldown-plugin-dts@0.30.5
   - tsdown@0.23.9
   - vite@8.4.2
   - yuku@0.30.1
 
-onlyBuiltDependencies:
-  - "@parcel/watcher"
-  - "@swc/core"
-  - "@tailwindcss/oxide"
-  - esbuild
-  - less
-  - node-sass
-  - nodehun
-  - oxc-resolver
-  - rs-module-lexer
-  - unrs-resolver
 packageExtensions:
   # The generator loads its preset from its own location before the package's, which finds
   # the hoisted copy: 10.x, via @commitlint/config-conventional. 10 needs
@@ -482,24 +470,6 @@ packageExtensions:
       conventional-changelog-conventionalcommits: 9.3.1
 auditConfig:
   ignoreGhsas:
-    # GHSA-vfj7-8cjw-p6xm (braces stack exhaustion) has no fix: the advisory covers <=3.0.3
-    # and 3.0.3 is the latest published version. Reached only through dev-only micromatch,
-    # whose patterns come from our own config.
-    - GHSA-vfj7-8cjw-p6xm
-    # postcss-selector-parser is reached only from the dev-only
-    # packages/packem/__fixtures__/ecosystem/advanced-tailwind fixture, via
-    # @tailwindcss/typography, which pins 6.0.10 exactly (latest typography still does).
-    # The fix is in >=7.1.6. No untrusted CSS is parsed in the fixture.
-    - GHSA-rj75-hqrm-r3gf
-    # katex is reached only from dev-only eslint markdown linting, via
-    # micromark-extension-math, which requires ^0.16.0 (latest release still does);
-    # the fix is in >=0.18.2. No untrusted markdown is rendered.
-    - GHSA-238p-pmpm-9mq7
-    # deepmerge (prototype poisoning in mergeObject) has no fix: the advisory covers
-    # 4.2.0-4.3.1 and 4.3.1 is the latest release. Reached only from the private benchmarks
-    # package via @rollup/plugin-node-resolve and bunchee, which still require ^4.2.2 in their
-    # latest releases. Only our own rollup config objects are merged.
-    - GHSA-gcqx-w48m-w2h4
     # minimatch globparts DoS: fixed only in 11.0.1, with no 10.x backport. 11 removed makeRe(),
     # Minimatch#set and Minimatch#matchOne(), which the latest eslint-plugin-import-x (4.17.1,
     # `^9.0.3 || ^10.1.2`), typedoc (0.28.20, `^10.2.5`) and glob 7 (commitizen) still call, so
@@ -509,17 +479,13 @@ auditConfig:
     # minimatch GHSA-c859-jr93-m5j4 is fixed only in 11.0.8, with no 10.x backport. typedoc
     # (0.28.20, `^10.2.5`) still needs 10, and 11 drops the APIs named above. Dev tooling only.
     - GHSA-c859-jr93-m5j4
-    # glob GHSA-c6wh-w8c3-cv3g (absolute ignore bypassed when cwd has braces) is fixed only in
-    # 14.0.6. glob 7 (commitizen 4) and glob 8 (unified-engine via textlint-rule-alex) use the
-    # callback API that glob 9 removed. Dev tooling only, and our globs and cwd have no braces.
-    - GHSA-c6wh-w8c3-cv3g
 
 overrides:
-  '@hono/node-server@<2.0.10': ">=2.1.11"
+  # Micromark's math extension pins ^0.16; the fix is 0.18.2.
+  katex@<0.18.2: ">=0.18.2 <1"
+  # @tailwindcss/typography pins 6.0.10 exactly.
+  postcss-selector-parser@<6.1.5: ">=6.1.5 <7"
   ajv@>=7.0.0 <8.18.0: ">=8.20.0"
-  axios@>=1.0.0 <1.18.0: ">=1.22.0"
-  axios@>=1.0.0 <1.20.0: ">=1.22.0"
-  body-parser@>=2.0.0 <2.4.0: ">=2.4.0"
   brace-expansion@<5.0.12: ">=5.0.12 <6"
   # GHSA-7w5x-hrqm-74c2 is fixed in 1.7.1.
   smol-toml@<1.7.1: ">=1.7.1 <2"
@@ -527,12 +493,9 @@ overrides:
   chrono-node@<2.2.4: ">=2.10.3"
   css-what@<8.1.0: ">=8.1.0 <9"
   defu@<6.1.5: ">=6.1.7"
-  devalue@>=5.0.0 <5.8.1: ">=6.0.4"
   diff@>=5.0.0 <5.2.2: ">=9.0.0"
   esbuild@>=0.0.0 <0.28.1: ">=0.28.2"
-  eslint-plugin-sonarjs@<4.2.0: ">=4.2.3"
   fast-uri@<3.1.9: ">=3.1.9 <5"
-  flatted@<3.4.2: ">=3.6.1"
   # GHSA-mrwp-f3q8-3g9p (high) is fixed in 1.16.2; reached via http-proxy (postgraphile) and
   # axios (@codspeed/core), neither of which has a release requiring it yet.
   follow-redirects@<1.16.2: ">=1.16.2 <2"
@@ -545,17 +508,14 @@ overrides:
   glob@>=9.0.0 <14.0.6: ">=14.0.6 <15"
   handlebars@>=4.0.0 <4.7.9: ">=4.7.10"
   happy-dom@>=15.0.0 <21.0.4: ">=21.0.4"
-  html-minifier-next@<9.1.2: ">=9.1.2 <10"
-  hono@<4.12.34: ">=4.12.34 <5"
   immutable@>=5.0.0 <5.1.8: ">=5.2.1"
-  ip-address@<10.3.1: ">=10.3.1 <11"
   js-yaml@>=4.0.0 <4.3.1: ">=4.3.1 <6"
   lodash@<4.18.0: ">=4.18.1"
   lodash-es@<4.18.0: ">=4.18.1"
   markdown-it@<14.2.0: ">=15.0.3"
   markdown-it@>=14.1.0 <14.3.3: ">=15.0.3"
   markdown-it@>=15.0.0 <15.0.3: ">=15.0.3"
-  "typedoc>markdown-it": "14.3.3"
+  "typedoc>markdown-it": "14.3.4"
   # Capped below 11: minimatch 11 removed makeRe(), Minimatch#set and Minimatch#matchOne(),
   # which eslint-plugin-import-x, typedoc and glob 7/8 still call. Uncapped, a lockfile refresh
   # resolves these to 11 and eslint fails to load (see GHSA-g3hv-75wg-m249 in ignoreGhsas).
@@ -567,12 +527,9 @@ overrides:
   # exact pin, not a floor: see the cooldown note above 3.3.17 in minimumReleaseAgeExclude
   nanoid@>=3.0.0 <4: "3.3.20"
   parse5@>=7.0.0 <8.1.1: ">=8.1.1 <9"
-  path-to-regexp@>=8.0.0 <8.4.0: ">=8.4.2"
   picomatch@<2.3.2: ">=2.3.2"
   picomatch@>=4.0.0 <4.0.4: ">=4.0.7"
   postcss@<8.5.23: ">=8.5.23 <9"
-  qs@<6.16.0: ">=6.17.1"
-  shell-quote@<1.8.5: ">=1.12.0"
   terser@>=5.0.0 <5.51.3: ">=5.51.3 <6"
   # GHSA-p6vx-979v-rg4c (critical) and GHSA-jp82-f5mq-hwhp (high) are both fixed in
   # seroval 1.6.3. solid-js pins ~1.5.4, so force the patched release rather than
@@ -638,3 +595,5 @@ publicHoistPattern:
   - "*textlint-*"
 saveWorkspaceProtocol: true
 strictPeerDependencies: false
+catalog:
+  "@visulima/rollup-plugin-dts": 2.1.3

@@ -5,7 +5,9 @@ import { MagicString } from "magic-string";
 import type { Plugin } from "rollup";
 
 interface NewExpressionWithRollupExtras {
+    // rollup 4 names it `_rollupAnnotations`, rollup 5 `annotations`.
     _rollupAnnotations?: { type: string }[];
+    annotations?: { type: string }[];
     callee?: { name?: string; type?: string };
     rollupAnnotations?: { type: string }[];
     start?: number;
@@ -116,7 +118,8 @@ export const pureNewExpressionPlugin = (options: {
                     let ast: Node | undefined;
 
                     try {
-                        ast = this.parse(code);
+                        // rollup types its AST itself; the walker is typed against estree.
+                        ast = this.parse(code) as unknown as Node;
                     } catch {
                         return undefined;
                     }
@@ -203,7 +206,7 @@ export const pureNewExpressionPlugin = (options: {
                 let ast: Node | undefined;
 
                 try {
-                    ast = this.parse(code);
+                    ast = this.parse(code) as unknown as Node;
                 } catch {
                     return undefined;
                 }
@@ -216,7 +219,7 @@ export const pureNewExpressionPlugin = (options: {
                         const node = rawNode as unknown as NewExpressionWithRollupExtras;
                         const calleeName = node.callee?.name;
                         // eslint-disable-next-line no-underscore-dangle -- `_rollupAnnotations` is rollup's extended ast property name
-                        const annotations = node._rollupAnnotations;
+                        const annotations = node.annotations ?? node._rollupAnnotations;
 
                         if (
                             node.type === "NewExpression"

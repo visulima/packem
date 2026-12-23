@@ -22,7 +22,7 @@
     "devDependencies": {
         "@visulima/packem": "workspace:*",
         "esbuild": "catalog:build",
-        "rimraf": "^6.1.4"
+        "rimraf": "^6.1.6"
     },
     "engines": {
         "node": ">=20"

@@ -30,13 +30,13 @@
         "preact": "^11.3.0"
     },
     "devDependencies": {
-        "@babel/core": "^8.1.0",
-        "@babel/preset-react": "^8.0.1",
+        "@babel/core": "^8.1.9",
+        "@babel/preset-react": "^8.1.5",
         "@visulima/packem": "workspace:*",
         "babel-plugin-transform-hook-names": "^1.0.2",
         "esbuild": "catalog:build",
-        "rimraf": "^6.1.4",
-        "typescript": "^7.0.2"
+        "rimraf": "^6.1.6",
+        "typescript": "~7.0.2"
     },
     "engines": {
         "node": ">=20"

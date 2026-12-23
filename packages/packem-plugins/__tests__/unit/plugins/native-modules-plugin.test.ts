@@ -82,7 +82,11 @@ describe("nativeModules plugin", () => {
 
         type Context = ThisParameterType<typeof handler>;
 
-        const result = await handler.call(mockContext as unknown as Context, "test.js", "/test/source/file.js", { attributes: {}, isEntry: false });
+        const result = await handler.call(mockContext as unknown as Context, "test.js", "/test/source/file.js", {
+            attributes: {},
+            importerAttributes: {},
+            isEntry: false,
+        });
 
         expect(result).toBeUndefined();
     });
@@ -95,7 +99,11 @@ describe("nativeModules plugin", () => {
 
         type Context = ThisParameterType<typeof handler>;
 
-        const result = await handler.call(mockContext as unknown as Context, "\0natives:test.node", "/test/source/file.js", { attributes: {}, isEntry: false });
+        const result = await handler.call(mockContext as unknown as Context, "\0natives:test.node", "/test/source/file.js", {
+            attributes: {},
+            importerAttributes: {},
+            isEntry: false,
+        });
 
         expect(result).toBeUndefined();
     });
@@ -108,7 +116,7 @@ describe("nativeModules plugin", () => {
 
         type Context = ThisParameterType<typeof handler>;
 
-        const result = handler.call(mockContext as unknown as Context, "not-a-virtual-module");
+        const result = handler.call(mockContext as unknown as Context, "not-a-virtual-module", { attributes: {}, rawId: "not-a-virtual-module" });
 
         expect(result).toBeUndefined();
     });

@@ -92,7 +92,6 @@
         "@arethetypeswrong/cli": "catalog:dev",
         "@rollup/plugin-alias": "catalog:build",
         "@rollup/pluginutils": "catalog:build",
-        "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@total-typescript/ts-reset": "catalog:tsc",
         "@types/node": "catalog:types",
         "@vitest/coverage-v8": "catalog:test",
@@ -111,7 +110,7 @@
     },
     "peerDependencies": {
         "esbuild": "catalog:build",
-        "rollup": "catalog:build"
+        "rollup": ">=4.68.8"
     },
     "engines": {
         "node": "^22.22.2 || >= 24.10.0"

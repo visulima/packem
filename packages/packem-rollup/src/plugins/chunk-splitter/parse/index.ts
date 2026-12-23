@@ -4,12 +4,12 @@
 import assert from "node:assert/strict";
 
 import { extractAssignedNames } from "@rollup/pluginutils";
-import type { ExportAllDeclaration, ExportNamedDeclaration, Identifier } from "estree";
-import type { ModuleInfo, PluginContext } from "rollup";
+import type { Identifier } from "estree";
+import type { ast as RollupAst, ModuleInfo, PluginContext } from "rollup";
 
 import type { ParsedExportInfo } from "./types";
 
-const exportName = function* (statement: ExportNamedDeclaration): Generator<string> {
+const exportName = function* (statement: RollupAst.ExportNamedDeclaration): Generator<string> {
     switch (statement.declaration?.type) {
         case "ClassDeclaration":
         case "FunctionDeclaration": {
@@ -37,7 +37,7 @@ const exportName = function* (statement: ExportNamedDeclaration): Generator<stri
     }
 };
 
-const parseExportNamed = function* (statement: ExportNamedDeclaration): Generator<ParsedExportInfo> {
+const parseExportNamed = function* (statement: RollupAst.ExportNamedDeclaration): Generator<ParsedExportInfo> {
     if (statement.declaration) {
         for (const exportedName of exportName(statement)) {
             yield { exportedName, from: "self", type: "named" };
@@ -65,7 +65,7 @@ const parseExportNamed = function* (statement: ExportNamedDeclaration): Generato
     }
 };
 
-const parseExportAll = function* (statement: ExportAllDeclaration): Generator<ParsedExportInfo> {
+const parseExportAll = function* (statement: RollupAst.ExportAllDeclaration): Generator<ParsedExportInfo> {
     if (statement.exported) {
         yield {
             exportedName: (statement.exported as Identifier).name,
@@ -75,7 +75,7 @@ const parseExportAll = function* (statement: ExportAllDeclaration): Generator<Pa
     } else {
         yield {
             from: "other",
-            source: statement.source.value as string,
+            source: statement.source.value,
             type: "barrel",
         };
     }
@@ -119,12 +119,12 @@ const langForId = (id: string): "js" | "jsx" | "ts" | "tsx" => {
 const collectExports = function (context: PluginContext, module_: ModuleInfo): ParsedExportInfo[] {
     assert.ok(module_.code !== null, `Module ${module_.id} doesn't have associated code`);
 
-    let node: ReturnType<PluginContext["parse"]>;
+    let node: RollupAst.Program;
 
     try {
         // `lang` is a rolldown/oxc parse option (see langForId); rollup's acorn
         // parse ignores it and reads the already-transpiled JS.
-        node = context.parse(module_.code, { lang: langForId(module_.id) } as Parameters<PluginContext["parse"]>[1]);
+        node = context.parse(module_.code, { lang: langForId(module_.id) } as object);
     } catch {
         // A module whose source can't be parsed for its export list simply isn't
         // promoted to its own chunk — it stays inlined in its importer, which is

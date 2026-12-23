@@ -43,13 +43,15 @@ jobs:
 
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Wait for workflows to succeed"
               uses: "lewagon/wait-on-check-action@369769072fe522a3a8a85c03c96af1e5242a1994" # v1.9.1
-              timeout-minutes: 60
+              # The macOS legs and benches regularly queue for more than an hour behind the
+              # organisation's shared runner limit.
+              timeout-minutes: 240
               with:
                   ref: "${{ github.event.pull_request.head.sha || github.sha }}"
                   repo-token: "${{ secrets.GITHUB_TOKEN }}"
@@ -71,11 +73,12 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/setup@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/setup@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   # Nothing restores an nx cache any more; vis's task cache is not kept between runs.
                   enable-nx-cache: "false"
-                  node-version: "22.x"
+                  # semantic-release 26 requires node >=26.13.
+                  node-version: "26.15.1"
                   cache-prefix: "semantic-release"
                   install-node-gyp: "true"
                   run-npm-audit: "false"

@@ -72,7 +72,7 @@ const drain = async (iterable: AsyncGenerator<unknown>): Promise<void> => {
 };
 
 test("chunk-splitter parseExports memoization (barrel diamond)", { timeout: 0 }, async ({ bench }) => {
-    const context = buildContext(parseAst);
+    const context = buildContext(parseAst as PluginContext["parse"]);
 
     await bench.compare(
         bench("optimized: memoized parse (shared module parsed once)", () => {
@@ -100,7 +100,7 @@ test("chunk-splitter parseExports memoization (barrel diamond)", { timeout: 0 },
 
 test("chunk-splitter gatherExports end-to-end (barrel diamond)", { timeout: 0 }, async ({ bench }) => {
     await bench("optimized: full gather over diamond barrel", async () => {
-        const context = buildContext(parseAst);
+        const context = buildContext(parseAst as PluginContext["parse"]);
 
         await drain(gatherExports(context, topBarrel));
     }).run();

@@ -2,14 +2,14 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
 import { join } from "@visulima/path";
-import type { ModuleJSON, RollupCache } from "rollup";
+import type { CachedModule, RollupCache } from "rollup";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import pruneStaleRollupCache from "../../../src/utils/prune-stale-rollup-cache";
 
-const moduleWith = (id: string, resolvedIds: ModuleJSON["resolvedIds"] = {}): ModuleJSON => ({ id, resolvedIds }) as ModuleJSON;
+const moduleWith = (id: string, resolvedIds: CachedModule["resolvedIds"] = {}): CachedModule => ({ id, resolvedIds }) as CachedModule;
 
-const resolved = (id: string, external = false): ModuleJSON["resolvedIds"][string] => ({ external, id }) as ModuleJSON["resolvedIds"][string];
+const resolved = (id: string, external = false): CachedModule["resolvedIds"][string] => ({ external, id }) as CachedModule["resolvedIds"][string];
 
 describe("pruneStaleRollupCache", () => {
     let temporaryDirectoryPath: string;

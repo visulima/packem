@@ -84,11 +84,11 @@
         "clean": "rimraf node_modules dist"
     },
     "devDependencies": {
-        "@types/node": "26.6.11",
+        "@types/node": "26.6.12",
         "@visulima/packem": "workspace:*",
         "esbuild": "catalog:build",
-        "rimraf": "^6.1.4",
-        "typescript": "^7.0.2"
+        "rimraf": "^6.1.6",
+        "typescript": "~7.0.2"
     },
     "engines": {
         "node": ">=20"

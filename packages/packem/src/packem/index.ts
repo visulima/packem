@@ -17,6 +17,7 @@ import browserslist from "browserslist";
 import { createHooks } from "hookable";
 import { createJiti } from "jiti";
 import type { RollupError } from "rollup";
+import { VERSION as rollupVersion } from "rollup";
 import type { Result as ExecChild } from "tinyexec";
 import { exec } from "tinyexec";
 
@@ -896,6 +897,8 @@ const packem = async (
         getCacheHash(
             JSON.stringify({
                 packemVersion,
+                // Rollup cannot read a module cache written by another major.
+                rollupVersion,
                 version: packageJson.version,
                 ...packageJson.dependencies,
                 ...packageJson.devDependencies,

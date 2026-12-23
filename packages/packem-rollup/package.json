@@ -134,7 +134,6 @@
         "@codspeed/vitest-plugin": "catalog:test",
         "@oxc-parser/binding-linux-x64-gnu": "catalog:dev",
         "@oxc-project/types": "catalog:dev",
-        "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@swc/core": "catalog:dev",
         "@total-typescript/ts-reset": "catalog:tsc",
         "@types/babel__core": "catalog:types",

@@ -110,15 +110,31 @@ export const importAttributesPlugin = (): Plugin =>
 
         name: "packem:import-attributes",
 
-        resolveId(source, _importer) {
-            // Our virtual IDs already name the file they stand for — return as-is so the
-            // bundler doesn't try to resolve them against the filesystem.
-            if (decodeAttributeId(source)) {
-                return source;
-            }
+        resolveId: {
+            async handler(source, importer, options) {
+                // Our virtual IDs already name the file they stand for — return as-is so the
+                // bundler doesn't try to resolve them against the filesystem.
+                if (decodeAttributeId(source)) {
+                    return source;
+                }
 
-            // eslint-disable-next-line unicorn/no-null
-            return null;
+                // Rollup 5 encodes import attributes into the module ID
+                // (`a.json?attributes=…`), which no extension filter matches. Bundled
+                // modules don't need them, so drop them; externals keep theirs.
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- rolldown passes no `attributes`
+                if (Object.keys(options.attributes ?? {}).length === 0) {
+                    // eslint-disable-next-line unicorn/no-null
+                    return null;
+                }
+
+                // Resolve without them too: plugins further down the chain may load what
+                // they resolve.
+                const resolved = await this.resolve(source, importer, { ...options, attributes: {}, skipSelf: true });
+
+                // eslint-disable-next-line unicorn/no-null
+                return !resolved || resolved.external ? null : { ...resolved, attributes: {} };
+            },
+            order: "pre",
         },
 
         transform(code, id) {

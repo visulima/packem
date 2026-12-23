@@ -1,6 +1,6 @@
 import type { Node } from "estree";
 import { MagicString } from "magic-string";
-import type { NormalizedOutputOptions, Plugin, ProgramNode, RenderedChunk, SourceMapInput } from "rollup";
+import type { ast as RollupAst, NormalizedOutputOptions, Plugin, RenderedChunk, SourceMapInput } from "rollup";
 
 // Cheap gate: only bother parsing when the chunk plausibly assigns to
 // `exports`/`module.exports`. Avoids the parse cost on chunks that can't match.
@@ -144,7 +144,7 @@ export const cjsInteropPlugin = ({
                 return undefined;
             }
 
-            let ast: ProgramNode;
+            let ast: RollupAst.Program;
 
             try {
                 ast = this.parse(code);
