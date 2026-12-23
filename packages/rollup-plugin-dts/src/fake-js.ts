@@ -22,21 +22,24 @@ import type { ParseResult } from "yuku-parser";
 import { parse } from "yuku-parser";
 
 import type { OuterReference, ReferenceSite } from "./capture";
-import { chooseCaptureRenames, renameChunkBindings } from "./capture";
-import type { DeclarationMeaning, Meaning } from "./declarations";
-import { declarationMeaning, declaredNames, getIdFromTSEntityName, typeParametersOf } from "./declarations";
+import { chooseCaptureRenames, renameChunkBindings, targetServes } from "./capture";
+import type { Meaning } from "./declarations";
+import { declaredNames, getIdFromTSEntityName, typeParametersOf } from "./declarations";
 import createDefaultExportRange from "./default-export-mapping";
 import { createViewCheck, explicitExportsMeta, explicitViewId, isExplicitViewId, loadExplicitView } from "./explicit-view";
 import { filenameDtsTo, filenameJsToDts, filenameToDts, RE_DTS, RE_DTS_MAP, RE_NODE_MODULES, replaceTemplateName, resolveTemplateFunction } from "./filename";
-import type { NamespaceScopes } from "./namespace-scope";
+import type { Alias, NamespaceScopes } from "./namespace-scope";
 import {
     collectNamespaceScopes,
     createScopeTracker,
     declaredScope,
     lookupMeaning,
+    memberMeanings,
+    narrowAliasMeanings,
     outwardAlias,
     rewriteNamespaceAliases,
     rootIdentifier,
+    setPastAlias,
 } from "./namespace-scope";
 import { exportImplicitDeclarations, mergeAliasedValueExports, redirectImplicitStarExports } from "./normalize-exports";
 import type { OptionsResolved } from "./options";
@@ -123,8 +126,11 @@ type TypeParams = {
 
 /** A use of a namespace alias that stands for an outer entity. */
 interface AliasUse {
-    alias: t.TSImportEqualsDeclaration;
+    /** The alias of the outer entity, which `used` may reach through other aliases. */
+    alias: Alias;
+    reference: Dependency;
     site: ReferenceSite;
+    used: Alias;
 }
 
 interface OverloadInfo {
@@ -156,16 +162,23 @@ interface DeclarationInfo {
 }
 
 interface ModuleExports {
+    /** Uses of namespace aliases, for the ones that turn out to lack the meaning they are used in. */
+    aliasUses: AliasUse[];
     /** The modules imported without binding anything (`import "x"`), by written source and resolved id. */
     bareImports: string[];
     /** Top-level declarations and what they mean. */
-    declared: Map<string, DeclarationMeaning>;
+    declared: Map<string, Set<Meaning>>;
     exportAlls: ExportAllInfo[];
     /** Exported name → the local binding it exports. */
     exportLocals: Map<string, string>;
     exports: Map<string, boolean>;
-    /** Named/default imports: local name → what they import and from which resolved module. */
+    /** The local names of all imports, looked up or not. */
+    importedNames: Set<string>;
+    /** Local name → what it imports (`*` for the whole module) and from which resolved module. */
     imports: Map<string, { imported: string; source?: string }>;
+    /** `export * as name`: the name and the resolved module. */
+    namespaceExports: Map<string, string>;
+    namespaces: NamespaceScopes;
     reExports: ReExportInfo[];
     /** What a script-style module (no import or export) declares, to warn when it is an entry. */
     scriptDeclarations: string[];
@@ -382,6 +395,7 @@ const createFakeJsPlugin = (
             // Invalidate the per-render type-only propagation cache so watch-mode
             // rebuilds recompute it from the freshly-populated moduleExportsMap.
             resolvedExportsByModule = undefined;
+            resolveAliases();
             scriptPlacements = undefined;
             emittedScriptFiles.clear();
         },
@@ -458,7 +472,9 @@ const createFakeJsPlugin = (
         fileCommentsMap.delete(id);
         const fileFacts = { bareImports: bareImports.flat(), scriptDeclarations };
 
-        moduleExportsMap.set(id, await collectModuleExports(this, program.body, id, collectTypeofNames(program), fileFacts));
+        const moduleExports = await collectModuleExports(this, program.body, id, collectLookedUpNames(program), fileFacts);
+
+        moduleExportsMap.set(id, moduleExports);
 
         const directives = collectReferenceDirectives(file.comments);
         const scripts: InlinableScript[] = [];
@@ -550,9 +566,10 @@ const createFakeJsPlugin = (
         }
 
         const namespaces = collectNamespaceScopes(program.body);
-
         // Where aliases of outer entities are used.
-        const aliasUses: AliasUse[] = [];
+        const { aliasUses } = moduleExports;
+
+        moduleExports.namespaces = namespaces;
 
         const defaultExportRange = sourcemap ? createDefaultExportRange(program.body, code, () => this.getCombinedSourcemap().mappings) : undefined;
 
@@ -676,8 +693,7 @@ const createFakeJsPlugin = (
                 childrenSet,
                 identifierMap,
                 preserveImportTypeCache,
-                namespaces,
-                aliasUses,
+                moduleExports,
             );
             const children = [...childrenSet].filter((child) => bindings.every((b) => child !== b));
 
@@ -826,7 +842,7 @@ const createFakeJsPlugin = (
 
         // The bundler may write an alias's target where the alias is used, so it must not be hidden there either.
         for (const { alias, site } of aliasUses) {
-            const target = outerReferences.get(alias.moduleReference as unknown as Dependency);
+            const target = outerReferences.get(alias.statement.moduleReference as unknown as Dependency);
 
             if (!target) continue;
 
@@ -1283,6 +1299,14 @@ const createFakeJsPlugin = (
             );
         }
 
+        for (const id of chunk.moduleIds) {
+            for (const { reference, site, used } of moduleExportsMap.get(id)?.aliasUses ?? []) {
+                const root = rootIdentifier(reference);
+
+                if (root) setPastAlias(root, !targetServes(used, site.meaning));
+            }
+        }
+
         rewriteNamespaceAliases(program);
         appendInlinedScripts(program, [...inlinedScripts.values()], sourcemap);
 
@@ -1297,6 +1321,18 @@ const createFakeJsPlugin = (
             code: result.code,
             map: (result.map ?? null) as SourceMapInput | null,
         };
+    }
+
+    /** Finds out what aliases of declarations in other files mean, which takes every file to have been transformed. */
+    function resolveAliases(): void {
+        for (const [id, { namespaces }] of moduleExportsMap) {
+            narrowAliasMeanings(namespaces, (target) => resolveLocalMeanings(moduleExportsMap, id, target, new Set()));
+        }
+    }
+
+    /** Whether an outer binding of the name was only kept in case the alias around the reference lacks its meaning. */
+    function isAliasReference({ alias, meaning }: OuterReference, node: t.Node): boolean {
+        return alias !== undefined && targetServes(alias, lookupMeaning(node, meaning));
     }
 
     /** The new names for the chunk bindings that a namespace member or type parameter hides somewhere. */
@@ -1315,7 +1351,7 @@ const createFakeJsPlugin = (
             rendered.flatMap((node, index) => {
                 const reference = deps[index] && outerReferences.get(deps[index]);
 
-                if (!reference || !node) return [];
+                if (!reference || !node || isAliasReference(reference, deps[index])) return [];
 
                 return [{ node, reference: isGlobalBlock(decl) ? { ...reference, scopes: [...reference.scopes, globalMembers] } : reference }];
             }),
@@ -1326,7 +1362,9 @@ const createFakeJsPlugin = (
 
     /** Puts what the bundler made of a dependency back into the declaration. */
     function restoreDependency(original: Dependency, rendered: t.Expression | null | undefined, renames: Map<string, string>): void {
-        if (!rendered) return;
+        const reference = outerReferences.get(original);
+
+        if (!rendered || (reference && isAliasReference(reference, original))) return;
 
         let dependency = rendered;
 
@@ -1343,7 +1381,7 @@ const createFakeJsPlugin = (
         }
 
         const isGlobal = restoreGlobalTypeofName(original, dependency);
-        const root = !isGlobal && outerReferences.has(original) ? rootIdentifier(dependency) : undefined;
+        const root = !isGlobal && reference ? rootIdentifier(dependency) : undefined;
 
         if (root) root.name = renames.get(root.name) ?? root.name;
 
@@ -1361,7 +1399,8 @@ const createFakeJsPlugin = (
         if (!operand || transformed.type !== "Identifier") return false;
 
         const imported = moduleExportsMap.get(operand.moduleId)?.imports.get(operand.name);
-        const isGlobal = Boolean(imported?.source && resolveExportMeaning(moduleExportsMap, imported.source, imported.imported, new Set()) === "type");
+        const meanings = imported?.source ? resolveExportMeanings(moduleExportsMap, imported.source, [imported.imported], new Set()) : undefined;
+        const isGlobal = meanings !== undefined && !meanings.has("value");
 
         if (isGlobal) transformed.name = operand.name;
 
@@ -1437,8 +1476,7 @@ const createFakeJsPlugin = (
         // Module-scoped cache (keyed by import specifier, shared across all declarations of the
         // same module/importer) so `context.resolve` for `import("x").T` runs once per specifier.
         preserveImportTypeCache: Map<string, boolean>,
-        namespaces: NamespaceScopes,
-        aliasUses: AliasUse[],
+        { aliasUses, declared, importedNames, imports, namespaces }: ModuleExports,
     ): Promise<Dependency[]> {
         const dependencies = new Set<Dependency>();
         const seen = new Set<t.Node>();
@@ -1595,11 +1633,11 @@ const createFakeJsPlugin = (
 
         // Adds a reference to an outer binding. Called directly for one that means the outer module whatever is
         // declared around it, such as an import type.
-        function addDependency(node: Dependency, meaning: Meaning | "any") {
+        function addDependency(node: Dependency, meaning: Meaning | "any", alias?: Alias) {
             if (isThisExpression(node)) return;
 
             // A type parameter reference stays inside its declaration, so nothing outside can hide it.
-            if (!rootIdentifier(node)?.name.startsWith(TYPE_PARAM_PREFIX)) outerReferences.set(node, { meaning, scopes: scopes.around() });
+            if (!rootIdentifier(node)?.name.startsWith(TYPE_PARAM_PREFIX)) outerReferences.set(node, { alias, meaning, scopes: scopes.around() });
 
             dependencies.add(node);
         }
@@ -1619,8 +1657,16 @@ const createFakeJsPlugin = (
             const used = scopes.aliasFor(root.name, wanted);
             const alias = used && outwardAlias(used, namespaces);
 
+            if (!alias) return;
+
             // What can hide the target written here is whatever can hide this name: a namespace, for `alias.member`.
-            if (alias) aliasUses.push({ alias: alias.statement, site: { meaning: wanted, scopes: scopes.around() } });
+            aliasUses.push({ alias, reference: node, site: { meaning: wanted, scopes: scopes.around() }, used });
+
+            // An alias of another file's declaration may turn out to lack this meaning. Then the reference is to the
+            // file's own binding of that name, which has to be kept for it (see `resolveAliases`).
+            const isUndecided = wanted !== "any" && !used.meanings && !used.merged.has(wanted) && imports.get(alias.target[0])?.source !== undefined;
+
+            if (isUndecided && (declared.get(root.name)?.has(wanted) ?? importedNames.has(root.name))) addDependency(node, meaning, used);
         }
     }
 
@@ -2075,7 +2121,11 @@ const collectExportInfo = async (context: TransformPluginContext, node: t.Progra
         // `export * as ns from "..."` is a named export of the namespace object, not a
         // star re-export (babel modelled this as an ExportNamespaceSpecifier instead).
         if (node.exported) {
+            const source = await resolveExportSource(context, node.source, id);
+
             info.exports.set(nameOf(node.exported), node.exportKind === "type");
+
+            if (source) info.namespaceExports.set(nameOf(node.exported), source);
 
             return;
         }
@@ -2094,11 +2144,13 @@ const collectBindings = async (
     node: t.ProgramStatement,
     id: string,
     info: ModuleExports,
-    typeofNames: Set<string>,
+    lookedUpNames: Set<string>,
 ): Promise<void> => {
     if (node.type === "ImportDeclaration") {
-        // Only imports used as a `typeof` operand are ever looked up again, so only those pay for a resolve.
-        if (node.specifiers.every((specifier) => !typeofNames.has(specifier.local.name))) return;
+        for (const { local } of node.specifiers) info.importedNames.add(local.name);
+
+        // Only some imports are ever looked up again, so only those pay for a resolve.
+        if (node.specifiers.every((specifier) => !lookedUpNames.has(specifier.local.name))) return;
 
         const source = await resolveExportSource(context, node.source, id);
 
@@ -2107,6 +2159,8 @@ const collectBindings = async (
                 info.imports.set(specifier.local.name, { imported: nameOf(specifier.imported), source });
             } else if (specifier.type === "ImportDefaultSpecifier") {
                 info.imports.set(specifier.local.name, { imported: "default", source });
+            } else {
+                info.imports.set(specifier.local.name, { imported: "*", source });
             }
         }
 
@@ -2117,10 +2171,7 @@ const collectBindings = async (
 
     if (declaration) {
         for (const [name, meanings] of declaredNames(node)) {
-            const meaning = declarationMeaning(meanings);
-            const previous = info.declared.get(name);
-
-            info.declared.set(name, previous && previous !== meaning ? "both" : meaning);
+            info.declared.set(name, new Set([...(info.declared.get(name) ?? []), ...meanings]));
 
             if (node.type === "ExportNamedDeclaration") info.exportLocals.set(name, name);
         }
@@ -2135,19 +2186,43 @@ const collectBindings = async (
     }
 };
 
+const MODULE_MEANINGS: Meaning[] = ["namespace", "value"];
+
 /**
- * What an exported name means in a module, followed through local bindings, imports and
- * re-exports. `undefined` when it cannot be told (external module, namespace, cycle), which
- * callers must treat as "possibly anything".
+ * What a name of a module means at its top level, or a member of it (`["Name", "member"]`). `undefined` when it cannot
+ * be told (external module, cycle), which callers must treat as "possibly anything".
  */
-const resolveExportMeaning = (
+const resolveLocalMeanings = (
     moduleExportsMap: Map<string, ModuleExports>,
     moduleId: string,
-    name: string,
+    path: string[],
     visited: Set<string>,
-): DeclarationMeaning | undefined => {
-    const key = `${moduleId}\0${name}`;
+): Set<Meaning> | undefined => {
     const info = moduleExportsMap.get(moduleId);
+    const [name, ...rest] = path;
+    const declared = info?.declared.get(name);
+
+    if (!info || declared) return rest.length === 0 ? declared : info && memberMeanings(info.namespaces, path);
+
+    const imported = info.imports.get(name);
+
+    if (!imported?.source) return undefined;
+
+    if (imported.imported !== "*") return resolveExportMeanings(moduleExportsMap, imported.source, [imported.imported, ...rest], visited);
+
+    return rest.length === 0 ? new Set(MODULE_MEANINGS) : resolveExportMeanings(moduleExportsMap, imported.source, rest, visited);
+};
+
+/** What an export of a module means, or a member of it, followed through local bindings, imports and re-exports. */
+const resolveExportMeanings = (
+    moduleExportsMap: Map<string, ModuleExports>,
+    moduleId: string,
+    path: string[],
+    visited: Set<string>,
+): Set<Meaning> | undefined => {
+    const key = `${moduleId}\0${path.join(".")}`;
+    const info = moduleExportsMap.get(moduleId);
+    const [name, ...rest] = path;
 
     if (!info || visited.has(key)) return undefined;
 
@@ -2155,36 +2230,44 @@ const resolveExportMeaning = (
 
     const local = info.exportLocals.get(name);
 
-    if (local) {
-        const declared = info.declared.get(local);
+    if (local) return resolveLocalMeanings(moduleExportsMap, moduleId, [local, ...rest], visited);
 
-        if (declared) return declared;
+    const namespaceExport = info.namespaceExports.get(name);
 
-        const imported = info.imports.get(local);
-
-        return imported?.source ? resolveExportMeaning(moduleExportsMap, imported.source, imported.imported, visited) : undefined;
-    }
+    if (namespaceExport) return rest.length === 0 ? new Set(MODULE_MEANINGS) : resolveExportMeanings(moduleExportsMap, namespaceExport, rest, visited);
 
     const reExport = info.reExports.find((candidate) => candidate.exported === name && candidate.source);
 
-    if (reExport?.source) return resolveExportMeaning(moduleExportsMap, reExport.source, reExport.local, visited);
+    if (reExport?.source) return resolveExportMeanings(moduleExportsMap, reExport.source, [reExport.local, ...rest], visited);
 
     if (name !== "default") {
         for (const exportAll of info.exportAlls) {
-            const meaning = exportAll.source ? resolveExportMeaning(moduleExportsMap, exportAll.source, name, visited) : undefined;
+            const meanings = exportAll.source ? resolveExportMeanings(moduleExportsMap, exportAll.source, path, visited) : undefined;
 
-            if (meaning) return meaning;
+            if (meanings) return meanings;
         }
     }
 
     return undefined;
 };
 
-/** Names used as a bare `typeof X` operand anywhere in the module. */
-const collectTypeofNames = (program: t.Program): Set<string> => {
+/** Names whose meaning may be asked for: bare `typeof X` operands, targets of namespace aliases, and exported locals. */
+const collectLookedUpNames = (program: t.Program): Set<string> => {
     const names = new Set<string>();
 
     walk(program, {
+        ExportNamedDeclaration({ source, specifiers }) {
+            if (source) return;
+
+            for (const { local } of specifiers) names.add(nameOf(local));
+        },
+        TSImportEqualsDeclaration({ moduleReference }) {
+            if (moduleReference.type === "TSExternalModuleReference") return;
+
+            const root = getIdFromTSEntityName(moduleReference);
+
+            if (root.type === "Identifier") names.add(root.name);
+        },
         TSTypeQuery(node) {
             if (node.exprName.type === "Identifier") names.add(node.exprName.name);
         },
@@ -2197,23 +2280,27 @@ const collectModuleExports = async (
     context: TransformPluginContext,
     nodes: t.ProgramStatement[],
     id: string,
-    typeofNames: Set<string>,
+    lookedUpNames: Set<string>,
     fileFacts: Pick<ModuleExports, "bareImports" | "scriptDeclarations">,
 ): Promise<ModuleExports> => {
     const info: ModuleExports = {
         ...fileFacts,
+        aliasUses: [],
         declared: new Map(),
         exportAlls: [],
         exportLocals: new Map(),
         exports: new Map(),
+        importedNames: new Set(),
         imports: new Map(),
+        namespaceExports: new Map(),
+        namespaces: collectNamespaceScopes([]),
         reExports: [],
         typeOnlyLocals: new Set(),
     };
 
     for (const node of nodes) {
         collectTypeOnlyLocals(node, info.typeOnlyLocals);
-        await collectBindings(context, node, id, info, typeofNames);
+        await collectBindings(context, node, id, info, lookedUpNames);
     }
 
     for (const node of nodes) {

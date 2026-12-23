@@ -8,7 +8,7 @@ import { b, nameOf } from "yuku-ast";
 import type * as t from "yuku-parser";
 
 import type { Meaning } from "./declarations";
-import type { Scope } from "./namespace-scope";
+import type { Alias, Scope } from "./namespace-scope";
 import { isDeclaredIn, lookupMeaning, rootIdentifier } from "./namespace-scope";
 
 /** Where a reference to an outer binding sits, and what the place means. */
@@ -20,9 +20,14 @@ interface ReferenceSite {
 
 /** A reference to an outer binding, where it is written. */
 interface OuterReference extends ReferenceSite {
+    /** An alias around the reference that has its name, and is what it refers to unless it lacks the meaning. */
+    alias?: Alias;
     /** For the target of a namespace alias: the places that use the alias, where the target may be written too. */
     aliasUses?: ReferenceSite[];
 }
+
+/** Whether the target of an alias can have a meaning. One that is not known always can. */
+const targetServes = ({ meanings }: Alias, meaning: Meaning | "any"): boolean => meaning === "any" || !meanings || meanings.has(meaning);
 
 /** A new name for each chunk binding that is hidden at one of its references, as the bundler rendered them. */
 const chooseCaptureRenames = (rendered: { node: t.Node; reference: OuterReference }[], bindings: Set<string>): Map<string, string> => {
@@ -99,4 +104,4 @@ const renameChunkBindings = (statements: t.ProgramStatement[], renames: Map<stri
 };
 
 export type { OuterReference, ReferenceSite };
-export { chooseCaptureRenames, renameChunkBindings };
+export { chooseCaptureRenames, renameChunkBindings, targetServes };

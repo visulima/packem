@@ -422,6 +422,77 @@ describe("an alias that lacks a meaning", () => {
     });
 });
 
+describe("an alias of another file's declaration that lacks a meaning", () => {
+    const FILES = { "l.d.ts": "export interface Foo { l: 1 }\nexport declare const val: 9;" };
+    const STAR = "import * as L from './l';";
+    const OUTER = "export declare const Foo: 7;";
+    const NAMESPACE = "export declare namespace N { import Foo = L.Foo; const q: typeof Foo; const p: Foo; }";
+    const CONSUMER = "import { N } from './index';\nexport const q: 7 = N.q;\nexport const p: 1 = N.p.l;";
+
+    it.each<[string, Record<string, string>]>([
+        ["the file's own", { "index.d.ts": [STAR, OUTER, NAMESPACE].join("\n") }],
+        ["an imported one", { "f.d.ts": OUTER, "index.d.ts": [STAR, "import { Foo } from './f';", NAMESPACE].join("\n") }],
+        [
+            "a renamed one",
+            {
+                "index.d.ts": [STAR, "declare const Foo: 7;", NAMESPACE, "export { Foo as Mine };\nexport { Foo } from './other';"].join("\n"),
+                "other.d.ts": "export declare const Foo: 'other';",
+            },
+        ],
+        ["one next to an exported alias", { "index.d.ts": [STAR, OUTER, NAMESPACE.replace("import Foo", "export import Foo")].join("\n") }],
+        ["one next to an alias of an alias", { "index.d.ts": [STAR, OUTER, NAMESPACE.replace("import Foo = L", "import A = L; import Foo = A")].join("\n") }],
+        ["a member it merges with", { "index.d.ts": [STAR, "export declare const Foo: 8;", NAMESPACE.replace("L.Foo;", "L.Foo; const Foo: 7;")].join("\n") }],
+        [
+            "one hidden by an alias that goes through other files",
+            {
+                "a.d.ts": "export * as ns from './b';",
+                "b.d.ts": "import { Foo } from './l';\nexport { Foo };",
+                "index.d.ts": ["import { ns } from './a';", OUTER, NAMESPACE.replace("L.Foo", "ns.Foo")].join("\n"),
+            },
+        ],
+        [
+            "one in a file the other imports from",
+            {
+                "index.d.ts": [STAR, OUTER, NAMESPACE].join("\n"),
+                "l.d.ts": `import * as I from './index';\n${FILES["l.d.ts"]}\nexport type Back = typeof I.Foo;`,
+            },
+        ],
+    ])("leaves that meaning to the outer declaration (%s)", async (_, files) => {
+        expect.assertions(2);
+
+        const { regenerate, typeCheck } = await build({ ...FILES, ...files });
+
+        expect(typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+
+        // Kept apart, the alias's target is an import of the chunk.
+        const separate = await regenerate({ preserveModules: true });
+
+        expect(separate.typeCheck({ "consumer.ts": CONSUMER })).toStrictEqual([]);
+    });
+
+    it("leaves it to a declaration of an enclosing namespace", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            ...FILES,
+            "index.d.ts": `${STAR}\nexport declare namespace O { const Foo: 7; ${NAMESPACE.replace("export declare ", "")} }`,
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { O } from './index';\nexport const q: 7 = O.N.q;\nexport const p: 1 = O.N.p.l;" })).toStrictEqual([]);
+    });
+
+    it("still serves the meaning it has", async () => {
+        expect.assertions(1);
+
+        const { typeCheck } = await build({
+            ...FILES,
+            "index.d.ts": `${STAR}\nexport interface Foo { top: 1 }\nexport declare namespace N { import Foo = L.Foo; const p: Foo; }`,
+        });
+
+        expect(typeCheck({ "consumer.ts": "import { N } from './index';\nexport const p: 1 = N.p.l;" })).toStrictEqual([]);
+    });
+});
+
 describe("a use of a member through an alias of an outer namespace", () => {
     it.each([
         ["in a type", "interface U { a: A.Foo }", "export const u: N.In.U = { a: { outer: 1 } };"],

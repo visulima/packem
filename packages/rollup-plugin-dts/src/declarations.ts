@@ -8,9 +8,6 @@ import type * as t from "yuku-parser";
 /** The declaration space a name lives in, or a reference looks in. */
 type Meaning = "namespace" | "type" | "value";
 
-/** Whether a top-level name is a type, a value, or both (class, enum, merged). */
-type DeclarationMeaning = "both" | "type" | "value";
-
 const ALL_MEANINGS: Meaning[] = ["namespace", "type", "value"];
 
 const unwrapExport = (node: t.ProgramStatement): t.Node => (node.type === "ExportNamedDeclaration" && node.declaration ? node.declaration : node);
@@ -77,12 +74,6 @@ const declaredNames = (statement: t.ProgramStatement): [string, Meaning[]][] => 
     }
 };
 
-const declarationMeaning = (meanings: Meaning[]): DeclarationMeaning => {
-    if (!meanings.includes("value")) return "type";
-
-    return meanings.length === 1 ? "value" : "both";
-};
-
 /** The `a` of the entity name `a.b.c`. */
 const getIdFromTSEntityName = (node: t.TSTypeName): t.Identifier | t.ThisExpression => {
     if (node.type === "Identifier" || node.type === "ThisExpression") {
@@ -115,5 +106,5 @@ const wrapInExport = (declaration: t.ProgramStatement): t.ProgramStatement => {
     return wrapper;
 };
 
-export type { DeclarationMeaning, Meaning };
-export { declarationMeaning, declaredNames, getIdFromTSEntityName, idSegments, typeParametersOf, unwrapExport, wrapInExport };
+export type { Meaning };
+export { declaredNames, getIdFromTSEntityName, idSegments, typeParametersOf, unwrapExport, wrapInExport };

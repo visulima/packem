@@ -19,6 +19,10 @@ type Scope = Map<string, Set<Meaning>>;
 interface Alias {
     /** The scopes around it, its own block's last. */
     chain: Scope[];
+    /** What its target means, once that is known (see `narrowAliasMeanings`). */
+    meanings?: Set<Meaning>;
+    /** What the declarations it merges with in its block mean. */
+    merged: Set<Meaning>;
     statement: t.TSImportEqualsDeclaration;
     /** The names of the entity it stands for, as written. */
     target: string[];
@@ -29,6 +33,8 @@ interface NamespaceScopes {
     aliases: Map<Scope, Map<string, Alias>>;
     /** The scopes around the inside of each namespace block or enum, those of the enclosing ones first. */
     blocks: Map<t.Node, Scope[]>;
+    /** What the blocks of each top-level or nested namespace share, by its dotted path (`.A.B`). */
+    members: Map<string, Scope>;
 }
 
 const declare = (scope: Scope, name: string, meanings: Meaning[]): void => {
@@ -61,29 +67,71 @@ const blockScopes = (block: t.TSModuleBlock, outer: Scope[], shared: Scope, scop
         }
 
         if (declaration.type === "TSImportEqualsDeclaration" && declaration.moduleReference.type !== "TSExternalModuleReference") {
-            const alias = { chain, statement: declaration, target: idSegments(declaration.moduleReference) };
+            const { name } = declaration.id;
+            const others = block.body.filter((other) => other !== statement).flatMap((other) => declaredNames(other));
+            const merged = new Set(others.flatMap(([other, meanings]) => (other === name ? meanings : [])));
+            const alias = { chain, merged, statement: declaration, target: idSegments(declaration.moduleReference) };
 
-            declareAlias(scopes, own, declaration.id.name, alias);
+            declareAlias(scopes, own, name, alias);
 
-            if (isShared) declareAlias(scopes, shared, declaration.id.name, alias);
+            if (isShared) declareAlias(scopes, shared, name, alias);
         }
     }
 
     return own;
 };
 
+const isDeclaredIn = (scopes: Scope[], name: string, meaning: Meaning | "any"): boolean =>
+    scopes.some((scope) => {
+        const meanings = scope.get(name);
+
+        return meanings !== undefined && (meaning === "any" || meanings.has(meaning));
+    });
+
+/** The innermost scope around an alias that declares the name its target starts with. */
+const declaringScope = ({ chain, target }: Alias, root: string): Scope | undefined =>
+    chain.findLast((candidate) => isDeclaredIn([candidate], root, target.length > 1 ? "namespace" : "any"));
+
+/** The meanings of a member of a namespace declared in the file, as far as they are known. */
+const memberMeanings = ({ aliases, members }: NamespaceScopes, path: string[]): Set<Meaning> | undefined => {
+    const scope = members.get(`.${path.slice(0, -1).join(".")}`);
+    const name = path.at(-1) ?? "";
+    const alias = scope && aliases.get(scope)?.get(name);
+
+    return alias && !alias.meanings ? undefined : scope?.get(name);
+};
+
+/** The outer entity an alias stands for, following aliases of aliases. `undefined` for one inside a namespace. */
+const outwardTarget = (alias: Alias, scopes: NamespaceScopes, seen = new Set<Alias>()): string[] | undefined => {
+    if (seen.has(alias)) return undefined;
+
+    seen.add(alias);
+
+    const [root, ...rest] = alias.target;
+    const scope = declaringScope(alias, root);
+
+    if (!scope) return alias.target;
+
+    const next = scopes.aliases.get(scope)?.get(root);
+    const prefix = next && outwardTarget(next, scopes, seen);
+
+    return prefix && [...prefix, ...rest];
+};
+
 /**
- * An alias has the meanings of its target, which is known when that is a member of a namespace of this file. Without
- * them it counts for every meaning, and would hide an outer declaration of its name from a use it cannot serve.
+ * An alias has the meanings of its target, as far as `meaningsOf` knows them. Without them it counts for every
+ * meaning, and would hide an outer declaration of its name from a use it cannot serve.
  */
-const narrowAliasMeanings = ({ aliases }: NamespaceScopes, namespaceAt: Map<string, Scope>): void => {
-    for (const [scope, declared] of aliases) {
-        for (const [name, { chain, target }] of declared) {
-            if (target.length < 2 || chain.some((candidate) => candidate.has(target[0]))) continue;
+const narrowAliasMeanings = (scopes: NamespaceScopes, meaningsOf: (target: string[]) => Set<Meaning> | undefined): void => {
+    for (const [scope, declared] of scopes.aliases) {
+        for (const [name, alias] of declared) {
+            const target = outwardTarget(alias, scopes);
+            const meanings = target && target.length > 1 ? meaningsOf(target) : undefined;
 
-            const meanings = namespaceAt.get(`.${target.slice(0, -1).join(".")}`)?.get(target.at(-1) ?? "");
+            if (!meanings) continue;
 
-            if (meanings) scope.set(name, meanings);
+            alias.meanings = meanings;
+            scope.set(name, new Set([...meanings, ...alias.merged]));
         }
     }
 };
@@ -94,7 +142,7 @@ const narrowAliasMeanings = ({ aliases }: NamespaceScopes, namespaceAt: Map<stri
  */
 const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScopes => {
     const byPath = new Map<string, Scope>();
-    const scopes: NamespaceScopes = { aliases: new Map(), blocks: new Map() };
+    const scopes: NamespaceScopes = { aliases: new Map(), blocks: new Map(), members: byPath };
 
     const sharedScope = (path: string): Scope => {
         let scope = byPath.get(path);
@@ -146,7 +194,7 @@ const collectNamespaceScopes = (statements: t.ProgramStatement[]): NamespaceScop
 
     for (const statement of statements) visit(unwrapExport(statement), "", []);
 
-    narrowAliasMeanings(scopes, byPath);
+    narrowAliasMeanings(scopes, (target) => memberMeanings(scopes, target));
 
     return scopes;
 };
@@ -175,13 +223,6 @@ const parameterNames = (node: t.Node): string[] => {
     );
 };
 
-const isDeclaredIn = (scopes: Scope[], name: string, meaning: Meaning | "any"): boolean =>
-    scopes.some((scope) => {
-        const meanings = scope.get(name);
-
-        return meanings !== undefined && (meaning === "any" || meanings.has(meaning));
-    });
-
 /** Everything the statements declare, exported or not. */
 const declaredScope = (statements: t.ProgramStatement[]): Scope => {
     const scope: Scope = new Map();
@@ -203,7 +244,7 @@ const outwardAlias = (alias: Alias, scopes: NamespaceScopes, seen = new Set<Alia
     seen.add(alias);
 
     const [root] = alias.target;
-    const scope = alias.chain.findLast((candidate) => isDeclaredIn([candidate], root, alias.target.length > 1 ? "namespace" : "any"));
+    const scope = declaringScope(alias, root);
 
     if (!scope) return alias;
 
@@ -328,6 +369,15 @@ const referringChildren = (node: t.Node): unknown[] => {
     }
 };
 
+/** A reference whose name an alias around it has, in a meaning that alias lacks. A property, so that copies keep it. */
+type PastAlias = t.Node & { isPastAlias?: boolean };
+
+const isPastAlias = (node: PastAlias): boolean => node.isPastAlias === true;
+
+const setPastAlias = (node: PastAlias, value: boolean): void => {
+    node.isPastAlias = value;
+};
+
 /**
  * The plain declaration or import each alias ends up naming, through other aliases, which `import x = y` may not
  * express.
@@ -390,7 +440,7 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
             tracker.enter(node, context.parent);
         },
         leave(node, context) {
-            if (node.type === "Identifier" && context.parent && referringChildren(context.parent).includes(node)) {
+            if (node.type === "Identifier" && context.parent && !isPastAlias(node) && referringChildren(context.parent).includes(node)) {
                 const alias = tracker.aliasFor(node.name, "any");
 
                 node.name = (alias && targets.get(alias)?.name) ?? node.name;
@@ -446,5 +496,17 @@ const rewriteNamespaceAliases = (program: t.Program): void => {
     });
 };
 
-export type { NamespaceScopes, Scope };
-export { collectNamespaceScopes, createScopeTracker, declaredScope, isDeclaredIn, lookupMeaning, outwardAlias, rewriteNamespaceAliases, rootIdentifier };
+export type { Alias, NamespaceScopes, Scope };
+export {
+    collectNamespaceScopes,
+    createScopeTracker,
+    declaredScope,
+    isDeclaredIn,
+    lookupMeaning,
+    memberMeanings,
+    narrowAliasMeanings,
+    outwardAlias,
+    rewriteNamespaceAliases,
+    rootIdentifier,
+    setPastAlias,
+};
