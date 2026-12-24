@@ -8,7 +8,7 @@ import { dirname, join, normalize, relative, resolve as pathResolve } from "@vis
 import { resolveAlias } from "@visulima/path/utils";
 
 import { generateJsExports } from "../utils/generate-js-exports";
-import { resolve } from "../utils/resolve";
+import { resolve, STYLE_PACKAGE_OPTIONS } from "../utils/resolve";
 import type { Loader, LoaderContext } from "./types";
 
 // Type alias for resolver functions
@@ -377,10 +377,9 @@ const tailwindcssLoader: Loader = {
                 const resolvedPath = resolve([id, resolveAlias(id, aliases ?? {})], {
                     baseDirs: [base, join(dirname(packageJsonResult.path), "node_modules")],
                     caller: "Tailwind CSS Resolver",
-                    conditionNames: ["style", "development|production"],
                     extensions: [".css"],
-                    mainFields: ["style"],
                     preferRelative: true,
+                    ...STYLE_PACKAGE_OPTIONS,
                 });
 
                 if (resolvedPath) {

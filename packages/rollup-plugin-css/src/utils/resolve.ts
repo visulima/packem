@@ -14,13 +14,13 @@ const baseDirectory = dirname(fileURLToPath(import.meta.url));
 // same engine and its internal directory/package.json cache across the build.
 const resolverCache = new Map<string, ResolverFactory>();
 
-const getResolver = (extensions: string[], symlinks: boolean): ResolverFactory => {
-    const key = JSON.stringify({ extensions, symlinks });
+const getResolver = (options: NapiResolveOptions): ResolverFactory => {
+    const key = JSON.stringify(options);
 
     let resolver = resolverCache.get(key);
 
     if (!resolver) {
-        resolver = new ResolverFactory({ extensions, symlinks });
+        resolver = new ResolverFactory(options);
         resolverCache.set(key, resolver);
     }
 
@@ -83,18 +83,11 @@ const tryResolve = (resolver: ResolverFactory, basedir: string, id: string, diag
  * ```
  */
 export const resolve = (ids: string[], userOptions: ResolveOptions): string => {
-    const options = {
-        baseDirs: [baseDirectory],
-        caller: "Resolver",
-        extensions: [".mjs", ".js", ".cjs", ".json"],
-        symlinks: true,
-        ...userOptions,
-    } satisfies ResolveOptions;
-
-    const resolver = getResolver(options.extensions, options.symlinks);
+    const { baseDirs = [baseDirectory], caller = "Resolver", logger, ...resolverOptions } = userOptions;
+    const resolver = getResolver({ extensions: [".mjs", ".js", ".cjs", ".json"], symlinks: true, ...resolverOptions });
     const diagnostics: string[] = [];
 
-    for (const basedir of options.baseDirs) {
+    for (const basedir of baseDirs) {
         for (const id of ids) {
             const path = tryResolve(resolver, basedir, id, diagnostics);
 
@@ -106,12 +99,18 @@ export const resolve = (ids: string[], userOptions: ResolveOptions): string => {
 
     const details = diagnostics.length > 0 ? `\nTried:\n${diagnostics.map((line) => `  - ${line}`).join("\n")}` : "";
 
-    if (userOptions.logger && diagnostics.length > 0) {
-        userOptions.logger.debug?.({ message: `${options.caller} could not resolve ${arrayFmt(ids)}.${details}` });
+    if (logger && diagnostics.length > 0) {
+        logger.debug?.({ message: `${caller} could not resolve ${arrayFmt(ids)}.${details}` });
     }
 
-    throw new Error(`${options.caller} could not resolve ${arrayFmt(ids)}.${details}`);
+    throw new Error(`${caller} could not resolve ${arrayFmt(ids)}.${details}`);
 };
+
+/**
+ * How a package names its stylesheet: the `style` condition of its exports, or the `style` field. `main` is the last
+ * resort, for packages that have nothing else than a stylesheet.
+ */
+export const STYLE_PACKAGE_OPTIONS = { conditionNames: ["style"], mainFields: ["style", "main"] } satisfies NapiResolveOptions;
 
 export interface ResolveOptions extends NapiResolveOptions {
     /** directories to begin resolving from (defaults to `[__dirname]`) */

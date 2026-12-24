@@ -10,7 +10,8 @@ import { getUrlOfPartial, normalizeUrl } from "../../../utils/url";
 import resolveSyntax from "../utils/resolve-syntax";
 
 const extensions = [".scss", ".sass", ".css"];
-const mainFields = ["sass", "style"];
+const conditionNames = ["sass", "style"];
+const mainFields = ["sass", "style", "main"];
 
 const importer = (resourcePath: string, debug: boolean): Importer<"sync"> => {
     return {
@@ -26,6 +27,7 @@ const importer = (resourcePath: string, debug: boolean): Importer<"sync"> => {
                 result = resolve([partialUrl, moduleUrl], {
                     baseDirs: [dirname(previous)],
                     caller: "Sass modern importer",
+                    conditionNames,
                     extensions,
                     mainFields,
                 });
