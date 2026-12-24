@@ -1,3 +1,9 @@
+## @visulima/packem-share [1.1.7](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.6...@visulima/packem-share@1.1.7) (2026-12-24)
+
+### Bug Fixes
+
+* **packem:** never build from an out-of-date file cache ([#530](https://github.com/visulima/packem/issues/530)) ([865718f](https://github.com/visulima/packem/commit/865718f5d4c9579d530af8bb9f88793e9d26dc26))
+
 ## @visulima/packem-share [1.1.6](https://github.com/visulima/packem/compare/@visulima/packem-share@1.1.5...@visulima/packem-share@1.1.6) (2026-12-23)
 
 ### Bug Fixes
