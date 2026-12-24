@@ -1,3 +1,18 @@
+## @visulima/packem [4.0.10](https://github.com/visulima/packem/compare/@visulima/packem@4.0.9...@visulima/packem@4.0.10) (2026-12-24)
+
+### Bug Fixes
+
+* **packem-rollup:** give shared chunks the same name in every build ([#534](https://github.com/visulima/packem/issues/534)) ([12cf53a](https://github.com/visulima/packem/commit/12cf53a4d507fc0c082f9b13685628b65debe707))
+* **packem:** never build from an out-of-date file cache ([#530](https://github.com/visulima/packem/issues/530)) ([865718f](https://github.com/visulima/packem/commit/865718f5d4c9579d530af8bb9f88793e9d26dc26))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.7
+* **@visulima/rollup-plugin-css:** upgraded to 3.0.8
+* **@visulima/rollup-plugin-dts:** upgraded to 2.1.5
+* **@visulima/packem-rollup:** upgraded to 1.2.8
+
 ## @visulima/packem [4.0.9](https://github.com/visulima/packem/compare/@visulima/packem@4.0.8...@visulima/packem@4.0.9) (2026-12-23)
 
 ### Bug Fixes
