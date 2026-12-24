@@ -6,13 +6,35 @@
  */
 import type { AtRule, AtRuleProps } from "postcss";
 
-import type { Stylesheet } from "./types";
+import type { NodesStatement, PreImportStatement, Stylesheet } from "./types";
 import base64EncodedConditionalImport from "./utils/base64-encoded-import";
 import { isImportStatement, isPreImportStatement, isWarning } from "./utils/statement";
 
+const toImport = ({ conditions, from, importingNode, node }: PreImportStatement, atRule: (defaults?: AtRuleProps) => AtRule): NodesStatement => {
+    const uri = `'data:text/css;base64,${Buffer.from(`${node.toString()};`).toString("base64")}'`;
+    const importRule = atRule({
+        name: "import",
+        params: base64EncodedConditionalImport(uri, [...conditions]),
+        source: importingNode?.source ?? node.source,
+    });
+
+    return { conditions, from, importingNode, nodes: [importRule], type: "nodes" };
+};
+
 const applyConditions = (stylesheet: Stylesheet, atRule: (defaults?: AtRuleProps) => AtRule): void => {
+    const lastImportIndex = stylesheet.statements.findLastIndex((statement) => isImportStatement(statement));
+
+    // eslint-disable-next-line sonarjs/cognitive-complexity
     stylesheet.statements.forEach((statement, index) => {
-        if (isWarning(statement) || isPreImportStatement(statement) || statement.conditions.length === 0) {
+        if (isWarning(statement) || statement.conditions.length === 0) {
+            return;
+        }
+
+        // An `@import` that stays in the output is ignored after a block, so this has to be an import too.
+        if (isPreImportStatement(statement) && index < lastImportIndex) {
+            // eslint-disable-next-line no-param-reassign
+            stylesheet.statements[index] = toImport(statement, atRule);
+
             return;
         }
 
@@ -23,7 +45,7 @@ const applyConditions = (stylesheet: Stylesheet, atRule: (defaults?: AtRuleProps
             return;
         }
 
-        const { nodes } = statement;
+        const nodes = isPreImportStatement(statement) ? [statement.node] : statement.nodes;
 
         if (nodes.length === 0) {
             return;
