@@ -5,9 +5,8 @@ import { isAccessibleSync } from "@visulima/fs";
 import type { FileCache } from "@visulima/packem-share";
 import { enhanceRollupError } from "@visulima/packem-share";
 import type { BuildContext } from "@visulima/packem-share/types";
-import { pruneStaleRollupCache } from "@visulima/packem-share/utils";
 import { join, relative } from "@visulima/path";
-import type { RollupCache, RollupWatcher, RollupWatcherEvent, WatcherOptions } from "rollup";
+import type { RollupWatcher, RollupWatcherEvent, WatcherOptions } from "rollup";
 
 import { getRollupOptions } from "../bundler/get-build-options";
 import { getRollupWatch } from "../bundler/get-rollup";
@@ -17,6 +16,7 @@ import prepareEntries from "../config/utils/prepare-entries";
 import { getRolldownWatch } from "../rolldown/get-rolldown";
 import { getRolldownDtsOptions, getRolldownOptions } from "../rolldown/get-rolldown-options";
 import type { InternalBuildOptions } from "../types";
+import { readRollupCache, writeRollupCache } from "../utils/rollup-cache";
 import { getRollupDtsOptions } from "./get-rollup-options";
 
 /**
@@ -103,7 +103,7 @@ const watchHandler = ({
                     await event.result.close();
 
                     if (useCache) {
-                        fileCache.set(mode === "bundle" ? WATCH_CACHE_KEY : `dts-${WATCH_CACHE_KEY}`, event.result.cache);
+                        writeRollupCache(fileCache, mode === "bundle" ? WATCH_CACHE_KEY : `dts-${WATCH_CACHE_KEY}`, event.result.cache);
                     }
 
                     logger.raw(`\n⚡️ Build run in ${String(event.duration)}ms\n\n`);
@@ -310,7 +310,7 @@ const watch = async (
 
             // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- useCache is a feature flag, intentionally always-on today; the guard marks the cache-restore toggle point.
             if (isUseCache) {
-                rollupOptions.cache = pruneStaleRollupCache(fileCache.get<RollupCache>(WATCH_CACHE_KEY));
+                rollupOptions.cache = readRollupCache(fileCache, WATCH_CACHE_KEY);
             }
 
             rollupOptions.watch = configureWatchOptions(context, rollupOptions.watch);
@@ -361,7 +361,7 @@ const watch = async (
 
                 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- useCache is a feature flag, intentionally always-on today; the guard marks the cache-restore toggle point.
                 if (isUseCache) {
-                    rollupDtsOptions.cache = pruneStaleRollupCache(fileCache.get<RollupCache>(`dts-${WATCH_CACHE_KEY}`));
+                    rollupDtsOptions.cache = readRollupCache(fileCache, `dts-${WATCH_CACHE_KEY}`);
                 }
 
                 await context.hooks.callHook("rollup:dts:options", context, rollupDtsOptions);

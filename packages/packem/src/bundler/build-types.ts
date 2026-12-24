@@ -1,13 +1,14 @@
 import type { FileCache } from "@visulima/packem-share";
 import type { BuildContext } from "@visulima/packem-share/types";
-import { getCacheHash, getChunkFilename, getDtsExtension, pruneStaleRollupCache } from "@visulima/packem-share/utils";
-import type { OutputBundle, Plugin, RollupBuild, RollupCache } from "rollup";
+import { getCacheHash, getChunkFilename, getDtsExtension } from "@visulima/packem-share/utils";
+import type { OutputBundle, Plugin, RollupBuild } from "rollup";
 
 import { getRolldownBuild } from "../rolldown/get-rolldown";
 import { getRolldownDtsOptions } from "../rolldown/get-rolldown-options";
 import { getRollupDtsOptions } from "../rollup/get-rollup-options";
 import type { BuildEntry, InternalBuildOptions } from "../types";
 import resolveOutputDirectory from "../utils/resolve-output-directory";
+import { readRollupCache, writeRollupCache } from "../utils/rollup-cache";
 import { getRollupBuild } from "./get-rollup";
 
 const DTS_CACHE_KEY = "rollup-dts.json";
@@ -190,7 +191,7 @@ const buildTypes = async (context: BuildContext<InternalBuildOptions>, fileCache
                 .join(","),
         )}`;
 
-        typeOptions.cache = pruneStaleRollupCache(fileCache.get<RollupCache>(DTS_CACHE_KEY, dtsCacheNamespace));
+        typeOptions.cache = readRollupCache(fileCache, DTS_CACHE_KEY, dtsCacheNamespace);
 
         const rollup = await getRollupBuild();
 
@@ -199,7 +200,7 @@ const buildTypes = async (context: BuildContext<InternalBuildOptions>, fileCache
 
     try {
         if (!isRolldown && dtsCacheNamespace !== undefined) {
-            fileCache.set(DTS_CACHE_KEY, typesBuild.cache, dtsCacheNamespace);
+            writeRollupCache(fileCache, DTS_CACHE_KEY, typesBuild.cache, dtsCacheNamespace);
         }
 
         await context.hooks.callHook("rollup:dts:build", context, typesBuild);

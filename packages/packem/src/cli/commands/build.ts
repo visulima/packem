@@ -326,6 +326,7 @@ const createBuildCommand = (cli: Cli<Pail>): void => {
                     options.debug ?? false,
                     mergedConfig as unknown as BuildConfig,
                     options.tsconfig ?? undefined,
+                    buildConfigPath,
                 );
             } catch (error) {
                 logger.error(error);

@@ -71,6 +71,11 @@ const loader: Loader<NonNullable<InternalStyleOptions["postcss"]>> = {
         const config = await loadConfig(this.id, this.cwd as string, this.environment, this.logger, this.options.config);
         const plugins: AcceptedPlugin[] = [];
 
+        // The result depends on the config as much as on the stylesheet.
+        if (config.file) {
+            this.deps.add(normalize(config.file));
+        }
+
         // Determine CSS modules support from various sources
         const isSupportModules = detectCssModules(this.options.modules, this.autoModules, this.id);
 

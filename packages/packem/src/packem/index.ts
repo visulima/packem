@@ -10,7 +10,7 @@ import { patchErrorWithTrace } from "@visulima/packem-rollup";
 import { enhanceRollupError, FileCache } from "@visulima/packem-share";
 import { ALLOWED_TRANSFORM_EXTENSIONS_REGEX, DEFAULT_EXTENSIONS, EXCLUDE_REGEXP, PRODUCTION_ENV } from "@visulima/packem-share/constants";
 import type { BuildContext, BuildHooks } from "@visulima/packem-share/types";
-import { getCacheHash } from "@visulima/packem-share/utils";
+import { getCacheHash, hashFile } from "@visulima/packem-share/utils";
 import { resolve } from "@visulima/path";
 import type { TsConfigJson, TsConfigResult } from "@visulima/tsconfig";
 import browserslist from "browserslist";
@@ -154,7 +154,9 @@ const generateOptions = (
         },
         minify: environment === PRODUCTION_ENV,
         name: (packageJson.name ?? "").split("/").pop() ?? "default",
-        outDir: tsconfig?.config.compilerOptions?.outDir ? resolveTsconfigDirectory(rootDirectory, tsconfig.path, tsconfig.config.compilerOptions.outDir) : "dist",
+        outDir: tsconfig?.config.compilerOptions?.outDir
+            ? resolveTsconfigDirectory(rootDirectory, tsconfig.path, tsconfig.config.compilerOptions.outDir)
+            : "dist",
         rollup: {
             alias: {},
             cjsInterop: { addDefaultProperty: false },
@@ -865,6 +867,7 @@ const packem = async (
     debug: boolean,
     config: BuildConfig,
     tsconfigPath?: string,
+    configPath?: string,
     // eslint-disable-next-line sonarjs/cognitive-complexity
 ): Promise<void> => {
     const nodeVersion = process.version.slice(1);
@@ -893,6 +896,10 @@ const packem = async (
     let onSuccessCleanup: (() => any) | undefined | void;
     let signalHandler: (() => void) | undefined;
 
+    // JSON leaves out the functions of a config and the content of its regular expressions, so the text of the file
+    // counts too.
+    const configHash = getCacheHash(JSON.stringify([config, configPath === undefined ? undefined : hashFile(configPath)]));
+
     const cacheKey =
         getCacheHash(
             JSON.stringify({
@@ -905,15 +912,17 @@ const packem = async (
                 ...packageJson.peerDependencies,
                 ...packageJson.peerDependenciesMeta,
                 browser: packageJson.browser,
+                browserslist: browserslist(),
                 eNode: packageJson.engines?.node,
                 exports: packageJson.exports,
                 main: packageJson.main,
                 module: packageJson.module,
                 nodeVersion,
+                tsconfig: tsconfig?.config,
                 type: packageJson.type,
                 types: packageJson.types,
             }),
-        ) + getCacheHash(JSON.stringify(config));
+        ) + configHash;
 
     if (cachePath) {
         // Pass `shouldUpdate: true` so the existing keystore is read and merged
