@@ -2,7 +2,6 @@
     "$schema": "https://json.schemastore.org/tsconfig",
     "include": ["src/**/*", "*.d.ts"],
     "compilerOptions": {
-        "baseUrl": ".",
         "target": "es2020",
         "module": "esnext",
         "jsx": "react-jsx",

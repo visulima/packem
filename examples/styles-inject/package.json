@@ -17,8 +17,10 @@
         "build": "packem build",
         "clean": "rimraf node_modules dist"
     },
+    "dependencies": {
+        "@visulima/css-style-inject": "workspace:*"
+    },
     "devDependencies": {
-        "@visulima/css-style-inject": "workspace:*",
         "@visulima/packem": "workspace:*",
         "cssnano": "10.2.0",
         "esbuild": "catalog:build",
