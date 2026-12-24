@@ -1,3 +1,9 @@
+## @visulima/rollup-plugin-dts [2.1.5](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.4...@visulima/rollup-plugin-dts@2.1.5) (2026-12-24)
+
+### Bug Fixes
+
+* **rollup-plugin-dts:** keep Vue libraries from running out of memory ([#529](https://github.com/visulima/packem/issues/529)) ([577ab12](https://github.com/visulima/packem/commit/577ab12c2a7ab5202cfdb5d586731eb387551cc7)), closes [#528](https://github.com/visulima/packem/issues/528)
+
 ## @visulima/rollup-plugin-dts [2.1.4](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-dts@2.1.3...@visulima/rollup-plugin-dts@2.1.4) (2026-12-23)
 
 ### Bug Fixes
