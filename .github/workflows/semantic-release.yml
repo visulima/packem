@@ -48,8 +48,26 @@ jobs:
               with:
                   egress-policy: "audit"
 
+            # GitHub creates "Check Test Run" only after every test job has ended. It fails for a macOS job that failed,
+            # but not for one that never got a runner.
+            - name: "Wait for the tests to succeed"
+              id: "tests"
+              # the branches that test.yml runs for
+              if: "github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'alpha')"
+              continue-on-error: true # the gate step decides
+              uses: "lewagon/wait-on-check-action@369769072fe522a3a8a85c03c96af1e5242a1994" # v1.9.1
+              timeout-minutes: 240
+              with:
+                  ref: "${{ github.sha }}"
+                  repo-token: "${{ secrets.GITHUB_TOKEN }}"
+                  wait-interval: 60 # seconds
+                  check-name: "Check Test Run"
+                  checks-discovery-timeout: 14400 # seconds, the same as timeout-minutes
+                  allowed-conclusions: "success"
+
             - name: "Wait for workflows to succeed"
               id: "wait"
+              if: "steps.tests.outcome == 'success' || steps.tests.outcome == 'skipped'"
               continue-on-error: true # the next step decides
               uses: "lewagon/wait-on-check-action@369769072fe522a3a8a85c03c96af1e5242a1994" # v1.9.1
               # The macOS legs and benches regularly queue for more than an hour behind the
@@ -62,6 +80,9 @@ jobs:
                   running-workflow-name: "Semantic Release" # wait for all other checks to complete
                   allowed-conclusions: "success,skipped,neutral" # all other checks must pass, being skipped or cancelled is not sufficient
                   ignore-checks: "lock-closed / lock-closed, Socket Security: Pull Request Alerts, Dependabot"
+                  # Leave out the macOS tests that "Check Test Run" has already judged. ignore-checks cannot name them: it
+                  # splits at commas, and their names have commas.
+                  check-regexp: "${{ steps.tests.outcome == 'success' && '^(?!Test [(]node-[^,]+, macos-)' || '' }}"
 
             # A newer push cancels the checks of this commit, and its own run releases both. Without such a run
             # (still the head of the branch, or replaced by a [skip ci] commit) this commit has to pass.
