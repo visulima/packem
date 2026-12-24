@@ -182,7 +182,7 @@ describe("packem watch", () => {
     });
 
     it("should keep emitting CSS across watch rebuilds when the cache is enabled", { timeout: 60_000 }, async () => {
-        expect.assertions(7);
+        expect.assertions(6);
 
         // Override the beforeEach config with CSS-enabled config (postcss, extract mode)
         await createPackemConfig(temporaryDirectoryPath, {
@@ -257,10 +257,8 @@ describe("packem watch", () => {
         // Trigger a CSS change so we confirm live updates still work
         writeFileSync(`${temporaryDirectoryPath}/src/style.css`, `.a { color: blue; }\n`);
 
-        await waitForRebuild(3);
-
-        expect(existsSync(cssPath)).toBe(true);
-        expect(readFileSync(cssPath)).toContain("color: blue");
+        // One write can start two rebuilds, so the third one may still be from the JS change.
+        await expect.poll(() => readFileSync(cssPath), { timeout: 20_000 }).toContain("color: blue");
 
         proc.kill("SIGINT");
         const result = await proc;
