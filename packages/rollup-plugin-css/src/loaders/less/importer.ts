@@ -2,7 +2,7 @@ import { readFileSync } from "@visulima/fs";
 import { resolveAlias } from "@visulima/path/utils";
 
 import type { ResolveOptions } from "../../utils/resolve";
-import { resolve } from "../../utils/resolve";
+import { resolve, STYLE_PACKAGE_OPTIONS } from "../../utils/resolve";
 import { getUrlOfPartial, normalizeUrl } from "../../utils/url";
 
 const extensions = [".less", ".css"];
@@ -20,7 +20,7 @@ const getStylesFileManager = (less: LessStatic, aliases: Record<string, string>)
             const url = normalizeUrl(resolveAlias(filename, aliases));
             const partialUrl = getUrlOfPartial(url);
 
-            const resolveOptions: ResolveOptions & { baseDirs: string[] } = { baseDirs: [], caller: "Less importer", extensions };
+            const resolveOptions: ResolveOptions & { baseDirs: string[] } = { baseDirs: [], caller: "Less importer", extensions, ...STYLE_PACKAGE_OPTIONS };
 
             if (Array.isArray(options.paths)) {
                 resolveOptions.baseDirs.push(...options.paths);
