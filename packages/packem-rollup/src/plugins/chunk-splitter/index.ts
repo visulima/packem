@@ -20,7 +20,9 @@ const chunkSplitter = (): Plugin => {
 
                     this.emitFile({
                         id: exported.id,
-                        name: exported.exportedName,
+                        // Entries are handled at the same time, and the chunk is named after the first one to emit it. The
+                        // name in the module itself is the same for all of them, an alias is not.
+                        name: exported.sourceName === "default" ? exported.exportedName : exported.sourceName,
                         preserveSignature: "exports-only",
                         type: "chunk",
                     });

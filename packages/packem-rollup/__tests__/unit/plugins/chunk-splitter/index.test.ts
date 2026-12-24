@@ -64,6 +64,25 @@ describe("chunkSplitter", () => {
         expect(emitFile).toHaveBeenCalledWith(expect.objectContaining({ preserveSignature: "exports-only", type: "chunk" }));
     });
 
+    it.each([
+        ["an aliased export after its name in the module", "export { foo as bar } from './y.js';", "export const foo = 1;", "foo"],
+        ["a default export after its alias", "export { default as bar } from './y.js';", "export default 1;", "bar"],
+    ])("should name the chunk of %s", async (_name, code, source, expected) => {
+        expect.assertions(1);
+
+        const emitFile = vi.fn();
+        const load = vi.fn(() => {
+            return { code: source, id: "/y.js" };
+        });
+        const resolve = vi.fn(() => {
+            return { external: false, id: "/y.js" };
+        });
+
+        await callModuleParsed(chunkSplitter(), { code, id: "/a.js", isEntry: true }, { emitFile, load, resolve });
+
+        expect(emitFile).toHaveBeenCalledExactlyOnceWith({ id: "/y.js", name: expected, preserveSignature: "exports-only", type: "chunk" });
+    });
+
     it("should skip self-exports from the entry module (avoid re-emitting the entry as its own chunk)", async () => {
         expect.assertions(1);
 
