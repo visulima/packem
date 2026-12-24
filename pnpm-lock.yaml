@@ -1796,10 +1796,11 @@ importers:
         version: 7.0.2
 
   examples/styles-inject:
-    devDependencies:
+    dependencies:
       '@visulima/css-style-inject':
         specifier: workspace:*
         version: link:../../packages/css-style-inject
+    devDependencies:
       '@visulima/packem':
         specifier: workspace:*
         version: link:../../packages/packem
