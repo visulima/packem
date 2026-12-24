@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -17,8 +17,9 @@ describe("source files shared by the programs of a build", () => {
         await writeFile(path.join(directory, file), code);
     };
 
-    const emit = (file: string): string | undefined => {
+    const emit = (file: string, options: { vue?: boolean } = {}): string | undefined => {
         const { code, error } = tscEmit({
+            ...options,
             build: false,
             context,
             cwd: directory,
@@ -99,5 +100,34 @@ describe("source files shared by the programs of a build", () => {
         expect(second).toBeDefined();
         expect(second).not.toHaveProperty("redirectInfo");
         expect(sourceFiles("x/node_modules/pkg/index.d.ts")[1]).toHaveProperty("redirectInfo");
+    });
+
+    it("should parse the generated code of a Vue component for each program, and share the rest", async () => {
+        expect.assertions(9);
+
+        const component = (type: string): string =>
+            `<script setup lang="ts">\nimport { shared } from "./shared";\ndefineProps<{ value: ${type} }>();\ndefineExpose({ shared });\n</script>\n<template><p /></template>\n`;
+
+        await mkdir(path.join(directory, "node_modules"));
+        await symlink(path.resolve(import.meta.dirname, "../node_modules/vue"), path.join(directory, "node_modules/vue"), "junction");
+        await write("Component.vue", component("number"));
+        await Promise.all(
+            ["one", "two", "three"].map((name) =>
+                write(
+                    `${name}.ts`,
+                    `import Component from "./Component.vue";\ndeclare const props: InstanceType<typeof Component>["$props"];\nexport const ${name} = [props.value];\n`,
+                ),
+            ),
+        );
+
+        expect(emit("one.ts", { vue: true })).toContain("one: number[]");
+        expect(emit("two.ts", { vue: true })).toContain("two: number[]");
+        expect(new Set(sourceFiles("shared.ts")).size).toBe(1);
+        expect(new Set(sourceFiles("Component.vue")).size).toBe(2);
+
+        await write("Component.vue", component("string"));
+
+        expect(emit("three.ts", { vue: true })).toContain("three: string[]");
+        expect(new Set(sourceFiles("shared.ts")).size).toBe(1);
     });
 });

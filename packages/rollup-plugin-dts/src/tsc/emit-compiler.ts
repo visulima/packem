@@ -27,7 +27,8 @@ const defaultCompilerOptions: ts.CompilerOptions = {
 /**
  * A compiler host that takes source files from earlier programs of the same configuration instead of parsing them again:
  * the default library and the types of dependencies are part of nearly every program. The text is read from disk in any
- * case and has to be the same, so a file that changed is parsed.
+ * case and has to be the same, so a file that changed is parsed. So is one that Volar generates code for, such as a Vue
+ * component: in a program its text is the generated code.
  */
 const createReusingHost = (host: ts.CompilerHost, programs: ts.Program[]): ts.CompilerHost => {
     return {
@@ -102,9 +103,7 @@ const createTsProgramFromParsedConfig = ({
     // many-entry packages (visulima/packem#216).
     const rootNames = [fsSystem.resolvePath(id)];
 
-    const compilerHost = ts.createCompilerHost(compilerOptions, true);
-    // Volar replaces the text of source files, so programs with a custom language keep their own.
-    const host = languageContext.languages.length === 0 ? createReusingHost(compilerHost, programs) : compilerHost;
+    const host = createReusingHost(ts.createCompilerHost(compilerOptions, true), programs);
 
     const createProgram = languageContext.getCreateProgram(ts);
     const program = createProgram({
