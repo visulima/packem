@@ -14,8 +14,9 @@ const getStylesFileManager = (less: LessStatic, aliases: Record<string, string>)
             return true;
         }
 
-        // eslint-disable-next-line class-methods-use-this
-        public override loadFile(filename: string, fileDirectory: string, options: Less.Options): Promise<Less.FileLoadResult> {
+        // Async, so that a file that cannot be found is a rejection. Less never finishes when this throws.
+        // eslint-disable-next-line class-methods-use-this, @typescript-eslint/require-await
+        public override async loadFile(filename: string, fileDirectory: string, options: Less.Options): Promise<Less.FileLoadResult> {
             const url = normalizeUrl(resolveAlias(filename, aliases));
             const partialUrl = getUrlOfPartial(url);
 
@@ -30,7 +31,7 @@ const getStylesFileManager = (less: LessStatic, aliases: Record<string, string>)
             // Give precedence to importing a partial
             const id = resolve([partialUrl, url], resolveOptions);
 
-            return Promise.resolve({ contents: readFileSync(id), filename: id });
+            return { contents: readFileSync(id), filename: id };
         }
     })();
 
