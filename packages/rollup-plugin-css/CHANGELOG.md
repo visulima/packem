@@ -1,3 +1,15 @@
+## @visulima/rollup-plugin-css [3.0.8](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-css@3.0.7...@visulima/rollup-plugin-css@3.0.8) (2026-12-24)
+
+### Bug Fixes
+
+* **packem:** never build from an out-of-date file cache ([#530](https://github.com/visulima/packem/issues/530)) ([865718f](https://github.com/visulima/packem/commit/865718f5d4c9579d530af8bb9f88793e9d26dc26))
+* **rollup-plugin-css:** resolve relative Less files and the stylesheets of packages ([#533](https://github.com/visulima/packem/issues/533)) ([d1e1cf0](https://github.com/visulima/packem/commit/d1e1cf076a7f5862b0a9ed1a840f81ce69451fd2))
+
+
+### Dependencies
+
+* **@visulima/packem-share:** upgraded to 1.1.7
+
 ## @visulima/rollup-plugin-css [3.0.7](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-css@3.0.6...@visulima/rollup-plugin-css@3.0.7) (2026-12-23)
 
 ### Bug Fixes
