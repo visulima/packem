@@ -240,18 +240,25 @@ jobs:
 
             # Read the jobs instead of `needs.*.result`: when GitHub finds no runner for a matrix leg (macOS, out of
             # capacity), that leg counts as cancelled and `needs` no longer reports the legs that failed.
+            # Such a macOS leg has no steps. It says nothing about the code, so it is a warning and not a failure.
             - name: "Check for failures"
               shell: "bash"
               env:
                   GH_TOKEN: "${{ github.token }}"
               run: |
                   set -euo pipefail
-                  failed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?filter=latest&per_page=100" --jq '
+                  not_passed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?filter=latest&per_page=100" --jq '
                       .jobs[]
                       | select(.name != "Check Test Run" and .name != "Test (typescript-7)")
                       | select(.conclusion != "success" and .conclusion != "skipped")
-                      | "\(.name): \(.conclusion)"
+                      | (if .conclusion == "cancelled" and (.steps | length) == 0 and (.name | contains("macos-")) then "no-runner" else "failed" end)
+                        + " \(.name): \(.conclusion)"
                   ')"
+                  no_runner="$(sed -n 's/^no-runner //p' <<< "${not_passed}")"
+                  failed="$(sed -n 's/^failed //p' <<< "${not_passed}")"
+                  if [[ -n "${no_runner}" ]]; then
+                      echo "::warning::GitHub found no macOS runner, so these jobs did not run: ${no_runner//$'\n'/, }"
+                  fi
                   if [[ -n "${failed}" ]]; then
                       echo "These jobs did not pass. You may need to re-run them."
                       echo "${failed}"

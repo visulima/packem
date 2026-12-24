@@ -97,13 +97,12 @@ with a self-explaining error instead of corrupting a baseline.
 
 ## CI
 
-`.github/workflows/test.yml` runs the rollup suite via `test:affected` across a
-node 22/24/26 + macos matrix; `test-required-check` is the single required
-GitHub check. An advisory `test-rolldown` job runs the rolldown integration
-suite (`pnpm --filter @visulima/packem run test:rolldown`) — it surfaces
-rolldown regressions but is **not** required (not in `test-required-check`'s
-`needs`) until the suite proves stable. The advisory `test-typescript-7` job runs
-`test:ts7` the same way.
+`.github/workflows/test.yml` runs both bundlers over a node 22/24/26 matrix on
+ubuntu, plus node 22 on macOS: rollup via `test:affected`, rolldown via
+`pnpm --filter @visulima/packem run test:rolldown`. `test-required-check` is the
+single check that sums it up. A macOS job that never got a runner is a warning
+there; a macOS job that ran and failed still fails it. The advisory
+`test-typescript-7` job runs `test:ts7` and does not count for that check.
 
 ## Further context
 
