@@ -2159,16 +2159,16 @@ importers:
         specifier: catalog:visulima
         version: 4.0.3(@visulima/find-cache-dir@4.0.0)(@visulima/pail@6.0.1(@opentelemetry/api@1.9.1))(github-slugger@2.0.0)
       '@visulima/packem-share':
-        specifier: 1.1.6
+        specifier: 1.1.7
         version: link:../packem-share
       '@visulima/pail':
         specifier: catalog:visulima
         version: 6.0.1(@opentelemetry/api@1.9.1)
       '@visulima/rollup-plugin-css':
-        specifier: 3.0.7
+        specifier: 3.0.8
         version: link:../rollup-plugin-css
       '@visulima/rollup-plugin-dts':
-        specifier: 2.1.4
+        specifier: 2.1.5
         version: link:../rollup-plugin-dts
       '@visulima/tsconfig':
         specifier: catalog:visulima
@@ -2337,7 +2337,7 @@ importers:
         specifier: workspace:*
         version: link:../packem-plugins
       '@visulima/packem-rollup':
-        specifier: 1.2.7
+        specifier: 1.2.8
         version: link:../packem-rollup
       '@visulima/path':
         specifier: catalog:visulima
@@ -2803,13 +2803,13 @@ importers:
         specifier: catalog:visulima
         version: 6.0.3(ini@7.0.0)(jsonc-parser@3.3.1)
       '@visulima/packem-share':
-        specifier: 1.1.6
+        specifier: 1.1.7
         version: link:../packem-share
       '@visulima/path':
         specifier: catalog:visulima
         version: 5.0.1
       '@visulima/rollup-plugin-dts':
-        specifier: 2.1.4
+        specifier: 2.1.5
         version: link:../rollup-plugin-dts
       html-minifier-next:
         specifier: catalog:prod
@@ -3143,7 +3143,7 @@ importers:
         specifier: catalog:visulima
         version: 6.0.3(ini@7.0.0)(jsonc-parser@3.3.1)
       '@visulima/packem-share':
-        specifier: 1.1.6
+        specifier: 1.1.7
         version: link:../packem-share
       '@visulima/path':
         specifier: catalog:visulima
