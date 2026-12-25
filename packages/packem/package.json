@@ -1,6 +1,6 @@
 {
     "name": "@visulima/packem",
-    "version": "4.0.10",
+    "version": "4.0.11",
     "description": "A fast and modern bundler for Node.js and TypeScript.",
     "keywords": [
         "anolilab",

@@ -1,3 +1,9 @@
+## @visulima/packem [4.0.11](https://github.com/visulima/packem/compare/@visulima/packem@4.0.10...@visulima/packem@4.0.11) (2026-12-25)
+
+### Bug Fixes
+
+* **deps:** update dependency @swc/core to >=1.16.32 ([#518](https://github.com/visulima/packem/issues/518)) ([9da2efe](https://github.com/visulima/packem/commit/9da2efee3a42aae55cb656c4f838e396f574b7b7))
+
 ## @visulima/packem [4.0.10](https://github.com/visulima/packem/compare/@visulima/packem@4.0.9...@visulima/packem@4.0.10) (2026-12-24)
 
 ### Bug Fixes
