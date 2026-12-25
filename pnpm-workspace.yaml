@@ -114,7 +114,7 @@ catalogs:
     svelte: 5.63.0
     vue: 3.5.48
   icons:
-    lucide-static: 1.94.0
+    lucide-static: 1.95.0
   lint:
     "@anolilab/commitlint-config": 11.0.0
     "@anolilab/eslint-config": 31.0.3
