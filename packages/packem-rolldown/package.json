@@ -88,7 +88,7 @@
         "vitest": "catalog:test"
     },
     "peerDependencies": {
-        "rolldown": ">=1.2.14"
+        "rolldown": ">=1.5.1"
     },
     "optionalDependencies": {},
     "engines": {
