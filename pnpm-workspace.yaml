@@ -217,8 +217,8 @@ catalogs:
     postcss-modules-scope: ^3.2.1
     postcss-modules-values: ^4.0.0
     postcss-value-parser: ^4.2.0
-    sass: 2.2.0
-    sass-embedded: 2.2.0
+    sass: 2.3.0
+    sass-embedded: 2.3.0
     tailwindcss: 4.3.5
   test:
     "@codspeed/vitest-plugin": ^6.1.1
