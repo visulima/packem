@@ -1,3 +1,9 @@
+## @visulima/rollup-plugin-css [3.0.9](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-css@3.0.8...@visulima/rollup-plugin-css@3.0.9) (2026-12-27)
+
+### Bug Fixes
+
+* **deps:** update style tools ([#537](https://github.com/visulima/packem/issues/537)) ([32e28ce](https://github.com/visulima/packem/commit/32e28cee174405facc59d79b6e40babc95c12914))
+
 ## @visulima/rollup-plugin-css [3.0.8](https://github.com/visulima/packem/compare/@visulima/rollup-plugin-css@3.0.7...@visulima/rollup-plugin-css@3.0.8) (2026-12-24)
 
 ### Bug Fixes
