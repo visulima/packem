@@ -513,7 +513,7 @@ overrides:
   follow-redirects@<1.16.2: ">=1.16.2 <2"
   http-cache-semantics@<=4.2.0: ">=4.3.0 <5"
   form-data@>=4.0.0 <4.0.6: ">=4.0.7"
-  cross-spawn@>=7.0.0 <7.1.1: ">=7.1.1 <8"
+  cross-spawn@>=7.0.0 <7.1.1: ">=7.1.1 <9"
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g are fixed in 14.0.6. stylus (^10.4.5)
   # and textlint (^13.0.6) are both on their latest release and use only the stable
   # glob()/sync() entry points, which glob 14 keeps.
