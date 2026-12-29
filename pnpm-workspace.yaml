@@ -105,7 +105,7 @@ catalogs:
     typedoc-plugin-rename-defaults: 0.7.3
   frontend:
     "@babel/preset-react": ^8.1.5
-    "@radix-ui/react-tooltip": ^1.5.1
+    "@radix-ui/react-tooltip": ^1.5.2
     "@vue/language-core": 3.3.14
     babel-plugin-react-compiler: 1.0.0
     preact: 11.3.0
