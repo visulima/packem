@@ -129,7 +129,7 @@ catalogs:
     lint-staged: 17.7.1
     prettier: 3.10.3
     publint: 0.3.25
-    secretlint: 15.1.0
+    secretlint: 15.5.0
     tailwind-csstree: 0.4.4
     textlint: 16.1.4
   markdown:
