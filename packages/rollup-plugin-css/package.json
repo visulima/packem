@@ -149,7 +149,7 @@
         "@vitest/coverage-v8": "catalog:test",
         "@vitest/ui": "catalog:test",
         "conventional-changelog-conventionalcommits": "catalog:dev",
-        "cssnano": ">=10.2.0",
+        "cssnano": ">=10.3.0",
         "eslint": "catalog:lint",
         "icss-utils": "catalog:style",
         "less": "catalog:style",
