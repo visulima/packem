@@ -63,7 +63,7 @@ catalogs:
     "@anolilab/multi-semantic-release": 4.6.7
     "@anolilab/semantic-release-pnpm": 8.1.39
     "@anolilab/semantic-release-preset": 13.4.43
-    commitizen: ^6.1.0
+    commitizen: ^6.1.1
     semantic-release: 26.0.3
   dev:
     "@arethetypeswrong/cli": ^0.18.6
@@ -79,7 +79,7 @@ catalogs:
     babel-plugin-transform-hook-names: ^1.0.2
     babel-preset-solid: 1.9.19
     conventional-changelog-conventionalcommits: 10.4.3
-    deeks: ^3.2.2
+    deeks: ^3.2.3
     detect-indent: ^8.0.0
     diff: 9.0.0
     estree-walker: ^3.0.3
@@ -95,7 +95,7 @@ catalogs:
     postgraphile: 5.3.0
     rs-module-lexer: 2.9.0
     safe-stable-stringify: ^3.0.1
-    sort-package-json: 4.2.0
+    sort-package-json: 4.2.1
     stylus: ^0.64.0
     sucrase: ^3.35.1
     sugarss: 5.0.2
@@ -140,19 +140,19 @@ catalogs:
     "@visulima/vis": 6.8.0
   network:
     browserslist: 4.30.0
-    browserslist-config-anolilab: 10.0.0
+    browserslist-config-anolilab: 10.0.1
   node:
     "@antfu/install-pkg": 2.1.0
     "@babel/preset-env": 8.1.5
-    "@clack/prompts": 1.9.0
+    "@clack/prompts": 1.9.1
     cac: 7.1.1
     cross-env: ^10.1.0
     dts-resolver: 3.0.0
     execa: ^10.2.1
     glob-parent: 7.0.0
-    oxc-resolver: 11.25.0
+    oxc-resolver: 11.25.1
     pkg-pr-new: 0.0.96
-    rimraf: 6.1.6
+    rimraf: 6.1.7
     tinyexec: 1.6.0
     tinyglobby: 0.2.17
   peer:
@@ -161,7 +161,7 @@ catalogs:
     "@arethetypeswrong/core": ^0.18.5
     "@babel/parser": 8.1.9
     "@visulima/packem-share": 1.1.5
-    audit-ci: ^8.1.0
+    audit-ci: ^8.1.1
     cjs-module-lexer: 2.3.0
     clsx: ^2.1.1
     fastest-levenshtein: 1.0.16
@@ -169,7 +169,7 @@ catalogs:
     gpt-tokenizer: ^4.1.2
     happy-dom: 21.0.4
     hookable: 6.1.2
-    html-minifier-next: 9.1.3
+    html-minifier-next: 9.1.4
     is-ci: ^4.1.0
     micromatch: ^4.0.8
     mlly: 1.8.2
@@ -182,7 +182,7 @@ catalogs:
     rs-module-lexer: 2.9.0
     safe-stable-stringify: ^3.0.1
     solid-js: 1.9.21
-    sort-package-json: 4.2.0
+    sort-package-json: 4.2.1
     source-map-js: ^1.3.0
     tailwind-merge: 3.7.3
     workerpool: 10.0.3
@@ -266,7 +266,7 @@ catalogs:
   utils:
     cheerio: 1.2.0
     defu: 6.1.7
-    magic-string: 1.5.2
+    magic-string: 1.5.4
     semver: 7.8.6
   visulima:
     "@visulima/cerebro": 4.0.3
@@ -548,7 +548,7 @@ overrides:
   # seroval 1.6.3. solid-js pins ~1.5.4, so force the patched release rather than
   # hiding the advisories from `pnpm audit` workspace-wide.
   semver@>=7.0.0 <7.8.6: ">=7.8.6 <8"
-  seroval@<1.6.3: ">=1.9.0"
+  seroval@<1.6.3: ">=1.9.12"
   svelte@<5.55.7: ">=5.60.2"
   svgo@>=4.0.0 <4.0.2: ">=4.1.0"
   tmp@<0.2.7: ">=0.2.7"
