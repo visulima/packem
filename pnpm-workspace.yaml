@@ -47,7 +47,7 @@ catalogs:
     "@visulima/packem-rollup": 1.2.6
     "@visulima/rollup-plugin-css": 3.0.6
     esbuild: 0.28.2
-    rolldown: 1.5.1
+    rolldown: 1.6.0
     rollup: 5.1.0
     rollup-plugin-dts: 6.5.1
     rollup-plugin-import-trace: 1.0.1
@@ -57,7 +57,7 @@ catalogs:
     rollup-plugin-pure: ^0.4.0
     rollup-plugin-svelte: ^7.2.3
     rollup-plugin-visualizer: 7.3.0
-    unplugin-vue: 8.0.1
+    unplugin-vue: 8.1.0
     vite: 8.4.5
   cli:
     "@anolilab/multi-semantic-release": 4.6.7
@@ -70,8 +70,8 @@ catalogs:
     "@babel/core": 8.1.9
     "@babel/parser": 8.1.9
     "@mozilla/readability": ^0.6.0
-    "@oxc-parser/binding-linux-x64-gnu": 0.163.0
-    "@oxc-project/types": 0.163.0
+    "@oxc-parser/binding-linux-x64-gnu": 0.165.1
+    "@oxc-project/types": 0.165.1
     "@svgr/core": ^8.1.0
     "@swc/core": 1.16.32
     "@swc/helpers": 0.5.24
@@ -87,10 +87,10 @@ catalogs:
     lit: 3.3.3
     mime: ^4.1.2
     nodehun: ^3.0.2
-    oxc-parser: 0.163.0
-    oxc-transform: 0.163.0
+    oxc-parser: 0.165.1
+    oxc-transform: 0.165.1
     p-queue: 10.0.0
-    package-manager-detector: ^1.10.0
+    package-manager-detector: ^1.11.0
     picocolors: ^1.1.1
     postgraphile: 5.3.0
     rs-module-lexer: 2.9.0
@@ -156,7 +156,7 @@ catalogs:
     tinyexec: 1.6.0
     tinyglobby: 0.2.17
   peer:
-    package-manager-detector: ^1.9.0
+    package-manager-detector: ^1.11.0
   prod:
     "@arethetypeswrong/core": ^0.18.5
     "@babel/parser": 8.1.9
@@ -174,7 +174,7 @@ catalogs:
     micromatch: ^4.0.8
     mlly: 1.8.2
     obug: 3.0.0
-    oxc-parser: 0.163.0
+    oxc-parser: 0.165.1
     p-queue: 10.0.0
     picomatch: 4.0.7
     plop: 4.0.5
@@ -203,7 +203,7 @@ catalogs:
     "@tailwindcss/typography": ^0.5.20
     "@visulima/css-style-inject": 1.1.1
     clean-css: ^5.3.3
-    cssnano: 10.2.0
+    cssnano: 10.3.0
     icss-utils: ^5.1.0
     less: 4.9.1
     lightningcss: 1.33.0
@@ -289,7 +289,7 @@ catalogs:
     "@visulima/tabular": 4.1.0
     "@visulima/tsconfig": 4.0.2
   conflicts_style_ge10_2_0:
-    cssnano: ">=10.2.0"
+    cssnano: ">=10.3.0"
   conflicts_style_ge8_5_35:
     postcss: ">=8.5.35"
 dedupeInjectedDeps: true
@@ -495,11 +495,11 @@ overrides:
   katex@<0.18.2: ">=0.18.2 <1"
   # @tailwindcss/typography pins 6.0.10 exactly.
   postcss-selector-parser@<6.1.5: ">=6.1.5 <7"
-  ajv@>=7.0.0 <8.18.0: ">=8.20.0"
+  ajv@>=7.0.0 <8.18.0: ">=8.21.0"
   brace-expansion@<5.0.12: ">=5.0.12 <6"
   # GHSA-7w5x-hrqm-74c2 is fixed in 1.7.1.
   smol-toml@<1.7.1: ">=1.7.1 <2"
-  browserslist@<4.28.7: ">=4.29.6"
+  browserslist@<4.28.7: ">=4.30.0"
   chrono-node@<2.2.4: ">=2.10.3"
   # svgo requires ^6, which needs the vulnerable domutils 3; 7 is the first on the fixed domutils 4.
   css-select@>=6.0.0 <7.0.0: ">=7.0.0 <8"
@@ -525,10 +525,10 @@ overrides:
   js-yaml@>=4.0.0 <4.3.1: ">=4.3.1 <6"
   lodash@<4.18.0: ">=4.18.1"
   lodash-es@<4.18.0: ">=4.18.1"
-  markdown-it@<14.2.0: ">=15.0.3"
-  markdown-it@>=14.1.0 <14.3.3: ">=15.0.3"
-  markdown-it@>=15.0.0 <15.0.3: ">=15.0.3"
-  "typedoc>markdown-it": "14.3.4"
+  markdown-it@<14.2.0: ">=15.2.2"
+  markdown-it@>=14.1.0 <14.3.3: ">=15.2.2"
+  markdown-it@>=15.0.0 <15.0.3: ">=15.2.2"
+  "typedoc>markdown-it": "14.4.1"
   # Capped below 11: minimatch 11 removed makeRe(), Minimatch#set and Minimatch#matchOne(),
   # which eslint-plugin-import-x, typedoc and glob 7/8 still call. Uncapped, a lockfile refresh
   # resolves these to 11 and eslint fails to load (see GHSA-g3hv-75wg-m249 in ignoreGhsas).
@@ -549,7 +549,7 @@ overrides:
   # hiding the advisories from `pnpm audit` workspace-wide.
   semver@>=7.0.0 <7.8.6: ">=7.8.6 <8"
   seroval@<1.6.3: ">=1.9.0"
-  svelte@<5.55.7: ">=5.60.2"
+  svelte@<5.55.7: ">=5.63.0"
   svgo@>=4.0.0 <4.0.2: ">=4.1.0"
   tmp@<0.2.7: ">=0.2.7"
   undici@<8.12.2: ">=8.12.2 <9"
