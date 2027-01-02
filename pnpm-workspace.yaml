@@ -60,9 +60,9 @@ catalogs:
     unplugin-vue: 8.0.1
     vite: 8.4.5
   cli:
-    "@anolilab/multi-semantic-release": 4.6.7
-    "@anolilab/semantic-release-pnpm": 8.1.39
-    "@anolilab/semantic-release-preset": 13.4.43
+    "@anolilab/multi-semantic-release": 4.7.0
+    "@anolilab/semantic-release-pnpm": 8.1.41
+    "@anolilab/semantic-release-preset": 13.4.45
     commitizen: ^6.1.0
     semantic-release: 26.0.3
   dev:
@@ -118,9 +118,9 @@ catalogs:
   lint:
     "@anolilab/commitlint-config": 11.0.0
     "@anolilab/eslint-config": 31.0.3
-    "@anolilab/lint-staged-config": 14.0.0
-    "@anolilab/prettier-config": 11.0.0
-    "@anolilab/textlint-config": 14.0.0
+    "@anolilab/lint-staged-config": 14.0.1
+    "@anolilab/prettier-config": 11.0.1
+    "@anolilab/textlint-config": 14.0.1
     "@commitlint/cli": 21.3.0
     "@commitlint/config-conventional": 21.3.0
     "@eslint/css": 2.0.1
