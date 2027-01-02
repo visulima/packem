@@ -1,6 +1,6 @@
 {
     "name": "@visulima/packem",
-    "version": "4.0.12",
+    "version": "4.0.13",
     "description": "A fast and modern bundler for Node.js and TypeScript.",
     "keywords": [
         "anolilab",
@@ -260,7 +260,7 @@
         "@visulima/humanizer": "catalog:visulima",
         "@visulima/package": "catalog:visulima",
         "@visulima/packem-plugins": "workspace:*",
-        "@visulima/packem-rollup": "1.2.8",
+        "@visulima/packem-rollup": "1.2.9",
         "@visulima/path": "catalog:visulima",
         "@visulima/source-map": "catalog:visulima",
         "@visulima/tabular": "catalog:visulima",
@@ -326,7 +326,7 @@
         "@swc/core": ">=1.16.32",
         "@tailwindcss/node": "catalog:style",
         "@tailwindcss/oxide": "catalog:style",
-        "@visulima/packem-rollup": "1.2.8",
+        "@visulima/packem-rollup": "1.2.9",
         "cssnano": ">=9.9.0",
         "esbuild": ">=0.28.2",
         "icss-utils": ">=5.1.0",

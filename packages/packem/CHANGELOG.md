@@ -1,3 +1,14 @@
+## @visulima/packem [4.0.13](https://github.com/visulima/packem/compare/@visulima/packem@4.0.12...@visulima/packem@4.0.13) (2027-01-02)
+
+### Bug Fixes
+
+* **deps:** use html-minifier for html literals ([#542](https://github.com/visulima/packem/issues/542)) ([f84d11a](https://github.com/visulima/packem/commit/f84d11a618307ffcfa6994e6233a05cb27e4609d))
+
+
+### Dependencies
+
+* **@visulima/packem-rollup:** upgraded to 1.2.9
+
 ## @visulima/packem [4.0.12](https://github.com/visulima/packem/compare/@visulima/packem@4.0.11...@visulima/packem@4.0.12) (2026-12-27)
 
 ### Bug Fixes
