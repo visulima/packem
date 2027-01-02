@@ -110,7 +110,7 @@
     },
     "peerDependencies": {
         "esbuild": "catalog:build",
-        "rollup": ">=4.68.8"
+        "rollup": ">=4.71.1"
     },
     "engines": {
         "node": "^22.22.2 || >= 24.10.0"
