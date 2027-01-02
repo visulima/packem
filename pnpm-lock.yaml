@@ -2339,7 +2339,7 @@ importers:
         specifier: workspace:*
         version: link:../packem-plugins
       '@visulima/packem-rollup':
-        specifier: 1.2.8
+        specifier: 1.2.9
         version: link:../packem-rollup
       '@visulima/path':
         specifier: catalog:visulima
