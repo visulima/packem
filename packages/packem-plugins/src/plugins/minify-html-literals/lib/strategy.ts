@@ -7,8 +7,8 @@
  */
 import type { OptionsOutput } from "clean-css";
 import CleanCSS from "clean-css";
-import type { MinifierOptions as HTMLOptions } from "html-minifier-next";
-import { minify } from "html-minifier-next";
+import type { MinifierOptions as HTMLOptions } from "html-minifier";
+import { minify } from "html-minifier";
 
 import type { TemplatePart } from "./models.js";
 

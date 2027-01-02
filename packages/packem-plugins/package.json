@@ -167,7 +167,7 @@
         "cjs-module-lexer": "catalog:prod",
         "clean-css": "catalog:style",
         "estree-walker": "catalog:dev",
-        "html-minifier-next": "catalog:prod",
+        "html-minifier": "catalog:prod",
         "magic-string": "catalog:utils",
         "mime": "catalog:dev",
         "mlly": "catalog:prod",

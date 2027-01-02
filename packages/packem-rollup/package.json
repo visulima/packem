@@ -115,7 +115,7 @@
         "@visulima/packem-share": "1.1.7",
         "@visulima/path": "catalog:visulima",
         "@visulima/rollup-plugin-dts": "2.1.5",
-        "html-minifier-next": "catalog:prod",
+        "html-minifier": "catalog:prod",
         "magic-string": "catalog:utils",
         "oxc-resolver": "catalog:node",
         "oxc-transform": "catalog:dev",
