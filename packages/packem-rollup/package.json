@@ -167,7 +167,7 @@
     "peerDependencies": {
         "@swc/core": "*",
         "esbuild": "*",
-        "rollup": ">=4.68.8",
+        "rollup": ">=4.71.1",
         "sucrase": "*"
     },
     "peerDependenciesMeta": {
