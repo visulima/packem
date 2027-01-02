@@ -266,14 +266,14 @@ catalogs:
       version: 7.3.0
   cli:
     '@anolilab/multi-semantic-release':
-      specifier: 4.6.7
-      version: 4.6.7
+      specifier: 4.7.0
+      version: 4.7.0
     '@anolilab/semantic-release-pnpm':
-      specifier: 8.1.39
-      version: 8.1.39
+      specifier: 8.1.41
+      version: 8.1.41
     '@anolilab/semantic-release-preset':
-      specifier: 13.4.43
-      version: 13.4.43
+      specifier: 13.4.45
+      version: 13.4.45
     commitizen:
       specifier: ^6.1.0
       version: 6.1.0
@@ -405,14 +405,14 @@ catalogs:
       specifier: 31.0.3
       version: 31.0.3
     '@anolilab/lint-staged-config':
-      specifier: 14.0.0
-      version: 14.0.0
+      specifier: 14.0.1
+      version: 14.0.1
     '@anolilab/prettier-config':
-      specifier: 11.0.0
-      version: 11.0.0
+      specifier: 11.0.1
+      version: 11.0.1
     '@anolilab/textlint-config':
-      specifier: 14.0.0
-      version: 14.0.0
+      specifier: 14.0.1
+      version: 14.0.1
     '@commitlint/cli':
       specifier: 21.3.0
       version: 21.3.0
@@ -856,16 +856,16 @@ importers:
         version: 11.0.0(@commitlint/cli@21.3.0(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.6)(typescript@6.0.3))(@types/node@26.6.12)(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.6)(typescript@6.0.3)
       '@anolilab/lint-staged-config':
         specifier: catalog:lint
-        version: 14.0.0(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.1)(prettier@3.10.3)(secretlint@15.1.0(supports-color@9.4.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+        version: 14.0.1(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.1)(prettier@3.10.3)(secretlint@15.1.0(supports-color@9.4.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/multi-semantic-release':
         specifier: catalog:cli
-        version: 4.6.7(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 4.7.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/textlint-config':
         specifier: catalog:lint
-        version: 14.0.0(supports-color@9.4.0)(textlint@16.1.4(supports-color@9.4.0))
+        version: 14.0.1(supports-color@9.4.0)(textlint@16.1.4(supports-color@9.4.0))
       '@codspeed/vitest-plugin':
         specifier: catalog:test
         version: 6.1.1(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(debug@4.4.3(supports-color@9.4.0))(supports-color@9.4.0)(tinybench@6.2.5)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
@@ -2082,13 +2082,13 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2245,10 +2245,10 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2600,13 +2600,13 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2696,13 +2696,13 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2844,13 +2844,13 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2986,13 +2986,13 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3166,10 +3166,10 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3364,13 +3364,13 @@ importers:
         version: 31.0.3(@eslint/css@2.0.1)(@typescript-eslint/eslint-plugin@8.72.0(@typescript-eslint/parser@8.72.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)(tailwind-csstree@0.4.4(@eslint/css@2.0.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       '@anolilab/prettier-config':
         specifier: catalog:lint
-        version: 11.0.0(prettier@3.10.3)
+        version: 11.0.1(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:cli
-        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+        version: 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
       '@anolilab/semantic-release-preset':
         specifier: catalog:cli
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
+        version: 13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3572,19 +3572,19 @@ packages:
       typescript:
         optional: true
 
-  '@anolilab/lint-staged-config@14.0.0':
-    resolution: {integrity: sha512-bybu8Whzmi5ap2crjfgVXlMbY0OmGa4CKEAXnPsQl4RfOM7EH3mvDV8eIwCE8HXSkvZkpBLBwOpL4pyiVSZGvQ==}
-    engines: {node: '>=22.12.0 <=25.*'}
+  '@anolilab/lint-staged-config@14.0.1':
+    resolution: {integrity: sha512-zZ8DGumHaB7ZsFe7DilsAykOfloT0Gw5q/bMvDgZLoaSgECcdCM5o2vlI9RpRxnW7JhS0fTjTixcqhXc0jZWsg==}
+    engines: {node: '>=22.12.0 <=26.*'}
     hasBin: true
     peerDependencies:
-      eslint: 10.13.0
+      eslint: 10.17.0
       husky: ^9.1.7
       jest: ^29.7.0 || ^30.0.0
       lint-staged: ^16.x || ^17.x
       nano-staged: 1.0.2
-      prettier: 3.9.10
-      secretlint: ^11.7.1 || ^12.0.0 || ^13.0.0
-      stylelint: ^16.x || ^17.x
+      prettier: 3.10.3
+      secretlint: ^11.7.1 || ^12.0.0 || ^13.0.0 || ^14.0.0 || ^15.0.0
+      stylelint: ^16.x || ^17.x || ^18.x
       vitest: ^3.x || ^4.x || ^5.0.0
     peerDependenciesMeta:
       eslint:
@@ -3604,39 +3604,39 @@ packages:
       vitest:
         optional: true
 
-  '@anolilab/multi-semantic-release@4.6.7':
-    resolution: {integrity: sha512-XUzIUd0IrHUX8KCIJJXxPMOBrNwTH0LAi890Z4Sy317CailbGOdPUwL+bXZel5ahFGXtR3BrF5+ovsfBoRbKqA==}
+  '@anolilab/multi-semantic-release@4.7.0':
+    resolution: {integrity: sha512-M2J5pX/Bu3yw0jXFWT+wTTn78p34pcTdMeQK1uWpLqgtSMxKgJ9lQjgDOnf/4/+oS1s+Zw7zj3TeTxkht2VfRQ==}
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
     hasBin: true
     peerDependencies:
       semantic-release: '>=24.2.9'
 
-  '@anolilab/prettier-config@11.0.0':
-    resolution: {integrity: sha512-Wb116DSuYk91sIKDW2FCS5cb7ukXhWOznDItBrtr/jx+LCnEdYFwTGZuVEZ/vKt8KR7Y7+bGgAzQXNqQcxCEyQ==}
-    engines: {node: '>=22.12.0 <=25.*'}
+  '@anolilab/prettier-config@11.0.1':
+    resolution: {integrity: sha512-QkWQmnTacO4U8XS9Jq4KKeXYH6BTofmzu1Q4DYAtF+EjTr4ugrcjVpGlNeyQC9MfZV0nXAY7FQm/mJnUG+z93g==}
+    engines: {node: '>=22.12.0 <=26.*'}
     hasBin: true
     peerDependencies:
-      prettier: 3.9.10
+      prettier: 3.10.3
 
-  '@anolilab/rc@4.0.10':
-    resolution: {integrity: sha512-Q49MZwXkhcVFRsmF02ugOCa7eBnt6kCCk+6aUlcWo0Tz/t6HbvGffVihHKYYR2n8ErncLF1XGFPoNQIPJvICcw==}
+  '@anolilab/rc@4.0.11':
+    resolution: {integrity: sha512-8mT1NZOX6JJKjvutFtWrOi5CINaDTKf6OCacygX4xjmwVnk2bqrqK+akxvRGCxLfO72k/BWPhF43sw61h1h1Yw==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
-  '@anolilab/semantic-release-clean-package-json@5.5.31':
-    resolution: {integrity: sha512-3IEPh+9rslyFBaVOIWcyNPbWZ7nM1URUns9xXXssXFPlT+ua+RpC4qFXgF37N3xXQJNiubS4+PCjY6uLOFduzg==}
+  '@anolilab/semantic-release-clean-package-json@5.5.32':
+    resolution: {integrity: sha512-33OZncWBUaZpJx03Rnht+/sVVNH8cUaDODlvSYAe/SvFYj6oJBk8Y+ehtKHhdC7FkNNXiuoCTQm9ksBvQ297bw==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
-  '@anolilab/semantic-release-pnpm@8.1.39':
-    resolution: {integrity: sha512-JmxehIZlGLdfsrMvSypqyDyzYuBQyrJJLPRg5mEdbxNMMnKmBjiF2WzLMnSDHKVCOIcnsXg+P33rcscAFtp8mQ==}
+  '@anolilab/semantic-release-pnpm@8.1.41':
+    resolution: {integrity: sha512-KW1j0hI47NZiBEYzHjI8z6cccdjZFMpmaCUc/ULUh+jVn/yFu95ewYLXLKHd/mTSWD5f49WnsMd1kKPqIQ+nhA==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
-  '@anolilab/semantic-release-preset@13.4.43':
-    resolution: {integrity: sha512-KD3nhuJ1aH90F/6vYl0EGLrEhEgo12tlRAcUkDym23WB+2LDncIEXB5nz/IRzXL0BvCLIYvZxlCh4NMNBH2U0g==}
+  '@anolilab/semantic-release-preset@13.4.45':
+    resolution: {integrity: sha512-E1naM5/I/+8Y9GKi5BtrQiTprh65cz20IX70T0z7+immRfOEysGMOskkXk+7K4+n5nJLQoVfX6Fef6kxMLI9kw==}
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
     peerDependencies:
-      '@anolilab/semantic-release-pnpm': 8.1.39
+      '@anolilab/semantic-release-pnpm': 8.1.41
       '@semantic-release/npm': 13.2.0
       semantic-release: ^25.0.9 || ^26.0.0
       semantic-release-yarn: ^3.0.2
@@ -3648,12 +3648,12 @@ packages:
       semantic-release-yarn:
         optional: true
 
-  '@anolilab/textlint-config@14.0.0':
-    resolution: {integrity: sha512-v1hI8eXTmD9xh0L1/XajNrt9JLDhL8b3sFbGRWwmFQuy1b9zdMv4MVObkMj5biSVLd9Get6OY3Sun1NHQn5QjA==}
-    engines: {node: '>=22.12.0 <=25.*'}
+  '@anolilab/textlint-config@14.0.1':
+    resolution: {integrity: sha512-52QZZ6WFSUw6v6/2zmzPTLDVhbZKbyV4RtgiZYjmjWNUm+vFSBo3kx8/H2icMTGrHIyuwgaYrj4Q7X37BxvbMQ==}
+    engines: {node: '>=22.12.0 <=26.*'}
     hasBin: true
     peerDependencies:
-      textlint: 15.8.0
+      textlint: 16.2.0
 
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
@@ -8303,6 +8303,9 @@ packages:
   '@textlint/ast-node-types@16.1.4':
     resolution: {integrity: sha512-9yH09GTDRxyzjzMsOLVImAZWvM0l5QKuF3t4jMhhz8UJ5DQiRBKE1I3YSlbK8l2FduPMBkyZ+SMrl2IZNO+nMQ==}
 
+  '@textlint/ast-node-types@16.2.0':
+    resolution: {integrity: sha512-SOkoIGK/JHX76CE9QbOubbiVJyFtgM/iMdPhlXVkv9q6f5nClULZ3MLC/Zinp7nwFHy1WLDGNQcLoE+n8dXxNw==}
+
   '@textlint/ast-node-types@4.4.3':
     resolution: {integrity: sha512-qi2jjgO6Tn3KNPGnm6B7p6QTEPvY95NFsIAaJuwbulur8iJUEenp1OnoUfiDaC/g2WPPEFkcfXpmnu8XEMFo2A==}
 
@@ -8386,11 +8389,11 @@ packages:
   '@textlint/types@12.6.1':
     resolution: {integrity: sha512-t1SZYahu2olnF8MUhlP6qDIEDyl7WmyIaBYxQdE2qU6xUkZWXS2zIxoAT/pVgvFCzDw3KO5HhIYGVeWRp90dTg==}
 
-  '@textlint/types@15.8.0':
-    resolution: {integrity: sha512-Anhc6y5736YIsvqae0U6k0YmB2M/QVHkEeOv2aydAn/WIkdI69dCOiDbe3/+RagS3qstFTSFWJzNRA2lUjv19w==}
-
   '@textlint/types@16.1.4':
     resolution: {integrity: sha512-j2SC12/LpkI1N1P5aSgz0D/s+29iIknUXyq7iotbD+Yfc/T7usiyeO6NlgkrhuEGguHlq3J7CBJtXl/STWQBBA==}
+
+  '@textlint/types@16.2.0':
+    resolution: {integrity: sha512-KPnxoNKS74oQ2OEi05d6G7gpw+iodOwbT8DaVNr+X68SncK4cWKJHtqyegbjxxcJulxN2RIRt8kqBmGAMlGmzA==}
 
   '@textlint/utils@12.6.1':
     resolution: {integrity: sha512-HJkqYXT2FAAHDM5XLFpQLF/CEdm8c2ltMeKmPBSSty1VfPXQMi8tGPT1b58b8KWh6dVmi7w0YYB7NrquuzXOKA==}
@@ -9170,28 +9173,6 @@ packages:
     resolution: {integrity: sha512-8QKJLA2IF6XOY5oaRSga6hpPzeNoCzH/leSMmqAvGr2IbFm78qyHNuiR23Qh+BlnOCZ3Bl8obZz0lxia/GLyIg==}
     engines: {node: ^22.14.0 || >=24.10.0}
 
-  '@visulima/fs@6.1.0':
-    resolution: {integrity: sha512-t+yQaST3uNKYOW3ekZ4wD5jHteDZURiBUu5M3YXoVSNqciTMBpbIsugQlw1TqdIs3cU67uYU65qEQ78IHnGjRA==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-    peerDependencies:
-      '@visulima/yaml': 1.0.0
-      ini: ^7.0.0
-      json5: ^2.2.3
-      jsonc-parser: ^3.3.1
-      smol-toml: ^1.8.1
-    peerDependenciesMeta:
-      '@visulima/yaml':
-        optional: true
-      ini:
-        optional: true
-      json5:
-        optional: true
-      jsonc-parser:
-        optional: true
-      smol-toml:
-        optional: true
-
   '@visulima/fs@7.0.0':
     resolution: {integrity: sha512-6XPkHW+d4t8jZjXl7a9r7DjvoMPjbzVbQVklmHQmvDYaSAYX5jEpBrAL4ZpuS9voSw2Mfzj8cccaZuGcMZYkyA==}
     engines: {node: ^22.14.0 || >=24.10.0}
@@ -9277,11 +9258,6 @@ packages:
   '@visulima/is-ansi-color-supported@5.0.0':
     resolution: {integrity: sha512-Caur/+7Y1HezQZut6GwDzQ+UOG4upzTXYDy29rbVc+Xo8p6x4gvNtPrZk8vxIr0y77OcOASFYVFB2rfv+wKTQQ==}
     engines: {node: ^22.14.0 || >=24.10.0}
-
-  '@visulima/package@5.0.43':
-    resolution: {integrity: sha512-4uGq87bp1ZJ751bMomGx3njMrpOoGcgMer8BZxejRHZSvd9Sm4iVna59yCqxp/Ikx9E8kmFgbGjDWGrvgEJiKw==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
 
   '@visulima/package@6.0.0':
     resolution: {integrity: sha512-qw96JM7Y+pc+u3irV1RwEgJUB11eIAVx3JKuDkL6mCQ7vhyFqw1gZLIRiVdq0HC1MhpJNeKqwLCjbnVDyjctvg==}
@@ -9483,16 +9459,6 @@ packages:
         optional: true
       rotating-file-stream:
         optional: true
-
-  '@visulima/path@3.1.0':
-    resolution: {integrity: sha512-vCncF9YVP4zf+GKPRx7PTyxtivlUqJP22jWFcFpLhrM8raGX+WckNQWV/uxeOpfkEWN363zBi9TWcc5XQLcagw==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-
-  '@visulima/path@4.0.0':
-    resolution: {integrity: sha512-M9cTzZNtTbOl975YAgUzzzwg9xOMqqC2Y2Jy1uFDQufK0sBNgbFnvR0o14jIfNDxACXyhEN3DSuFa4W7U7Hf2g==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
 
   '@visulima/path@5.0.0':
     resolution: {integrity: sha512-4OBtMLJYmAWPHMxqpC2yijvdq1DLyX8aiG5H/qQLBHaeh7H2vCDGamXGA3hi9zvcA7NULAXpgLjQIHHgt5p1eQ==}
@@ -9930,10 +9896,6 @@ packages:
         optional: true
       sigstore:
         optional: true
-
-  '@visulima/yaml@1.0.0':
-    resolution: {integrity: sha512-06obI/5zlKRjScekXqHTtF06S5peqHE9J3AmEthJ5b40a4FuJAysbOJ9EVyznTpOVmy3IvL8cZu3QiNpgF/cbg==}
-    engines: {node: ^22.14.0 || >=24.10.0}
 
   '@visulima/yaml@2.0.0':
     resolution: {integrity: sha512-4/JYuxyzAhHmoI49qBqQ60WkX7mjUiNYv2Z4WvIaV6iVdNjLwq2Xq8MmF/bWagb4aDo4oQg6Uhenv4woItkmAg==}
@@ -14467,6 +14429,10 @@ packages:
     resolution: {integrity: sha512-la34cHOCAT6itNOYCvPi40XP8r0y6OHuNkooOfnfFUHdgy5MBw665qq5xsuS02AEC7WPQvhwvb7E9PI1gipplw==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
+  normalize-url@10.0.0:
+    resolution: {integrity: sha512-aZEiiOP3lVdNrCCdPELWvJHbjJjoPfbWRLPAZLSsGA6l4ckvPmZSB+uX6JB4QQu33SeXCsd6v75jKivr43n/EQ==}
+    engines: {node: '>=22'}
+
   normalize-url@8.1.1:
     resolution: {integrity: sha512-JYc0DPlpGWB40kH5g07gGTrYuMqV653k3uBKY6uITPWds3M0ov3GaWGp9lbE3Bzngx8+XkfzgvASb9vk9JDFXQ==}
     engines: {node: '>=14.16'}
@@ -17059,6 +17025,10 @@ packages:
     resolution: {integrity: sha512-YGYEVz3Fm5iy/AybuA0oyNFq7H4CgQNfRp/qfe8nurE1kuCeNm3/vfm9X4Mtl+qLyaKJUh5xrFZwogr41SMjYA==}
     engines: {node: '>=20'}
 
+  type-fest@6.0.3:
+    resolution: {integrity: sha512-MOJXegkac3h+sWdVb6VY/ACclsa71z3BprNpedGV8ljIzYCo+LRWgyIkWhidKNoiNJOb6kUds1pNCyzQ2p6hJQ==}
+    engines: {node: '>=22'}
+
   typed-array-buffer@1.0.3:
     resolution: {integrity: sha512-nAYYwfY3qnzX30IkA6AQZjVbtK6duGontcQm1WSG1MD94YLqK0515GNApXkoxKOWMusVssAHWLh9SeaoefYFGw==}
     engines: {node: '>= 0.4'}
@@ -17797,10 +17767,6 @@ packages:
     resolution: {integrity: sha512-GZtjxm/J/4TSxuL3FNYjCmLktBTnIw/rVmKSIyKeYAZpmJB2ig9VauCC5xsa82GNKVKDAqpOn3KVzNt0zmrU0g==}
     engines: {node: '>=12'}
 
-  yargs@18.2.0:
-    resolution: {integrity: sha512-9OpKOLeaoNFecEp7P6iYbzze/5CqWoH7N3SMs/6y1XF4nMvFMspEGZzJ6uFi9MmQwXhyzqYoSEKO3tvA3Z/o2w==}
-    engines: {node: ^20.19.0 || ^22.12.0 || >=23}
-
   yargs@18.2.1:
     resolution: {integrity: sha512-0jkW1G4tKoGBS83KX29iv8yjnnfWi2mpl/llURSvX+ldzzowcb7yfhGNWtoInymcYjRSqh1n/ZfcuJZoc/fZfQ==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
@@ -18006,14 +17972,15 @@ snapshots:
       - vite
       - vitest
 
-  '@anolilab/lint-staged-config@14.0.0(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.1)(prettier@3.10.3)(secretlint@15.1.0(supports-color@9.4.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
+  '@anolilab/lint-staged-config@14.0.1(@visulima/yaml@2.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(husky@9.1.7)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(lint-staged@17.7.1)(prettier@3.10.3)(secretlint@15.1.0(supports-color@9.4.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@9.4.0))(sass-embedded@2.3.0)(sass@2.3.0)(stylus@0.64.0(supports-color@9.4.0))(sugarss@5.0.2(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
-      '@visulima/fs': 7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
+      '@visulima/fs': 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
       '@visulima/package': 6.0.3(ini@7.0.0)(jsonc-parser@3.3.1)
       husky: 9.1.7
       shell-quote: 1.12.0
-      type-fest: 5.10.0
+      type-fest: 6.0.3
     optionalDependencies:
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@9.4.0)
       lint-staged: 17.7.1
       prettier: 3.10.3
       secretlint: 15.1.0(supports-color@9.4.0)
@@ -18028,14 +17995,14 @@ snapshots:
       - smol-toml
       - vite
 
-  '@anolilab/multi-semantic-release@4.6.7(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)':
+  '@anolilab/multi-semantic-release@4.7.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)':
     dependencies:
       '@semrel-extra/topo': 1.14.2
       '@visulima/fs': 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/path': 3.1.0
+      '@visulima/path': 5.0.1
       cosmiconfig: 10.0.1
       debug: 4.4.3(supports-color@9.4.0)
-      detect-indent: 7.0.2
+      detect-indent: 8.0.0
       execa: 10.2.1
       git-log-parser: 1.2.1
       lodash-es: 4.18.1
@@ -18045,7 +18012,7 @@ snapshots:
       signale: 1.4.0
       stream-buffers: 3.0.3
       yaml: 2.9.1
-      yargs: 18.2.0
+      yargs: 18.2.1
     transitivePeerDependencies:
       - '@visulima/yaml'
       - ini
@@ -18054,22 +18021,22 @@ snapshots:
       - smol-toml
       - supports-color
 
-  '@anolilab/prettier-config@11.0.0(prettier@3.10.3)':
+  '@anolilab/prettier-config@11.0.1(prettier@3.10.3)':
     dependencies:
       prettier: 3.10.3
 
-  '@anolilab/rc@4.0.10':
+  '@anolilab/rc@4.0.11':
     dependencies:
       ini: 7.0.0
       ts-deepmerge: 8.0.0
 
-  '@anolilab/semantic-release-clean-package-json@5.5.31(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)':
+  '@anolilab/semantic-release-clean-package-json@5.5.32(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
       '@visulima/fs': 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/path': 3.1.0
-      detect-indent: 7.0.2
-      type-fest: 5.10.0
+      '@visulima/path': 5.0.1
+      detect-indent: 8.0.0
+      type-fest: 6.0.3
     transitivePeerDependencies:
       - '@visulima/yaml'
       - ini
@@ -18077,20 +18044,20 @@ snapshots:
       - jsonc-parser
       - smol-toml
 
-  '@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)':
+  '@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)':
     dependencies:
       '@actions/core': 3.0.1
-      '@anolilab/rc': 4.0.10
+      '@anolilab/rc': 4.0.11
       '@semantic-release/error': 4.0.0
       '@visulima/fs': 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/package': 5.0.43(ini@7.0.0)(jsonc-parser@3.3.1)
-      '@visulima/path': 3.1.0
+      '@visulima/package': 6.0.3(ini@7.0.0)(jsonc-parser@3.3.1)
+      '@visulima/path': 5.0.1
       debug: 4.4.3(supports-color@9.4.0)
-      detect-indent: 7.0.2
+      detect-indent: 8.0.0
       env-ci: 11.2.0
       execa: 10.2.1
       ini: 7.0.0
-      normalize-url: 9.0.1
+      normalize-url: 10.0.0
       registry-auth-token: 5.1.1
       semver: 7.8.6
     transitivePeerDependencies:
@@ -18100,9 +18067,9 @@ snapshots:
       - smol-toml
       - supports-color
 
-  '@anolilab/semantic-release-preset@13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)':
+  '@anolilab/semantic-release-preset@13.4.45(@anolilab/semantic-release-pnpm@8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)':
     dependencies:
-      '@anolilab/semantic-release-clean-package-json': 5.5.31(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
+      '@anolilab/semantic-release-clean-package-json': 5.5.32(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
       '@semantic-release/changelog': 7.0.0(semantic-release@26.0.3(supports-color@9.4.0))
       '@semantic-release/commit-analyzer': 13.0.1(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
       '@semantic-release/exec': 7.1.0(semantic-release@26.0.3(supports-color@9.4.0))(supports-color@9.4.0)
@@ -18112,7 +18079,7 @@ snapshots:
       conventional-changelog-conventionalcommits: 9.3.1
       semantic-release: 26.0.3(supports-color@9.4.0)
     optionalDependencies:
-      '@anolilab/semantic-release-pnpm': 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
+      '@anolilab/semantic-release-pnpm': 8.1.41(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(supports-color@9.4.0)
     transitivePeerDependencies:
       - '@visulima/yaml'
       - ini
@@ -18122,13 +18089,13 @@ snapshots:
       - smol-toml
       - supports-color
 
-  '@anolilab/textlint-config@14.0.0(supports-color@9.4.0)(textlint@16.1.4(supports-color@9.4.0))':
+  '@anolilab/textlint-config@14.0.1(supports-color@9.4.0)(textlint@16.1.4(supports-color@9.4.0))':
     dependencies:
       '@textlint-rule/textlint-rule-no-invalid-control-character': 3.0.0
       '@textlint-rule/textlint-rule-no-unmatched-pair': 2.0.4
       '@textlint-rule/textlint-rule-preset-google': 0.1.2
-      '@textlint/ast-node-types': 15.8.0
-      '@textlint/types': 15.8.0
+      '@textlint/ast-node-types': 16.2.0
+      '@textlint/types': 16.2.0
       textlint: 16.1.4(supports-color@9.4.0)
       textlint-filter-rule-comments: 1.3.0
       textlint-rule-abbr-within-parentheses: 1.0.2
@@ -22861,6 +22828,8 @@ snapshots:
 
   '@textlint/ast-node-types@16.1.4': {}
 
+  '@textlint/ast-node-types@16.2.0': {}
+
   '@textlint/ast-node-types@4.4.3': {}
 
   '@textlint/ast-tester@12.6.1(supports-color@9.4.0)':
@@ -23028,13 +22997,13 @@ snapshots:
     dependencies:
       '@textlint/ast-node-types': 12.6.1
 
-  '@textlint/types@15.8.0':
-    dependencies:
-      '@textlint/ast-node-types': 15.8.0
-
   '@textlint/types@16.1.4':
     dependencies:
       '@textlint/ast-node-types': 16.1.4
+
+  '@textlint/types@16.2.0':
+    dependencies:
+      '@textlint/ast-node-types': 16.2.0
 
   '@textlint/utils@12.6.1': {}
 
@@ -23751,15 +23720,6 @@ snapshots:
 
   '@visulima/find-cache-dir@4.0.0': {}
 
-  '@visulima/fs@6.1.0(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)':
-    dependencies:
-      '@visulima/path': 4.0.0
-    optionalDependencies:
-      '@visulima/yaml': 1.0.0
-      ini: 7.0.0
-      json5: 2.2.3
-      jsonc-parser: 3.3.1
-
   '@visulima/fs@7.0.0(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)':
     dependencies:
       '@visulima/path': 5.0.0
@@ -23796,19 +23756,6 @@ snapshots:
   '@visulima/is-ansi-color-supported@4.0.0': {}
 
   '@visulima/is-ansi-color-supported@5.0.0': {}
-
-  '@visulima/package@5.0.43(ini@7.0.0)(jsonc-parser@3.3.1)':
-    dependencies:
-      '@antfu/install-pkg': 2.1.0
-      '@visulima/fs': 6.1.0(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)
-      '@visulima/path': 4.0.0
-      '@visulima/yaml': 1.0.0
-      json5: 2.2.3
-      normalize-package-data: 9.0.0
-    transitivePeerDependencies:
-      - ini
-      - jsonc-parser
-      - smol-toml
 
   '@visulima/package@6.0.0(ini@7.0.0)(jsonc-parser@3.3.1)':
     dependencies:
@@ -24187,10 +24134,6 @@ snapshots:
       '@visulima/interactive-manager': 1.0.1
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
-
-  '@visulima/path@3.1.0': {}
-
-  '@visulima/path@4.0.0': {}
 
   '@visulima/path@5.0.0': {}
 
@@ -24591,8 +24534,6 @@ snapshots:
       - qrcode
       - react-devtools-core
       - shiki
-
-  '@visulima/yaml@1.0.0': {}
 
   '@visulima/yaml@2.0.0': {}
 
@@ -29953,6 +29894,8 @@ snapshots:
       semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
+  normalize-url@10.0.0: {}
+
   normalize-url@8.1.1: {}
 
   normalize-url@9.0.1: {}
@@ -32865,6 +32808,10 @@ snapshots:
     dependencies:
       tagged-tag: 1.0.0
 
+  type-fest@6.0.3:
+    dependencies:
+      tagged-tag: 1.0.0
+
   typed-array-buffer@1.0.3:
     dependencies:
       call-bound: 1.0.4
@@ -33836,15 +33783,6 @@ snapshots:
       string-width: 4.2.3
       y18n: 5.0.8
       yargs-parser: 21.1.1
-
-  yargs@18.2.0:
-    dependencies:
-      cliui: 9.0.1
-      escalade: 3.2.0
-      get-caller-file: 2.0.5
-      string-width: 8.3.0
-      y18n: 5.0.8
-      yargs-parser: 22.0.1
 
   yargs@18.2.1:
     dependencies:
