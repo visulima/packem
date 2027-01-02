@@ -518,9 +518,9 @@ catalogs:
     hookable:
       specifier: 6.1.2
       version: 6.1.2
-    html-minifier-next:
-      specifier: 9.1.3
-      version: 9.1.3
+    html-minifier:
+      specifier: 5.8.3
+      version: 5.8.3
     is-ci:
       specifier: ^4.1.0
       version: 4.1.0
@@ -808,11 +808,13 @@ overrides:
   http-cache-semantics@<=4.2.0: '>=4.3.0 <5'
   form-data@>=4.0.0 <4.0.6: '>=4.0.7'
   cross-spawn@>=7.0.0 <7.1.1: '>=7.1.1 <8'
-  glob@>=9.0.0 <14.0.6: '>=14.0.6 <15'
+  glob@>=9.0.0 <15.0.14: '>=15.0.14 <16'
   handlebars@>=4.0.0 <4.7.9: '>=4.7.10'
   happy-dom@>=15.0.0 <21.0.4: '>=21.0.4'
   hono@<4.12.34: '>=4.12.34 <5'
+  html-minifier-next: npm:html-minifier@>=5.8.3 <6
   immutable@>=5.0.0 <5.1.8: '>=5.2.1'
+  '@isaacs/nonrecursive-glob-match@<1.1.11': '>=1.1.11 <2'
   js-yaml@>=4.0.0 <4.3.1: '>=4.3.1 <6'
   lodash@<4.18.0: '>=4.18.1'
   lodash-es@<4.18.0: '>=4.18.1'
@@ -824,7 +826,7 @@ overrides:
   minimatch@>=5.0.0 <5.1.8: '>=5.1.9 <6'
   minimatch@>=9.0.0 <9.0.7: '>=9.0.9 <11'
   minimatch@>=10.0.0 <10.2.3: '>=10.2.6 <11'
-  minimatch@>=11.0.0 <11.0.8: '>=11.0.8 <12'
+  minimatch@>=11.0.0 <11.0.25: '>=11.0.25 <12'
   nanoid@>=3.0.0 <4: 3.3.20
   parse5@>=7.0.0 <8.1.1: '>=8.1.1 <9'
   picomatch@<2.3.2: '>=2.3.2'
@@ -2194,9 +2196,9 @@ importers:
       hookable:
         specifier: catalog:prod
         version: 6.1.2
-      html-minifier-next:
+      html-minifier:
         specifier: catalog:prod
-        version: 9.1.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
+        version: 5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       jiti:
         specifier: catalog:script
         version: 2.7.0
@@ -2558,9 +2560,9 @@ importers:
       estree-walker:
         specifier: catalog:dev
         version: 3.0.3
-      html-minifier-next:
+      html-minifier:
         specifier: catalog:prod
-        version: 9.1.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
+        version: 5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       magic-string:
         specifier: catalog:utils
         version: 1.5.2
@@ -2811,9 +2813,9 @@ importers:
       '@visulima/rollup-plugin-dts':
         specifier: 2.1.5
         version: link:../rollup-plugin-dts
-      html-minifier-next:
+      html-minifier:
         specifier: catalog:prod
-        version: 9.1.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
+        version: 5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       magic-string:
         specifier: catalog:utils
         version: 1.5.2
@@ -5053,8 +5055,8 @@ packages:
   '@internationalized/string@3.2.10':
     resolution: {integrity: sha512-PDx6//vHSpRnHfxqMqto11zQvhsaU74O3mKv2F/0eicGZcl9NLjQmGlbHz/LsJh5tLKp4A4L7ZVTzN1/MmMTvA==}
 
-  '@isaacs/nonrecursive-glob-match@1.1.9':
-    resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
+  '@isaacs/nonrecursive-glob-match@1.1.14':
+    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -12409,12 +12411,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@14.0.9:
-    resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
-    engines: {node: 18 || 20 || >=22}
-
-  glob@15.0.9:
-    resolution: {integrity: sha512-EhPyXcDQZ2vj4bNPJp4+W69z70+i0WgA5CwgQhvGfJ7liP7r2hFHBC3n9W6eS/dxWqOgvWLHDw26W/PO7LVsAA==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   glob@7.2.3:
@@ -12740,21 +12738,9 @@ packages:
   html-entities@2.6.1:
     resolution: {integrity: sha512-mmxyZh6DfbtWaS80qiA4FmM74U9SxM72m/MYy27Dz4B/VL2vQ+vIf732aolGGUAlkFlz+yG5YGueGwObLRI06w==}
 
-  html-minifier-next@9.1.2:
-    resolution: {integrity: sha512-51a1Thb6AiyDf4Bj0ulPFk0IEsTnKAr5wuTxM5K6KOVl8cEiL1BNTQzw8sXwA1CbIkL6rMIOa9AtwA/LjAnKaA==}
+  html-minifier@5.8.3:
+    resolution: {integrity: sha512-9Lp9z2uvw+Y4YN8EWVbOPZjWGDSFsvDFrjIB7bsFOpHdlzPBnOPGg3QeFsy/BCU3nXZRrsWbBgMzhTTd4HUQrg==}
     engines: {node: '>=22.13'}
-    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
-    hasBin: true
-    peerDependencies:
-      '@swc/core': ^1.15.7
-    peerDependenciesMeta:
-      '@swc/core':
-        optional: true
-
-  html-minifier-next@9.1.3:
-    resolution: {integrity: sha512-RXHFUFqKz3GzGQxffqC+8VsNFo+N0ITMyIYwnrvQlihsgYol+jQYm46sWHpcfMOaMEIy9U9X3M1EwI++AhNlkg==}
-    engines: {node: '>=22.13'}
-    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -14189,8 +14175,8 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.20:
-    resolution: {integrity: sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimatch@5.1.9:
@@ -14258,10 +14244,6 @@ packages:
         optional: true
       uglify-js:
         optional: true
-
-  minipass@7.1.3:
-    resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
-    engines: {node: '>=16 || 14 >=14.17'}
 
   minireset.css@0.0.7:
     resolution: {integrity: sha512-raWKK2aHP/MI4Yu72dU6hade1YFuoyDQtSUi/FiIZfeRHjgL81uN/nFvG2aoAr+mseRc3jpg47jQqx1/+6w+kQ==}
@@ -14876,12 +14858,8 @@ packages:
     resolution: {integrity: sha512-QLcPegTHF11axjfojBIoDygmS2E3Lf+8+jI6wOVmNVenrKSo3mFdSGiIgdSHenczw3wPtlVMQaFVwGmM7BJdtg==}
     engines: {node: '>=0.10.0'}
 
-  path-scurry@3.0.3:
-    resolution: {integrity: sha512-Ie3c3F+7WJOUCr0r8V8uEunY5Sj4PGFDoBZvFw7JmHJs/+H5GZK+GsIM8tHMcZy7c27Zj+U1NOcVzqlC7tBJpg==}
-    engines: {node: 18 || 20 || >=22}
-
-  path-scurry@4.1.4:
-    resolution: {integrity: sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
     engines: {node: 20 || >=22}
 
   path-to-glob-pattern@2.0.1:
@@ -19505,7 +19483,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@9.4.0)
-      minimatch: 11.0.20
+      minimatch: 11.0.31
     transitivePeerDependencies:
       - supports-color
 
@@ -19784,7 +19762,7 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.24
 
-  '@isaacs/nonrecursive-glob-match@1.1.9': {}
+  '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -20044,7 +20022,7 @@ snapshots:
   '@npmcli/map-workspaces@3.0.6':
     dependencies:
       '@npmcli/name-from-folder': 2.0.0
-      glob: 14.0.9
+      glob: 15.0.20
       minimatch: 10.2.6
       read-package-json-fast: 3.0.2
 
@@ -23519,7 +23497,7 @@ snapshots:
       '@typescript-eslint/types': 8.76.0
       '@typescript-eslint/visitor-keys': 8.76.0
       debug: 4.4.3(supports-color@9.4.0)
-      minimatch: 11.0.20
+      minimatch: 11.0.31
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -23854,7 +23832,7 @@ snapshots:
       '@visulima/packem-share': 1.1.4(@opentelemetry/api@1.9.1)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.68.8)
       '@visulima/path': 5.0.0
       '@visulima/rollup-plugin-dts': 2.1.2(@ts-macro/tsc@0.3.7(rollup@4.68.8)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.68.8)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      html-minifier-next: 9.1.2(@swc/core@1.16.32(@swc/helpers@0.5.24))
+      html-minifier-next: html-minifier@5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.24.2
       oxc-transform: 0.157.0
@@ -23908,7 +23886,7 @@ snapshots:
       '@visulima/packem-share': 1.1.4(@opentelemetry/api@1.9.1)(@visulima/yaml@2.0.0)(esbuild@0.28.2)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)
       '@visulima/path': 5.0.0
       '@visulima/rollup-plugin-dts': 2.1.2(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@typescript/native-preview@7.0.0-dev.20260707.2)(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      html-minifier-next: 9.1.2(@swc/core@1.16.32(@swc/helpers@0.5.24))
+      html-minifier-next: html-minifier@5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.24.2
       oxc-transform: 0.157.0
@@ -24022,7 +24000,7 @@ snapshots:
       estree-walker: 3.0.3
       fastest-levenshtein: 1.0.16
       hookable: 6.1.2
-      html-minifier-next: 9.1.2(@swc/core@1.16.32(@swc/helpers@0.5.24))
+      html-minifier-next: html-minifier@5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       jiti: 2.7.0
       magic-string: 1.4.5
       mime: 4.1.2
@@ -24108,7 +24086,7 @@ snapshots:
       estree-walker: 3.0.3
       fastest-levenshtein: 1.0.16
       hookable: 6.1.2
-      html-minifier-next: 9.1.2(@swc/core@1.16.32(@swc/helpers@0.5.24))
+      html-minifier-next: html-minifier@5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24))
       jiti: 2.7.0
       magic-string: 1.4.5
       mime: 4.1.2
@@ -26910,7 +26888,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.20
+      minimatch: 11.0.31
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -27351,16 +27329,10 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@14.0.9:
+  glob@15.0.20:
     dependencies:
-      minimatch: 11.0.20
-      minipass: 7.1.3
-      path-scurry: 3.0.3
-
-  glob@15.0.9:
-    dependencies:
-      minimatch: 11.0.20
-      path-scurry: 4.1.4
+      minimatch: 11.0.31
+      path-scurry: 4.1.8
 
   glob@7.2.3:
     dependencies:
@@ -27752,18 +27724,9 @@ snapshots:
 
   html-entities@2.6.1: {}
 
-  html-minifier-next@9.1.2(@swc/core@1.16.32(@swc/helpers@0.5.24)):
+  html-minifier@5.8.3(@swc/core@1.16.32(@swc/helpers@0.5.24)):
     dependencies:
-      commander: 15.1.0
-      entities: 9.0.0
-      lightningcss: 1.33.0
-      svgo: 4.1.0
-      terser: 5.51.4
-    optionalDependencies:
-      '@swc/core': 1.16.32(@swc/helpers@0.5.24)
-
-  html-minifier-next@9.1.3(@swc/core@1.16.32(@swc/helpers@0.5.24)):
-    dependencies:
+      acorn: 8.19.2
       commander: 15.1.0
       entities: 9.0.0
       lightningcss: 1.33.0
@@ -29679,9 +29642,9 @@ snapshots:
     dependencies:
       brace-expansion: 5.1.6
 
-  minimatch@11.0.20:
+  minimatch@11.0.31:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.9
+      '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
 
   minimatch@5.1.9:
@@ -29712,8 +29675,6 @@ snapshots:
       postcss: 8.5.35
       svgo: 4.1.0
       uglify-js: 3.19.3
-
-  minipass@7.1.3: {}
 
   minireset.css@0.0.7: {}
 
@@ -30423,12 +30384,7 @@ snapshots:
     dependencies:
       path-root-regex: 0.1.2
 
-  path-scurry@3.0.3:
-    dependencies:
-      lru-cache: 11.6.4
-      minipass: 7.1.3
-
-  path-scurry@4.1.4: {}
+  path-scurry@4.1.8: {}
 
   path-to-glob-pattern@2.0.1: {}
 
@@ -31342,7 +31298,7 @@ snapshots:
 
   rimraf@6.1.6:
     dependencies:
-      glob: 15.0.9
+      glob: 15.0.20
       package-json-from-dist: 1.0.1
 
   robust-predicates@3.0.3: {}
@@ -32382,7 +32338,7 @@ snapshots:
     dependencies:
       '@adobe/css-tools': 4.3.3
       debug: 4.4.3(supports-color@9.4.0)
-      glob: 14.0.9
+      glob: 15.0.20
       sax: 1.4.4
       source-map: 0.7.6
     transitivePeerDependencies:
@@ -32651,7 +32607,7 @@ snapshots:
       '@textlint/utils': 16.1.4
       debug: 4.4.3(supports-color@9.4.0)
       file-entry-cache: 10.1.4
-      glob: 14.0.9
+      glob: 15.0.20
       optionator: 0.9.4
       path-to-glob-pattern: 2.0.1
       zod: 4.6.7
